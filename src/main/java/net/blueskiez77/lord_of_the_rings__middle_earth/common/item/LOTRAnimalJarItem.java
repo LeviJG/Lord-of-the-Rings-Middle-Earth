@@ -42,8 +42,7 @@ import org.slf4j.LoggerFactory;
  * creature back into the stack. It never exists as a live entity in between.
  *
  * <p>What a given cage can catch is a block tag rather than a hardcoded class.
- * The original asked {@code entity instanceof LOTREntityBird}, and LOTREntityBird
- * is not ported, so the tag is where the answer lives until it is.
+ * The original asked {@code entity instanceof LOTREntityBird}.
  *
  * <p>Stack size 1, because a cage carrying a creature cannot sensibly stack with
  * an empty one.

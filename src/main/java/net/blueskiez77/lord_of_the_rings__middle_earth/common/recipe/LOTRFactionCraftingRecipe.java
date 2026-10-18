@@ -57,7 +57,7 @@ public class LOTRFactionCraftingRecipe extends NormalCraftingRecipe {
 
     public LOTRFactionCraftingRecipe(Recipe.CommonInfo commonInfo, CraftingRecipe.CraftingBookInfo bookInfo,
                                      LOTRCraftingTable table, ShapedRecipePattern pattern, ItemStackTemplate result) {
-        // A faction table's recipe unlocks without the recipe-book toast (B6a).
+        // A faction table's recipe unlocks without the recipe-book toast.
         super(NO_NOTIFICATION, bookInfo);
         this.table = table;
         this.pattern = pattern;

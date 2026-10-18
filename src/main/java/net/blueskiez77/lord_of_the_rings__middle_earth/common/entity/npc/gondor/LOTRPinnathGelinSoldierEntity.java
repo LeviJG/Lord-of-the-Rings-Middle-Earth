@@ -17,10 +17,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * LOTREntityPinnathGelinSoldier: a soldier of Pinnath Gelin with a Gondorian
- * sword or pike, one in eight mounted; one in ten goes bare-headed.
- *
- * <p>NOT ported yet: the Pinnath Gelin shield and cape (LOTRShields.ALIGNMENT_PINNATH_GELIN,
- * LOTRCapes.PINNATH_GELIN).
+ * sword or pike, one in eight mounted; one in ten goes bare-headed. He bears
+ * the Pinnath Gelin shield and cape.
  */
 public class LOTRPinnathGelinSoldierEntity extends LOTRGondorSoldierEntity {
 

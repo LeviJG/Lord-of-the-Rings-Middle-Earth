@@ -167,7 +167,7 @@ public class LOTRChunkGenerator extends ChunkGenerator implements LOTRDecoration
         return CODEC;
     }
 
-    /** ChunkFlags: whether the chunk is in a village, a flat one, and where roads run (D10b, D10h). */
+    /** ChunkFlags: whether the chunk is in a village, a flat one, and where roads run. */
     public static final class ChunkFlags {
         public boolean isVillage;
         public boolean isFlatVillage;

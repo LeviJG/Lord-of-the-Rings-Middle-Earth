@@ -41,9 +41,6 @@ import org.jspecify.annotations.Nullable;
  * a snow troll with a spiked club while not throwing, its shirt and trousers
  * drawn in its own skin (bindTrollOutfitTexture bound nothing, so the skin
  * stayed bound).
- *
- * <p>NOT ported yet: the hired unit's icon and health bar (with the hire
- * screens).
  */
 public class LOTRTrollRenderer extends MobRenderer<LOTRTrollEntity, LOTRTrollRenderState, LOTRTrollLivingModel> {
 

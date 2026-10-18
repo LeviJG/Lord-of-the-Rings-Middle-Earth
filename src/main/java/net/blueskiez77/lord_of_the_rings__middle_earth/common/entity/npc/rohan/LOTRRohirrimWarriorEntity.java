@@ -28,7 +28,7 @@ import org.jspecify.annotations.Nullable;
  * lance; and one in four carries a spear as well, falling back on his other
  * weapon.
  *
- * <p>NOT ported yet: throwing the spear (spears keep vanilla's mechanics,
+ * <p>Not ported: throwing the spear (spears keep vanilla's mechanics,
  * user).
  */
 public class LOTRRohirrimWarriorEntity extends LOTRRohanManEntity {

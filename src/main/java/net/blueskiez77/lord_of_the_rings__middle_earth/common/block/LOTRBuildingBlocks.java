@@ -273,7 +273,7 @@ public final class LOTRBuildingBlocks {
     public static final Block SMOOTH_CHALK = registerColumn("smooth_chalk");
     public static final Block DRYSTONE = registerCube("drystone", 1.5f, 6.0f, Tier.NONE);
 
-    // faces 0/1, sideIcon otherwise). Material.ground, no harvest level set.
+    // LOTRBlockTermite: topIcon on faces 0/1, sideIcon otherwise. Material.ground, no harvest level set.
     public static final Block TERMITE_MOUND = registerSoilColumn("termite_mound", 0.5f, 1.8f, SoundType.STONE, false);
 
     public static final Block INFESTED_TERMITE_MOUND = registerSoilColumn("infested_termite_mound", 0.5f, 1.8f,

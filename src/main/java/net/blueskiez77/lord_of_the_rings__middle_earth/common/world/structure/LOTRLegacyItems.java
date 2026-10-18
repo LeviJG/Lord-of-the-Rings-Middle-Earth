@@ -29,7 +29,7 @@ import net.minecraft.world.item.Items;
 /**
  * The original structures' items -- {@code new ItemStack(item, count, meta)} --
  * as port stacks. The mod's come from {@code lotr/legacy_items.tsv}
- * (generated from the parity table, field and metadata to port item); 1.7.10's
+ * (field and metadata to port item); 1.7.10's
  * own go through the game's data fixers, the flattening turning a name and a
  * damage value into today's item ("dye" 4 to lapis, "fish" to cod) and the
  * later fixes carrying the name on.

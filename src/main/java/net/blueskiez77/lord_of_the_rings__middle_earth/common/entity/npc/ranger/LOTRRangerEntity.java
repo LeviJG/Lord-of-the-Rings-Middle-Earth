@@ -35,9 +35,8 @@ import org.jspecify.annotations.Nullable;
  * blocks, in his people's hood, tunic, leggings and boots, with a dagger and a
  * bow, shooting from 20 blocks. On taking a new target he goes into hiding:
  * silent-footed and all but invisible, until a second after he has no target,
- * until he is struck or strikes, or while he rides. He leaves arrows.
- *
- * <p>NOT ported yet: the ranger's cape (with the NPC capes).
+ * until he is struck or strikes, or while he rides. He leaves arrows. He wears
+ * the ranger's cape.
  */
 public abstract class LOTRRangerEntity extends LOTRDunedainEntity {
 

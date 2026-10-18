@@ -35,9 +35,6 @@ import org.joml.Vector3f;
  * huorn faces while it is awake. Asleep, it stands square on its block, facing
  * nowhere in particular, and shows no hurt. It is drawn whenever any of its
  * crown is in view, not only its trunk.
- *
- * <p>NOT ported yet: the hired unit's icon and health bar (with the hire
- * screens).
  */
 public class LOTRHuornRenderer extends MobRenderer<LOTRHuornBaseEntity, LOTRHuornRenderState, LOTRHuornModel> {
 

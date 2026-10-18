@@ -7,8 +7,7 @@ import net.minecraft.data.recipes.RecipeCategory;
 /**
  * Recipes the port first wrote as JSON under src/main/resources, before
  * LOTRTranscribedRecipes existed, now generated like the rest. Each keeps the
- * id and recipe-book category its JSON file had. Parity with LOTRRecipes.java is tracked for both by
- * tools/parity_recipes.py.
+ * id and recipe-book category its JSON file had.
  *
  * <p>Still hand-written (see docs/hand_written_resources.md): the drinks, whose
  * results carry drink components; recipes with ingredient alternatives; and

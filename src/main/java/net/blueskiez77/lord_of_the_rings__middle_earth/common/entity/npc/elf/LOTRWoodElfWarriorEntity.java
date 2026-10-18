@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  * blocks; one in five carries a spear as well, one in four rides an elk in
  * Wood-elven barding.
  *
- * <p>NOT ported yet: throwing the spear (spears keep vanilla's mechanics,
+ * <p>Not ported: throwing the spear (spears keep vanilla's mechanics,
  * user).
  */
 public class LOTRWoodElfWarriorEntity extends LOTRWoodElfEntity {

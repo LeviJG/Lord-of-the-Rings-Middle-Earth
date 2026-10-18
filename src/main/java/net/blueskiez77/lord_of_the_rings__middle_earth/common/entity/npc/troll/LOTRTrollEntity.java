@@ -77,8 +77,6 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.biome.LOTRBi
  * whatever it has lately eaten.
  *
  * <p>In the biomes where hostiles walk by day, the sun does not trouble it.
- *
- * <p>NOT ported yet: the hired unit's icon and health bar (with the hire screens).
  */
 public class LOTRTrollEntity extends LOTRNPCEntity {
 

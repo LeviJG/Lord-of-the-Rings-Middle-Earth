@@ -523,7 +523,7 @@ public abstract class LOTRNPCEntity extends PathfinderMob implements RangedAttac
                 && Monster.isDarkEnoughToSpawn(serverLevel, blockPosition(), this.random);
     }
 
-    /** Hired by a player (LOTRHiredNPCInfo, D9b). */
+    /** Hired by a player (LOTRHiredNPCInfo). */
     public boolean isHired() {
         return this.hiredNPCInfo.isActive;
     }

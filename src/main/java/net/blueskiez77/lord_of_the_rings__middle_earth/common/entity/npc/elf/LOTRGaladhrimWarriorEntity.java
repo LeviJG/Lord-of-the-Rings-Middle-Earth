@@ -48,7 +48,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Four to six are called out, one time in three, against a player of ill standing with
  * Lothlórien who fells mallorn there (LOTRBlockWood.removedByPlayer).
  *
- * <p>NOT ported yet: throwing the spear (spears keep vanilla's
+ * <p>Not ported: throwing the spear (spears keep vanilla's
  * mechanics, user).
  */
 public class LOTRGaladhrimWarriorEntity extends LOTRGaladhrimElfEntity {

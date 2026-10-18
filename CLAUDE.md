@@ -84,7 +84,7 @@ and `unzip -p` on the client jar for vanilla assets. 26.2 notes collected so far
   tag. Day length and moon come from `world_clock` and `timeline` data (`level.getDefaultClockTime()`).
 - Lang `%d` works; render layers come from texture transparency.
 
-## Where things stand (2026-10-10)
+## Where things stand (2026-10-17)
 
 Done most recently: D12 (invasions, warhorns), D10j, D10i (partly), D10k-a (Middle-earth world type,
 respawning there), and all of **D13** (waypoints, fast travel, custom waypoints, the shared
@@ -96,10 +96,7 @@ clouds, aurora, weather, ambience); D10k-b, the "M.E. Classic" world type (all o
 portals, rules and client side (D15b), and its creatures, the Balrog among them (D15c); Track W, the
 world-gen review (2026-10-11; its standing decisions are in PORT_PLAN, "World-gen decisions"); D17a
 and D17b, conquest (`world/map/LOTRConquestGrid`: the zones, kills, spawning, conquest-opened
-waypoints, `/conquest`, and the Table of Command's conquest map); D17c, the map on the table's top.
+waypoints, `/conquest`, and the Table of Command's conquest map); D17c, the map on the table's top; B17, the structure pass (code and in game); C6, the clean-up
+after it (tools and ledgers removed, stale comments fixed).
 
-Open, in the order chosen with the user (D10g, D10k-b, D15, Track W and D17 done):
-- The tracker's one open entry: vanilla leather horse armour on LOTR horses (needs the user's call).
-- B17: the user's in-game pass over the structures.
-
-The PORT_PLAN tracker lists every remaining item with its unit.
+No unit is open. The PORT_PLAN tracker lists every remaining item with its unit.

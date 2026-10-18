@@ -97,23 +97,15 @@ public class LOTRConnectedBorderSpriteSource implements SpriteSource {
             return;
         }
 
-        int count = 0;
-
         for (Set<LOTRConnectedBorder.Piece> pieces : LOTRConnectedBorder.allCombinations()) {
             Identifier spriteId = spriteFor(baseTexture, pieces, true);
             output.add(spriteId, new Composited(spriteId, layers, pieces, true));
-            count++;
 
             if (alsoWithoutBase) {
                 Identifier bareId = spriteFor(baseTexture, pieces, false);
                 output.add(bareId, new Composited(bareId, layers, pieces, false));
-                count++;
             }
         }
-
-        LOGGER.info("LOTR ctm border: generated {} sprites for {} (e.g. {})",
-                count, baseTexture, spriteFor(baseTexture, LOTRConnectedBorder.piecesFor(
-                        false, false, false, false, false, false, false, false)));
     }
 
     /**

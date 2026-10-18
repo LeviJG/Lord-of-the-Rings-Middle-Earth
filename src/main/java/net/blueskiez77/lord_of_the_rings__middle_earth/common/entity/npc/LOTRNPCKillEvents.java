@@ -62,10 +62,8 @@ import net.minecraft.world.entity.player.Player;
  * vanilla spear's mechanics and are never thrown.
  *
  * <p>Mini-quests were not told of kills during a siege, which only other mods'
- * messages ever began; there is never one here.
- *
- * <p>NOT ported yet: entities registered through LOTREntityRegistry's own
- * file, LOTR_EntityRegistry.txt (on the deferred-port tracker).
+ * messages ever began; there is never one here. Entities given a faction by
+ * LOTR_EntityRegistry.txt count as their faction's (LOTREntityRegistry).
  */
 public final class LOTRNPCKillEvents {
 

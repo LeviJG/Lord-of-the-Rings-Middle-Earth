@@ -138,9 +138,7 @@ public class LOTRTrollTotemBlock extends Block implements EntityBlock {
      * <p>The original tested the ore dictionary name "bone": the vanilla bone
      * and the mod's own (LOTRItemBone), which is {@code lotr:bones}.
      *
-     * <p>PARTIAL: the chieftain entity is not ported yet, so
-     * {@link LOTRTrollTotemBlockEntity#summon} raises a stand-in (PORT_PLAN
-     * Track D).
+     * <p>{@link LOTRTrollTotemBlockEntity#summon} raises the chieftain.
      */
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,

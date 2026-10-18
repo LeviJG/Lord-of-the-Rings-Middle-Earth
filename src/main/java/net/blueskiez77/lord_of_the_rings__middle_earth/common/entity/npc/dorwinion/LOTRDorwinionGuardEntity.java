@@ -54,7 +54,7 @@ import org.jspecify.annotations.Nullable;
  * breaking ripe grapes there may be warned, attacked, and have more guards
  * called in. Slaying a fully alerted guard earns stealDorwinionGrapes.
  *
- * <p>NOT ported yet: throwing the spear (spears keep vanilla's mechanics, user).
+ * <p>Not ported: throwing the spear (spears keep vanilla's mechanics, user).
  */
 public class LOTRDorwinionGuardEntity extends LOTRDorwinionManEntity {
 

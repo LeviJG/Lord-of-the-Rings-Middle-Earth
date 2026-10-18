@@ -9,8 +9,8 @@ import org.jspecify.annotations.Nullable;
  * LOTRMusicRegion: the regions (and their named subregions) a biome's music belongs to; music packs
  * sort their tracks by them.
  *
- * <p>NOT ported yet: the music itself -- the music packs, their tracks and the ticker that plays
- * them by region (LOTRMusic, client).
+ * <p>The music itself -- the music packs, their tracks and the ticker that plays them by region --
+ * is client-side (client/sound, LOTRMusic).
  */
 public enum LOTRMusicRegion {
     MENU("menu"), SEA("sea"), SHIRE("shire"), OLD_FOREST("oldForest"), LINDON("lindon"), BARROW_DOWNS("barrowDowns"),

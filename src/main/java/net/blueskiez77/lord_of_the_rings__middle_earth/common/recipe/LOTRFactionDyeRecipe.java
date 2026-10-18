@@ -64,7 +64,7 @@ public class LOTRFactionDyeRecipe implements CraftingRecipe {
 
     @Override
     public boolean showNotification() {
-        // A faction table's recipe unlocks without the recipe-book toast (B6a).
+        // A faction table's recipe unlocks without the recipe-book toast.
         return false;
     }
 

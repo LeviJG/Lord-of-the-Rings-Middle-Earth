@@ -55,10 +55,8 @@ public class LOTRKebabStandBlockEntity extends BlockEntity {
     private int cookTime;
     private int fuelTime;
 
-    // NOTE: the original kept cookedClient / cookingClient / meatAmountClient
-    // because its description packet carried only a three-field summary. This
-    // one syncs the whole block entity, so both sides read the same arrays and
-    // those mirror fields are gone.
+    // The original's cookedClient / cookingClient / meatAmountClient mirrors are
+    // not needed: the whole block entity is synced, so both sides read these arrays.
 
     /** onBlockHarvested's meta bit 8: broken in creative, so the stand does not drop. */
     private boolean creativeBroken;

@@ -22,8 +22,9 @@ import net.minecraft.world.level.block.Block;
  * {@code assets/lotr/textures/block/ctm/}: {@code <name>_base} and the twelve
  * piece suffixes in {@link LOTRConnectedBorder.Piece}. For the three gates
  * built with {@code hasConnectedTextures = false}, those thirteen are the
- * 3/16 border slices that LOTRConnectedTextures.registerNonConnectedGateIcons
- * used to cut out of the flat sprite at load time, over a transparent base.
+ * 3/16 border slices that the original's
+ * LOTRConnectedTextures.registerNonConnectedGateIcons cut out of the flat sprite at load
+ * time, over a transparent base.
  */
 public final class LOTRGateBorders {
     private LOTRGateBorders() {

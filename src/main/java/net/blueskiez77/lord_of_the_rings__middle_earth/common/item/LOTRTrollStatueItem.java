@@ -68,10 +68,9 @@ public class LOTRTrollStatueItem extends Item {
      * The flag, and with it the tooltip line the original's addInformation
      * added for two-headed statues.
      *
-     * <p>That line used to be an appendHoverText override. Item.appendHoverText
-     * is deprecated in 26.2 and no vanilla item overrides it any more -- per-stack
-     * tooltip text comes off components now -- so the line is written into LORE
-     * here instead, at the one place a statue is ever marked two-headed.
+     * <p>Item.appendHoverText is deprecated in 26.2 and per-stack tooltip text
+     * comes off components, so the line is written into LORE here, at the one
+     * place a statue is ever marked two-headed.
      */
     public static void setTwoHeads(ItemStack stack, boolean twoHeads) {
         edit(stack, tag -> tag.putBoolean(TAG_TWO_HEADS, twoHeads));

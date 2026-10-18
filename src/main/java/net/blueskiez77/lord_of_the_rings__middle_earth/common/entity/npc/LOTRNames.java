@@ -11,8 +11,7 @@ import net.minecraft.util.RandomSource;
 /**
  * LOTRNames: the name banks ({@code assets/lotr/names/*.txt}, one name a line)
  * and the name generators the NPCs use. Each faction's generators arrive with
- * its NPCs; the sign, tavern and village names come with the structures
- * (D11).
+ * its NPCs; the sign, tavern and village names come with the structures.
  */
 public final class LOTRNames {
 

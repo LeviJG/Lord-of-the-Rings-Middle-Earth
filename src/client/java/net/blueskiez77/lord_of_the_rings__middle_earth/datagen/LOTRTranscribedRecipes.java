@@ -44,7 +44,7 @@ import net.minecraft.world.item.crafting.ShapedRecipePattern;
 //
 // Ingredients are ids, "#namespace:path" for tags. Ore dictionary names became tags where 26.2 has an equivalent (plankWood -> #minecraft:planks, logWood -> #minecraft:logs, stickWood -> #lotr:sticks, dyeBlue -> #c:dyes/blue, ...); Blocks.wool with no metadata was a wildcard and is #minecraft:wool.
 //
-// Parity against LOTRRecipes.java is tracked by tools/parity_recipes.py (docs/parity/recipes.csv). Not here: recipes whose result is not ported yet, those the vanilla recipe rule drops (modifyStandardRecipes, vanilla-only recreations), and the special recipe classes, which live in hand-written JSON and their own recipe types.
+// Not here: those the vanilla recipe rule drops (modifyStandardRecipes, vanilla-only recreations), and the special recipe classes, which live in hand-written JSON and their own recipe types.
 final class LOTRTranscribedRecipes extends RecipeProvider {
 
     // Results the 1.7.10 mod could ONLY craft at a faction table -- every recipe for them lived in a faction list, none in GameRegistry -- limited to those whose recipes all resolve in the port. LOTRRecipeProvider's mechanical families skip these so the vanilla table does not offer them; their faction-table recipes are transcribed below with the rest.

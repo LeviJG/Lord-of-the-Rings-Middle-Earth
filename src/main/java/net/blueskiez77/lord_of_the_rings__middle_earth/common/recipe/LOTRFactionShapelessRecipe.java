@@ -55,7 +55,7 @@ public class LOTRFactionShapelessRecipe extends ShapelessRecipe {
 
     public LOTRFactionShapelessRecipe(Recipe.CommonInfo commonInfo, CraftingRecipe.CraftingBookInfo bookInfo,
                                       LOTRCraftingTable table, ItemStackTemplate result, List<Ingredient> ingredients) {
-        // A faction table's recipe unlocks without the recipe-book toast (B6a).
+        // A faction table's recipe unlocks without the recipe-book toast.
         super(NO_NOTIFICATION, bookInfo, result, ingredients);
         this.table = table;
         this.result = result;

@@ -31,8 +31,6 @@ import org.jspecify.annotations.Nullable;
  * the same kind as well; Gulf, Harnennor, Umbar or coast armour (1 in 8, else
  * 1 in 5, else 1 in 3, else the coast's), and a turban of one of six colours
  * nine times in ten. He never rides out.
- *
- * <p>NOT ported yet: the mercenary's screens (D16).
  */
 public class LOTRMoredainMercenaryEntity extends LOTRMoredainEntity implements LOTRMercenary {
 

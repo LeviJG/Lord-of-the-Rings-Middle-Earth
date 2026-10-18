@@ -32,10 +32,8 @@ import org.slf4j.Logger;
  * every animal in the skin it had.
  *
  * <p>Lists are read lazily and dropped on every resource reload, as the
- * original's reload listener rebuilt them.
- *
- * <p>NOT ported yet: LOTRRandomSkinsCombinatorial, which layers several sets
- * into one. Only NPCs use it (D9).
+ * original's reload listener rebuilt them. (The original's
+ * LOTRRandomSkinsCombinatorial was used by nothing, and is left out.)
  */
 public final class LOTRRandomSkins {
 

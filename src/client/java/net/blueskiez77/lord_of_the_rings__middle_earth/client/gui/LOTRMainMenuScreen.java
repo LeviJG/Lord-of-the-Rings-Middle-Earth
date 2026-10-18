@@ -114,10 +114,18 @@ public class LOTRMainMenuScreen extends TitleScreen {
         this.realmsButton = null;
         this.vanillaLayout.clear();
         for (AbstractWidget widget : Screens.getWidgets(this)) {
-            if (!(LOTRModMenuCompat.LOADED && LOTRModMenuCompat.isModMenuWidget(widget))) {
+            if (!(MOD_MENU_LOADED && isModMenuWidget(widget))) {
                 this.vanillaLayout.put(widget, new int[]{widget.getX(), widget.getY(), widget.getWidth()});
             }
         }
+    }
+
+    /** Whether Mod Menu is installed; LOTRModMenuCompat, which names its classes, is touched only if so. */
+    static final boolean MOD_MENU_LOADED = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("modmenu");
+
+    /** A widget Mod Menu put on the title screen itself (its Mods button, in whichever of its styles). */
+    private static boolean isModMenuWidget(AbstractWidget widget) {
+        return widget.getClass().getName().startsWith("com.terraformersmc.modmenu.");
     }
 
     /** Where the title screen's own widgets stood before any other mod's AFTER_INIT moved them. */
@@ -126,7 +134,7 @@ public class LOTRMainMenuScreen extends TitleScreen {
     /** initGui: the buttons moved down as far as 50, and the plain ones made red-book buttons, each in its place. */
     private void layOutButtons() {
         List<AbstractWidget> widgets = Screens.getWidgets(this);
-        if (LOTRModMenuCompat.LOADED) {
+        if (MOD_MENU_LOADED) {
             splitRealmsForModMenu(widgets);
         }
         List<AbstractWidget> buttons = new ArrayList<>();
@@ -176,7 +184,7 @@ public class LOTRMainMenuScreen extends TitleScreen {
             }
         }
         for (int i = widgets.size() - 1; i >= 0; --i) {
-            if (LOTRModMenuCompat.isModMenuWidget(widgets.get(i))) {
+            if (isModMenuWidget(widgets.get(i))) {
                 // "Replace Realms" put its button in the Realms button's place.
                 if (realms != null && !widgets.contains(realms)) {
                     widgets.set(i, realms);

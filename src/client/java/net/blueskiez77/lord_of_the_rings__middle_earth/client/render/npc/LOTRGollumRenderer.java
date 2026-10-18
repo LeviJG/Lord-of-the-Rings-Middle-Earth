@@ -25,8 +25,6 @@ import net.minecraft.world.item.ItemStack;
  * LOTRRenderGollum: Gollum at 0.85 size, a caught fish in his mouth, and his
  * name always over his head within 64 blocks, half a block higher than
  * usual, unless he is speaking.
- *
- * <p>NOT ported yet: his health bar for his owner (with the hired units').
  */
 public class LOTRGollumRenderer extends MobRenderer<LOTRGollumEntity, LOTRGollumRenderer.State, LOTRGollumModel> {
 

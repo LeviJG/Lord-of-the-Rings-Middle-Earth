@@ -7,18 +7,9 @@ others.
 
 ## Parity tooling
 
-Re-run after any porting work to refresh the ledgers (fast, no build needed):
-
-```
-python3 tools/parity_items_blocks.py && python3 tools/parity_classes.py && python3 tools/parity_assets.py
-```
-
-`tools/` and `docs/` are committed with the project (they are no longer in
-`.gitignore`), so the ledgers and scripts are available in any clone.
-
-Record hand-confirmed mappings in `tools/parity_overrides.csv` (items/blocks)
-and `tools/parity_class_overrides.csv` (classes) rather than editing the CSVs in
-`docs/parity/`, which are regenerated.
+Removed in C6 (2026-10-17): the `tools/` scripts and the `docs/parity/` ledgers
+served Tracks A and B and are gone. Their findings live in the *Result* lines
+below; mentions of them there are history.
 
 ## How to use this file across chats
 
@@ -1074,29 +1065,23 @@ say what the user should check in game.
     `#minecraft:spears`, so they enchant as vanilla's spears do (Lunge, no
     Sweeping Edge); the longspears stay polearms.
 
-- [ ] **B17 Structures and villages** (user: "go through all the buildings
+- [x] **B17 Structures and villages** (user: "go through all the buildings
   and double check that they are built with the correct blocks, correct
   loot tables, correct entity spawns, etc. and that they are not missing
   blocks"). Every structure the spawner can place, against its 1.7.10
   generator: 343 classes pair with an original, plus 14 village layouts and
   75 `.strscan` scans.
-  *Code audit done; what is left is the user's pass in game, spawning each
-  structure with its spawner.*
+  *Result:* code audit done, then the user's pass in game, spawning each
+  structure with its spawner, finished 2026-10-17. Started 2026-10-16: the in-game checklist is
+  the artifact "B17 Structure Pass" (https://claude.ai/artifact/Ty4nuRkBz6qG7PgyfMScdJ),
+  all 379 spawner entries with their `/give` commands; the user marks each right,
+  problem (with a note) or skip, in its database collection `checks` (one document
+  per structure id: `status`, `note`), which Claude reads back to fix the problems.
 
-  **Tools.**
-  - `tools/structure_diff.py`: pairs each port class with its original
-    (`LOTR<X>Structure` ↔ `LOTRWorldGen<X>` / `LOTRWorldGen<X>Structure`,
-    `LOTRVillageGen<X>`), rewrites the legacy-block, item, banner, slot and
-    entity references back to the original's spelling, and diffs the
-    statements. Bare: each pair's diff size. With a name: the full diff.
-    `--essential`: only the hunks whose numbers, blocks, items, pools,
-    strings or creatures differ, in order -- the ones that can be a
-    transcription error. `--unpaired`: classes with no original found.
-  - `tools/structure_blocks.py`: every (block, metadata) the structures and
-    scans name, against `lotr/legacy_blocks.tsv` and 1.12's old block
-    names. It flags fields with no row (air), metadata no row covers (wrong
-    variant) and unknown vanilla names. `--any-meta` lists `*` fields given
-    several metadata values, so their orientation can be checked.
+  **Tools** (removed in C6): `structure_diff.py` diffed each port class
+  against its original with the references respelled the original's way;
+  `structure_blocks.py` checked every (block, metadata) against
+  `lotr/legacy_blocks.tsv`.
 
   **Checklist, per structure** (as applied):
   1. **Transcription:** `structure_diff.py --essential` clean, or every
@@ -1304,6 +1289,18 @@ Run these after the relevant B unit so a refactor never hides a bug fix.
     way to open the factions screen, so it is kept and tracked (D16).
 - [x] **C5 Comment hygiene.** Keep "old class ↔ new class" mapping comments,
   remove stale ones.
+- [x] **C6 Clean-up after B17** (user, 2026-10-17: "removing unneeded tools and
+  outdated comments"). *Result:* `tools/` (the parity, audit and structure
+  scripts with their override CSVs), `docs/parity/*.csv` and `.claude/tmp/`'s
+  jar and tarball removed from disk and index; `.claude/tmp/` and
+  `__pycache__/` git-ignored. Comments: references to the scripts dropped;
+  "not ported" notes the code had since disproved rewritten (capes, shields,
+  hired icons, wight darkening, elven blade glow, the Utumno sacrifice, Gollum
+  spawning, fishing, rugs); unit tags and notes to the user removed;
+  "this used to..." histories cut to what the code does now; eleven comments
+  whose lines were lost in the datagen providers, `LOTRBlocks` and
+  `LOTRBuildingBlocks` rewritten whole (the crop "no loot table" fragment was
+  also false and is gone).
 
 ## Track D — Continue porting (baseline feature parity)
 
@@ -3882,8 +3879,8 @@ come before D6, D7 and the rest. GUI work still waits for its later release.
 
 Append here: `- [unit] file:line — description (confirmed|suspected)`.
 
-- [A1] 43 `vanilla?` rows in `docs/parity/items_blocks.csv` need the user's
-  yes/no; record answers as `vanilla` rows in `tools/parity_overrides.csv`.
+- ~~[A1] 43 `vanilla?` rows in `docs/parity/items_blocks.csv` need the user's
+  yes/no~~ (the ledger was removed in C6; vanilla duplicates are settled in CLAUDE.md)
 - [A3] Elven blade glow textures (`sting_glowing`, `glamdring_glowing`,
   `ringil_glowing`, `sword*/dagger*Elven*_glowing` …) are not in the port, which
   suggests the old "glows near orcs" behaviour isn't ported. (resolved in D9i-b: `LOTRElvenBladeItemModel`)
@@ -3900,8 +3897,7 @@ Append here: `- [unit] file:line — description (confirmed|suspected)`.
   `block/marzipan_chocolate`, `entity/troll/outfit_0..2` (stone troll outfits
   not rendered?), `item/{acacia,birch,dark_oak,jungle,spruce}_door` (vanilla
   duplicates — delete if the doors are confirmed vanilla). (suspected; C4)
-- [A2] `tools/parity_class_overrides.csv` is empty; B units should add
-  rows there as they confirm absorbed/merged classes so the ledger converges.
+- ~~[A2] `tools/parity_class_overrides.csv` is empty~~ (removed in C6)
 
 - [survey] `LOTRMod.java` — `MOD_ID` is `"lord_of_the_rings - middle_earth"`
   (spaces) while fabric.mod.json id is `lord_of_the_rings_-_middle_earth` and the

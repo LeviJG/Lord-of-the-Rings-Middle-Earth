@@ -21,9 +21,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * LOTREntityGondorTowerGuard: a Guard of the Citadel, on foot, quicker and
  * hardier than a soldier, with a Gondorian spear and no spare, under the
- * winged helmet.
- *
- * <p>NOT ported yet: the Tower Guard cape (LOTRCapes.TOWER_GUARD).
+ * winged helmet, in the Tower Guard's cape.
  */
 public class LOTRGondorTowerGuardEntity extends LOTRGondorSoldierEntity {
 

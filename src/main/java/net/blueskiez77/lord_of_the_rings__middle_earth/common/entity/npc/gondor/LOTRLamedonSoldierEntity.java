@@ -22,10 +22,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * LOTREntityLamedonSoldier (the Lamedon Warrior): a warrior of Lamedon with a
  * Gondorian sword, warhammer or pike, one in six on a horse in Lamedon
- * barding; one in ten goes bare-headed.
- *
- * <p>NOT ported yet: the Lamedon shield and cape (LOTRShields.ALIGNMENT_LAMEDON,
- * LOTRCapes.LAMEDON).
+ * barding; one in ten goes bare-headed. He bears the Lamedon shield and cape.
  */
 public class LOTRLamedonSoldierEntity extends LOTRGondorSoldierEntity {
 

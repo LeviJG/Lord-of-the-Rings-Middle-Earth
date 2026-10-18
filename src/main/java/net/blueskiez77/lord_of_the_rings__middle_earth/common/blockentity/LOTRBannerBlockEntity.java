@@ -573,9 +573,8 @@ public class LOTRBannerBlockEntity extends BlockEntity {
             if (entry == null) {
                 continue;
             }
-            // By its saved slot. The original wrote allowedPlayers[i], by list
-            // position, so a gap in the whitelist shifted later names up on
-            // every reload; fixed here (user).
+            // By its saved slot. The original read by list position, so a gap
+            // in the whitelist shifted later names up on every reload.
             this.allowedPlayers[index] = entry;
             if (playerData.getBooleanOr("PermsSaved", false)) {
                 for (Tag t : playerData.getListOrEmpty("Perms")) {

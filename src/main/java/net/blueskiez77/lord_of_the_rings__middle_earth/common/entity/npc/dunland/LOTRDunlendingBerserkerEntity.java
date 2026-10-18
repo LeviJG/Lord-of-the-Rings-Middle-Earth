@@ -24,8 +24,8 @@ import org.jspecify.annotations.Nullable;
  * with an iron or bronze battleaxe, in fur boots and leggings, a bone
  * chestplate and a Dunlending helmet, in the berserkers' own skins.
  *
- * <p>NOT ported yet: the berserker's cape (LOTRCapes.DUNLENDING_BERSERKER),
- * with NPC capes. (He carries no shield, as the original took it away.)
+ * <p>He wears the berserker's cape and carries no shield, as the original
+ * took it away.
  */
 public class LOTRDunlendingBerserkerEntity extends LOTRDunlendingWarriorEntity {
 

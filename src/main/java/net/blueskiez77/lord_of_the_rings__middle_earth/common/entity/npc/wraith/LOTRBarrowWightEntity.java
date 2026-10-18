@@ -53,10 +53,8 @@ import net.minecraft.world.level.LevelAccessor;
  * times itself and five, halved, in seconds). It drifts soundlessly, trailing
  * Morgul sparks and smoke, and lets its victim know it is watched (the target
  * is synced for that). Slain, it leaves bones and, half the time, some of the
- * barrows' grave-goods; it can drop rares.
- *
- * <p>NOT ported yet: the darkening of the screen of the one it hunts, and the
- * barrows' ambience about it (LOTRTickHandlerClient, with the HUD).
+ * barrows' grave-goods; it can drop rares. The one it hunts sees the screen
+ * darken and hears it whisper (LOTREnvironmentClient, LOTRAmbienceClient).
  */
 public class LOTRBarrowWightEntity extends LOTRNPCEntity {
 

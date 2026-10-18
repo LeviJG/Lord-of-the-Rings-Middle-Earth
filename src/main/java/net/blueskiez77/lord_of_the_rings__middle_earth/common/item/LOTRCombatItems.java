@@ -221,8 +221,7 @@ public final class LOTRCombatItems {
     public static final Item GONDOR_DAGGER = register("gondor_dagger",
             LOTRModifiableItem::new, dagger(LOTRToolMaterials.GONDOR, 0.0f));
 
-    // daggerElven: 3.0 + 4 - 3 = 4.0. setIsElvenBlade is a renderer switch and
-    // is not ported; see GALADHRIM_SWORD.
+    // daggerElven: 3.0 + 4 - 3 = 4.0. An elven blade: see GALADHRIM_SWORD.
     public static final Item GALADHRIM_DAGGER = register("galadhrim_dagger",
             LOTRModifiableItem::new, dagger(LOTRToolMaterials.GALADHRIM, 0.0f));
 
@@ -1285,8 +1284,7 @@ public final class LOTRCombatItems {
             props -> new LOTRBowItem(30, 1.2f, props),
             bow(LOTRToolMaterials.GUNDABAD_URUK, LOTRItemTags.REPAIRS_GUNDABAD_URUK_BOW));
 
-    // swordDorwinionElf and its daggers: DORWINION_ELF, 3.0 damage. Elven blades
-    // in the original; the glow is not ported for any blade yet.
+    // swordDorwinionElf and its daggers: DORWINION_ELF, 3.0 damage. Elven blades.
     public static final Item DORWINION_ELVEN_SWORD = register("dorwinion_elven_sword",
             LOTRModifiableItem::new, new Item.Properties()
                     .sword(LOTRToolMaterials.DORWINION_ELVEN, 3.0f, -2.4f));
@@ -1528,7 +1526,7 @@ public final class LOTRCombatItems {
             LOTRModifiableItem::new, new Item.Properties()
                     .axe(LOTRToolMaterials.RHUN, 5.0f, BATTLEAXE_SPEED));
 
-    // The Rivendell set: 3.0 damage; elven blades, whose glow is not ported. The
+    // The Rivendell set: 3.0 damage; elven blades. The
     // helmet is the High Elven model on the set's own sheet.
     public static final Item RIVENDELL_SWORD = register("rivendell_sword",
             LOTRModifiableItem::new, new Item.Properties()
@@ -1709,9 +1707,9 @@ public final class LOTRCombatItems {
 
     // swordElven: 3.0 + 4 = 7.0.
     //
-    // NOT ported: setIsElvenBlade. It is purely a renderer switch -- it picked
-    // LOTRRenderElvenBlade, the glow an elven blade gives off near orcs -- and
-    // has no effect on the item's stats. It wants the orc NPCs it reacts to.
+    // setIsElvenBlade is purely a renderer switch -- LOTRRenderElvenBlade, the
+    // glow an elven blade gives off near orcs (LOTRElvenBladeItemModel) -- and
+    // has no effect on the item's stats.
     public static final Item GALADHRIM_SWORD = register("galadhrim_sword",
             LOTRModifiableItem::new, new Item.Properties()
                     .sword(LOTRToolMaterials.GALADHRIM, 3.0f, -2.4f));

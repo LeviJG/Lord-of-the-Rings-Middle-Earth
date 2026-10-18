@@ -84,12 +84,7 @@ public class LOTRBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         var wallsTag = builder(vanillaBlockTag("walls"));
         var fenceGatesTag = builder(vanillaBlockTag("fence_gates"));
 
-        // Pickaxe, but deliberately no needs_*_tool entry: a wooden pickaxe
-
-        // harvest level of 0.
-        // Rails: pickaxe, no needs_*_tool tag -- vanilla rails behave the same
-        // way, and the original never set a harvest level on the mechanised rail.
-
+        // Thatch takes a hoe.
         List.of(LOTRBuildingBlocks.THATCH_REED, LOTRBuildingBlocks.THATCH_THATCH,
                         LOTRBuildingBlocks.THATCH_REED_STAIRS, LOTRBuildingBlocks.THATCH_THATCH_STAIRS,
                         LOTRBuildingBlocks.THATCH_THATCH_SLAB, LOTRDecorationBlocks.THATCH_FLOOR)
@@ -132,6 +127,8 @@ public class LOTRBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         List.of(LOTRBuildingBlocks.MORDOR_ROCK, LOTRBuildingBlocks.MORDOR_DIRT, LOTRBuildingBlocks.MORDOR_GRAVEL)
                 .forEach(b -> mordorSurfaceTag.add(LOTRBlocks.keyOf(b)));
 
+        // Rails: pickaxe, no needs_*_tool tag -- vanilla rails behave the same
+        // way, and the original never set a harvest level on the mechanised rail.
         LOTRBlocks.ALL_RAILS.forEach(b -> pickaxe.add(LOTRBlocks.keyOf(b)));
 
         LOTRBlocks.CUBES_NO_TIER.forEach(b -> pickaxe.add(LOTRBlocks.keyOf(b)));
@@ -169,8 +166,8 @@ public class LOTRBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
         // Tall flowers sit in #flowers directly, as vanilla's peony and lilac do.
         LOTRBlocks.ALL_DOUBLE_FLOWERS.forEach(b -> flowersTag.add(LOTRBlocks.keyOf(b)));
 
-        // anything that looks for wood. Beams are decorative and deliberately
-
+        // Logs join #logs and #logs_that_burn, so anything that looks for wood
+        // finds them. Beams are decorative and deliberately take only the axe.
         LOTRBlocks.ALL_LOGS.forEach(b -> {
             axe.add(LOTRBlocks.keyOf(b));
             logsTag.add(LOTRBlocks.keyOf(b));
@@ -243,10 +240,9 @@ public class LOTRBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
             }
         });
 
-        // take no tool, matching the original (no harvest level was set).
         // Smooth stone and the bone block: pickaxe, no needs_*_tool tag. The
         // originals never set a harvest level, and vanilla smooth stone and
-
+        // bone blocks need none either.
         LOTRBlocks.ALL_COLUMNS.forEach(b -> pickaxe.add(LOTRBlocks.keyOf(b)));
 
         LOTRBlocks.ALL_CRAFTING_TABLES.forEach(b -> axe.add(LOTRBlocks.keyOf(b)));

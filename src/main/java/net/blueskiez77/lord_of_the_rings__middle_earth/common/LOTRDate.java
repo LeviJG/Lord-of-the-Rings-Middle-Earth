@@ -18,8 +18,6 @@ import org.jspecify.annotations.Nullable;
  * red book. The day is kept with the world's LOTR data and sent to every player.
  *
  * <p>The day turns with Middle-earth's own day ({@link #update}), and with it the seasons.
- *
- * <p>NOT ported yet: the /date command (D16).
  */
 public final class LOTRDate {
 

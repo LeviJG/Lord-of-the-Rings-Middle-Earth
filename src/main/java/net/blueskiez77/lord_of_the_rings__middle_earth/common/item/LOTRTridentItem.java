@@ -84,13 +84,8 @@ public class LOTRTridentItem extends TridentItem {
      * The wind-up animation for a throw: vanilla's own, ItemUseAnimation
      * .TRIDENT, inherited rather than overridden.
      *
-     * <p>This used to return BOW, which is what the original's
-     * getItemUseAction returns. It was faithful and it was still wrong here,
-     * because the two mods do not mean the same thing by it: in 1.7.10 the
-     * trident could not be thrown at all -- EnumAction.bow only drew the arm
-     * back while you held right click over water to FISH. The throw is this
-     * port's addition, at the user's asking, so the animation that belongs
-     * with it is the one 26.2 draws a throw with.
+     * <p>The original's getItemUseAction returned bow, but there it only drew
+     * the arm back to fish; the throw is vanilla's, so its animation is too.
      *
      * <p>BOW maps to HumanoidModel.ArmPose.BOW_AND_ARROW in third person,
      * which hauls on an invisible bowstring with both hands. TRIDENT maps to

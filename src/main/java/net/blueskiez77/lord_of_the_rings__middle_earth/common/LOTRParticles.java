@@ -13,8 +13,8 @@ import net.minecraft.resources.Identifier;
 
 /**
  * The mod's own particles: the types LOTRClientProxy.spawnParticle took by name.
- * Only the ones ported blocks use are here so far; the rest of lotr.client.fx
- * belongs to Track D16. Their client providers are in LOTRParticleProviders.
+ * Their client providers are in LOTRParticleProviders. The elven glow is drawn
+ * with vanilla particles instead (LOTRGlowStyle, the elven portal).
  */
 public final class LOTRParticles {
 

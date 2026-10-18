@@ -15,8 +15,6 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * LOTREntityLebenninLevyman: a levyman of Lebennin, in Lebennin's gambeson.
- *
- * <p>NOT ported yet: nothing beyond the levyman's.
  */
 public class LOTRLebenninLevymanEntity extends LOTRGondorLevymanEntity {
 

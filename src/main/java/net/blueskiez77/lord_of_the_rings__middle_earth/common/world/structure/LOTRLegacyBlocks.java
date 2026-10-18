@@ -68,9 +68,8 @@ import org.jspecify.annotations.Nullable;
  * numeric id and metadata give the 1.13 flattened state (BlockStateData),
  * which the fixers then carry up to today's.
  *
- * <p>The mod's blocks come from {@code lotr/legacy_blocks.tsv}, generated
- * from the parity table: each old field and metadata to the port block that
- * replaced it. The metadata that picked the kind is masked off by the kinds
+ * <p>The mod's blocks come from {@code lotr/legacy_blocks.tsv}: each old
+ * field and metadata to the port block that replaced it. The metadata that picked the kind is masked off by the kinds
  * listed; the orientation the rest of it carried is read as the vanilla
  * block of the same shape read it (stairs as oak stairs, slabs as stone
  * slabs, logs and beams as logs, doors, trapdoors, gates, torches, chests,

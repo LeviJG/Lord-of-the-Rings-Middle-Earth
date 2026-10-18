@@ -26,9 +26,7 @@ import org.jspecify.annotations.Nullable;
  * wears no helmet and his cloak when he wears no chestplate -- all three
  * Father Christmas's at Christmas -- and his name always over his head within
  * 64 blocks, three quarters of a block higher than usual, unless he is
- * speaking.
- *
- * <p>NOT ported yet: his cape (and the Christmas one), with the NPC capes.
+ * speaking. He wears his cape, at Christmas Santa's.
  */
 public class LOTRGandalfRenderer
         extends LOTRBipedRenderer<LOTRGandalfEntity, LOTRGandalfRenderer.State, LOTRHumanModel<LOTRGandalfRenderer.State>> {

@@ -78,9 +78,8 @@ public class LOTRThrowingAxeItem extends Item implements net.minecraft.world.ite
      * changed. A long throw still lands softer than a close one, since the
      * speed at impact is still what counts.
      *
-     * <p>Nothing here stands in for the critical bonus any more: the axe gets
-     * the real thing, rolled per hit, without the particles that used to come
-     * with it. See LOTRThrowingAxeEntity.onHitEntity.
+     * <p>The critical bonus is rolled per hit, without particles; see
+     * LOTRThrowingAxeEntity.onHitEntity.
      */
     public float getThrownBaseDamage() {
         return (this.material.attackDamageBonus() + 4.0f) * 0.5f

@@ -27,8 +27,6 @@ import org.jspecify.annotations.Nullable;
  * cannot see, with an axe, battleaxe or pike, in a jacket and boots and no
  * leggings; one in three wears a leather hat, grey, dark or black half the
  * time, with a feather half the time.
- *
- * <p>NOT ported yet: nothing beyond the levyman's.
  */
 public class LOTRLamedonHillmanEntity extends LOTRGondorLevymanEntity {
 

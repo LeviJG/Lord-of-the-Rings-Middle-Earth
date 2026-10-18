@@ -33,8 +33,6 @@ import org.jspecify.annotations.Nullable;
  * <p>A war table: an iron block carrying a plank surface that overhangs it on
  * every side, with a map of Middle-earth projected onto the top. Commanders use
  * it to review conquest and to direct squadrons of hired troops.
- *
- * <p>NOT ported yet: the map drawn on its surface (D17c).
  */
 public class LOTRTableOfCommandBlock extends Block implements EntityBlock {
 

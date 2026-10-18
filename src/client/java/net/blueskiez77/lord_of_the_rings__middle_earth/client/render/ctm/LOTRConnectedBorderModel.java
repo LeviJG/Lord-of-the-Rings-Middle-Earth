@@ -58,8 +58,7 @@ public class LOTRConnectedBorderModel implements BlockStateModel {
         return flags;
     }
 
-    // The eight neighbours sampled for a face must lie in that face's plane and
-
+    // The eight neighbours sampled for a face must lie in that face's plane: these give its up and right.
     private static Direction faceUp(Direction face) {
         return switch (face) {
             case UP, DOWN -> Direction.NORTH;

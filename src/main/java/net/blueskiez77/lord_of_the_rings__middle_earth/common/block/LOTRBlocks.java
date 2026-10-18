@@ -84,8 +84,8 @@ public final class LOTRBlocks {
         NONE, STONE, IRON
     }
 
-    // These MUST stay above the first block field. Java runs static
-
+    // These MUST stay above the first block field: Java runs static
+    // initialisers in order, and the register helpers add to these lists.
     public static final List<Block> ALL_BLOCKS = new ArrayList<>();
 
     /** LOTRBlockFallenLeaves, one per leaf type: vanilla's six, then the mod's. */
@@ -1245,9 +1245,9 @@ public final class LOTRBlocks {
     // A real SaplingBlock, not a plain Block: LOTRBlockSaplingBase extended
     // BlockSapling in 1.7.10, and only the vanilla class brings the STAGE
     // property, the "must stand on dirt" survival check and BonemealableBlock.
-    // randomTicks() is what lets SaplingBlock.randomTick run at all. The tree
-    // features are not ported yet, so each gets a placeholder grower -- see
-    // LOTRSaplingBlock.
+    // randomTicks() is what lets SaplingBlock.randomTick run at all. Each grows
+    // its tree by LOTRSaplingGrowth, so the grower it is handed is a
+    // placeholder -- see LOTRSaplingBlock.
     static Block registerSapling(String name) {
         return track(ALL_SAPLINGS, register(name,
                 props -> new LOTRSaplingBlock(LOTRSaplingBlock.placeholderGrower(name), props),

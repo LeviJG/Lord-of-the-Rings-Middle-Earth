@@ -6,3 +6,5 @@ out/
 *.iml
 run/
 src/main/generated/
+.claude/tmp/
+__pycache__/

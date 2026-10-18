@@ -35,8 +35,6 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>Its shield, if it bears one, is the shield layer's; its mini-quest marks
  * are drawn with the other overhead marks.
- *
- * <p>NOT ported yet: the special armour models (LOTRArmorModels) on NPCs.
  */
 public abstract class LOTRBipedRenderer<T extends LOTRNPCEntity, S extends LOTRNPCRenderState, M extends LOTRBipedModel<S>>
         extends HumanoidMobRenderer<T, S, M> {
@@ -64,8 +62,7 @@ public abstract class LOTRBipedRenderer<T extends LOTRNPCEntity, S extends LOTRN
         state.renderChest = npc.shouldRenderNPCChest();
         state.renderHair = npc.shouldRenderNPCHair();
         // getHeldItemLeft: a banner bearer's banner, raised; else a trader shows a
-        // silver coin in its left hand. With a shield (not ported yet) it would
-        // show it only unhired and out of a fight.
+        // silver coin in its left hand.
         ItemStack ownLeft = npc.getHeldItemLeft();
         if (!ownLeft.isEmpty()) {
             state.leftHandItemStack = ownLeft;

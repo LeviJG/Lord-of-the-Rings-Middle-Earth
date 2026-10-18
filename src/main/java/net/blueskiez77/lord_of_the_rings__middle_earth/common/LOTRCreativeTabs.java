@@ -224,9 +224,7 @@ public final class LOTRCreativeTabs {
     // LOTRItemRugBase -- plus webUngoliant, which LOTRMod tabDeco'd at its
     // registration site rather than in a class.
     //
-    // Not here: the four rugs (wargskin, bearskin, lionskin, giraffeskin),
-    // which place entities the port does not have yet (D4), and
-    // LOTRItemArmorStand, left out as a duplicate of vanilla's.
+    // Not here: LOTRItemArmorStand, left out as a duplicate of vanilla's.
     //
     // As with UTILITIES the ORDER is ours, not the original's -- 1.7.10 simply
     // listed a tab's blocks in registration order. Grouped here by what a thing

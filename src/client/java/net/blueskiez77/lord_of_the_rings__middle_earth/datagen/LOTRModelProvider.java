@@ -324,8 +324,7 @@ public class LOTRModelProvider extends FabricModelProvider {
         LOTRBlocks.ALL_DOUBLE_FLOWERS.forEach(b ->
                 generators.createDoublePlantWithDefaultItem(b, BlockModelGenerators.PlantType.NOT_TINTED));
 
-        // "Duplicate model definition for lotr:item/<name>", it started emitting
-
+        // Logs and beams: an axis-aligned pillar each, the block model as the item.
         List.of(LOTRBlocks.ALL_LOGS, LOTRBlocks.ALL_BEAMS)
                 .forEach(family -> family.forEach(b -> {
                     generators.createAxisAlignedPillarBlock(b, TexturedModel.COLUMN);
@@ -345,8 +344,8 @@ public class LOTRModelProvider extends FabricModelProvider {
         // The top and bottom faces never change -- they always use <name>_top.
         LOTRBlocks.ALL_PILLARS.forEach(b -> pillarWithSegments(generators, b));
 
-        // already generated that above it would throw "Duplicate model
-
+        // Stairs name their faces as their base does (cutFaceMapping); the
+        // straight model is the item.
         LOTRBlocks.ALL_STAIRS.forEach(stairs -> {
             Block base = LOTRBlocks.STAIRS_BASE.get(stairs);
             Block texBase = texOf(base);
@@ -361,12 +360,13 @@ public class LOTRModelProvider extends FabricModelProvider {
             generators.registerSimpleItemModel(stairs, straight);
         });
 
-        // than generating a duplicate full cube.
+        // Slabs: the double slab reuses its base block's model rather than
+        // generating a duplicate full cube.
         LOTRBlocks.ALL_SLABS.forEach(slab -> {
             Block base = LOTRBlocks.SLAB_BASE.get(slab);
 
-            // <name>_top -- there is no bare <name>.png -- so a slab cut from
-
+            // Faced bases have only <name>_side and <name>_top (or _bottom)
+            // -- there is no bare <name>.png -- so a slab cut from
             // .cube() would point at a file that does not exist.
             Block texBase = texOf(base);
             TextureMapping tex = cutFaceMapping(base, texBase);
@@ -395,10 +395,7 @@ public class LOTRModelProvider extends FabricModelProvider {
         LOTRBlocks.ALL_WALLS.forEach(wall -> {
             Block base = LOTRBlocks.WALL_BASE.get(wall);
 
-            // Column-textured bases (bone) have no bare texture, so #wall has
-
-            // NOTE FOR LEVI: TextureSlot.WALL is the one name here I could not
-
+            // Column-textured bases (bone) have no bare texture, so #wall takes their side.
             TextureMapping tex = isColumnTextured(base)
                     ? new TextureMapping().put(TextureSlot.WALL,
                     TextureMapping.getBlockTexture(texOf(base), "_side"))
@@ -414,8 +411,7 @@ public class LOTRModelProvider extends FabricModelProvider {
             generators.registerSimpleItemModel(wall, inv);
         });
 
-        // createTrivialBlock(block, provider) does not exist here, so both of
-
+        // Columns: <name>_side round the sides, <name>_top on the ends.
         LOTRBlocks.ALL_COLUMNS.forEach(b -> {
             Identifier model = ModelTemplates.CUBE_COLUMN.create(
                     b, TextureMapping.column(texOf(b)), generators.modelOutput);
@@ -482,8 +478,7 @@ public class LOTRModelProvider extends FabricModelProvider {
         });
 
         LOTRBlocks.ALL_FENCE_GATES.forEach(gate -> {
-            // which does not exist -- gates borrow the plank texture like
-
+            // Gates take their base's texture, as the fences do.
             Block base = LOTRBlocks.FENCE_GATE_BASE.get(gate);
             TextureMapping tex = TextureMapping.defaultTexture(base);
             Identifier open = ModelTemplates.FENCE_GATE_OPEN.create(gate, tex, generators.modelOutput);
@@ -596,10 +591,8 @@ public class LOTRModelProvider extends FabricModelProvider {
         // the inventory.
         //
         // The "_inventory" suffix matters: ModelTemplate.create() would name
-        // this lotr:block/<gate>, which is the id the hand-written block models
-        // used to occupy. Two source roots claiming one asset path is a
-        // processResources duplicate, and the model here is an item icon
-        // rather than the block, so it gets its own name either way.
+        // this lotr:block/<gate>, and the model here is an item icon rather
+        // than the block, so it gets its own name.
         //
         // The dwarven doors are the exception: they fill their whole cube, so
         // setBlockBoundsForItemRender gave them a full block and getIcon(int,
@@ -627,8 +620,7 @@ public class LOTRModelProvider extends FabricModelProvider {
         });
 
         // Farmland swaps its top texture when watered, exactly as vanilla does
-        // at moisture 7. Dispatching on MOISTURE rather than emitting one model
-        // is why mud_farmland_moist.png was previously unreferenced.
+        // at moisture 7.
         LOTRBlocks.ALL_FARMLAND.forEach(b -> {
             Identifier dry = ModelTemplates.FARMLAND.create(b, new TextureMapping()
                             .put(TextureSlot.DIRT, TextureMapping.getBlockTexture(LOTRBuildingBlocks.MUD))

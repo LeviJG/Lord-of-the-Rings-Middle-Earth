@@ -71,11 +71,7 @@ import org.jspecify.annotations.Nullable;
  * feed him fish or meat to heal him; tells him to stay or follow; and he
  * follows them, fishes for them, and drops what he catches at their feet.
  * His death, if owned, is told to everyone; he drops his pack and may be
- * found again.
- *
- * <p>NOT ported yet: his natural spawning near the High Pass
- * (LOTRGollumSpawner, with the Middle-earth dimension and waypoints; the
- * gollumSpawned flag is kept and saved meanwhile).
+ * found again. He first comes near the High Pass (LOTREventSpawner).
  */
 public class LOTRGollumEntity extends LOTRNPCEntity implements LOTRCharacter {
 

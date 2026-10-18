@@ -21,10 +21,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * and its light, from 8 at 0 to full brightness when full. Unbreakable
  * (hardness -1, resistance Float.MAX_VALUE) and drops nothing.
  *
- * <p>NOT ported yet: the kill hook in LOTREventHandler.onLivingDeath that raises
- * SACRIFICE and swaps the block for utumnoReturnPortal at MAX_SACRIFICE. It
- * needs the Utumno faction's NPCs and the return portal, neither of which
- * exists in the port.
+ * <p>A kill near it raises SACRIFICE, and at MAX_SACRIFICE it becomes the
+ * return portal (LOTREventHandler.onLivingDeath, in LOTRUtumno).
  */
 public class LOTRUtumnoReturnPortalBaseBlock extends Block {
     public static final MapCodec<LOTRUtumnoReturnPortalBaseBlock> CODEC =

@@ -289,8 +289,6 @@ public class LOTRBlockLootProvider extends FabricBlockLootSubProvider {
                 .withPool(applyExplosionCondition(r, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0f))
                         .add(LootItem.lootTableItem(LOTRMiscItems.MECHANISM))))));
 
-        // NOTE: crops deliberately have no loot table. They should drop their
-
         List<List<Block>> dropsSelf = List.of(
                 LOTRBlocks.ALL_CUBES,
                 LOTRBlocks.ALL_PLANKS,
@@ -473,8 +471,7 @@ public class LOTRBlockLootProvider extends FabricBlockLootSubProvider {
 
         LOTRBlocks.TORCH_WALL.forEach((torch, wall) -> dropOther(wall, torch));
 
-        // A double slab must drop two items, so slabs get their own table
-
+        // A double slab must drop two items, so slabs get their own table.
         LOTRBlocks.ALL_SLABS.forEach(b -> add(b, this::createSlabItemTable));
 
         dropsSelf.forEach(family -> family.forEach(this::dropSelf));

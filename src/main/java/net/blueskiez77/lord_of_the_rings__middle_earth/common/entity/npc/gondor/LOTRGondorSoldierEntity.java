@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * a sword or pike; mounted, one in three couches a lance; and one in five
  * carries a spear as well, with his other weapon as backup.
  *
- * <p>NOT ported yet: throwing the spear (spears keep vanilla's mechanics,
+ * <p>Not ported: throwing the spear (spears keep vanilla's mechanics,
  * user).
  */
 public class LOTRGondorSoldierEntity extends LOTRGondorLevymanEntity {
