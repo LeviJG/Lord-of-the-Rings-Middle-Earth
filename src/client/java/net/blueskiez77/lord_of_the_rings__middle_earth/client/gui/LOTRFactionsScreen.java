@@ -639,7 +639,7 @@ public class LOTRFactionsScreen extends LOTRMenuBaseScreen {
 
     /** setupScrollBar: the faction bar dragged, and the scrolling list built for the page. */
     private void setupScrollBar(int i, int j) {
-        boolean isMouseDown = this.minecraft.mouseHandler.isLeftPressed();
+        boolean isMouseDown = isLeftButtonDown();
         int i1 = this.guiLeft + this.scrollBarX;
         int j1 = this.guiTop + this.scrollBarY;
         int i2 = i1 + this.scrollBarWidth;

@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.SnowyBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LightEngine;
+import net.minecraft.world.level.Level;
 
 /**
  * LOTRBlockMudGrass: grass on mud. Its tick was the grass block's, which the
@@ -73,7 +74,7 @@ public class LOTRMudGrassBlock extends Block implements BonemealableBlock {
     }
 
     @Override
-    public boolean isBonemealSuccess(net.minecraft.world.level.Level level, RandomSource random, BlockPos pos, BlockState state) {
+    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
         return ((BonemealableBlock) Blocks.GRASS_BLOCK).isBonemealSuccess(level, random, pos, state);
     }
 

@@ -10,8 +10,9 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRPortalTe
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRPortals;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.feature.LOTRFeature;
 
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.LOTRParticles;
+
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -71,7 +72,7 @@ public class LOTRElvenPortalBlock extends LOTRPortalBlock {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (random.nextInt(3) == 0) {
-            level.addParticle(ParticleTypes.END_ROD, pos.getX() + random.nextFloat(), pos.getY() + 0.8, pos.getZ() + random.nextFloat(),
+            level.addParticle(LOTRParticles.elvenGlow(), pos.getX() + random.nextFloat(), pos.getY() + 0.8, pos.getZ() + random.nextFloat(),
                     0.0, 0.3, 0.0);
         }
         super.animateTick(state, level, pos, random);

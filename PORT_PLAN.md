@@ -3262,6 +3262,1318 @@ Ordered by dependency. Each bullet is one or more units; split as needed. *Resul
     and black edges, Meneltarma sunk until seen). Its map on the inventory item is
     tracked under D16.
 
+## Track E — Whole-mod audit: every system checked, fixed, verified and cleaned
+
+(Planned 2026-10-27, revised the same day at the user's request: "The audit must cover
+all systems. It must also give me a way to check the systems for bugs and verify that it
+works. The audit should also cleanup the code that it is working on to make it more human
+readable. It should correct the comments in the code as well.")
+
+Tracks B and C audited the port package by package as it grew; Track E audits the
+finished port **system by system**, every system, and leaves behind for each one
+(1) the fixes, (2) a way to check it — GameTests the user runs plus a play-test list —
+and (3) code that a person can read, with comments that are true.
+
+### How every E unit runs (the unit procedure)
+1. **Read first**: the standing rules, the *Divergence register* (E0b) and the unit's rows
+   in the *Hub map* (E0c) — the methods of the original's central classes
+   (`LOTREventHandler`, the tick handlers, `LOTRPlayerData`, ...) that belong to this system.
+2. **Audit, exhaustively**: every original class, method and data file of the system
+   against its port counterpart — conditions, numbers, order, side (client/server), NBT
+   keys, names (lang, registry ids) — plus the hub-map rows. Static comparisons may use
+   throw-away scripts in the scratchpad (the `tools/` folder stays gone, C6).
+3. **Fix** every divergence and bug found in the system. What cannot be ported yet goes on
+   the Deferred-port tracker; what belongs to another system goes to that unit's
+   *Findings* line in the backlog.
+4. **Readability pass** over every file the unit audited (behaviour-neutral, see the rules
+   below). The user asked for this, so within Track E it is applied, not only suggested.
+5. **Comment pass** over the same files: every comment checked against the code as it now
+   stands — wrong ones corrected, stale or noisy ones (debugging narrative, notes to the
+   user, claims a fix disproved, rationale repeated across files) removed; ones naming the
+   original class/method mirrored, a modern-API constraint, or a register entry kept.
+   Public classes get a short header naming the original class(es) they port.
+6. **Optimization pass** (user, 2026-10-29) over the same files: what runs often (tick and
+   event handlers, spawning, world gen, rendering, block-entity ticks, packets) made cheaper
+   without changing behaviour -- no per-tick allocation or registry/world scans that a cached
+   value or a narrower query replaces, no work repeated each call that can be done once,
+   payloads sending only what the client reads. Old saves are not a constraint: 1.7.10 worlds
+   will never load in the port, so no migration code or legacy fallbacks that make the code
+   more complicated or slower.
+7. **Verification**: add the system's GameTests (E0d) and
+   its section to `PLAYTEST.md` (E0e).
+8. **Result line**: fixes (with the original's behaviour), new register entries, values
+   kept modern, the checks added, files given the readability and optimization passes, and
+   what the user should run and play. The user's play-test reports come back as `E<n>-fix` sub-units.
+
+### Readability rules (behaviour-neutral)
+- Allowed: clear names for locals, fields, parameters and private/port-internal methods;
+  breaking long methods into named steps; early returns over deep nesting; named constants
+  for magic numbers (named after the original's field where it had one); removing dead
+  branches, unused code and duplicated blocks inside the system; ordering members
+  consistently (constants, fields, constructor, public, private).
+- Never changed by a readability pass: registry ids, NBT/save keys, lang keys, packet ids,
+  class names following the `LOTRXEntity` rule, the order of random draws (world gen,
+  structures, loot, spawning), anything another system calls without updating the callers
+  in the same unit.
+- Cross-file restructuring (new shared base classes, moving code between systems) is
+  *suggest-first*: proposed in the Result, done only on the user's yes.
+- Each unit's Result separates fix files from readability-only files, so the user can
+  review them apart.
+
+### Divergence register (E0b)
+Every deliberate difference from the original that is already decided. E units read the
+lines for their system and never "fix" one back; a new deliberate divergence is added
+here with who decided. Kinds: **user** (the user's decision), **rule** (a standing rule:
+modern vanilla over inherited 1.7.10 values, vanilla weapon handling, names), **port**
+(the port's own choice, surfaced to the user in a *Result* and left standing).
+Format: what — original → port — kind — where.
+
+**Whole mod**
+- Vanilla duplicates not ported (`lotr:Gravel`, armour stand, copper, red sandstone,
+  vanilla-wood doors and gates, LOTR rabbit and fish, flower pot, bookshelf storage) —
+  user — CLAUDE.md, D2, D8.
+- Melee attack meter and its options "Melee attack meter" and `enableAttackCooldown`
+  dropped, neither written to `lotr.cfg` (old files keep them untouched); vanilla's attack
+  cooldown stands in — user (G4c; the cooldown option 2026-10-29, E2) — `common/config`.
+- Exclusive titles and shields (players the authors named) not ported — user —
+  `LOTRTitle`, `LOTRShields`.
+- Gulduril glow not ported (the user's animated texture replaces it) — user — D2.
+- Display names are the original's `en_US.lang`; item and block ids stay the port's
+  modern ids; entity ids are the original's — user (B16 names).
+- Recipes in one namespace, `lotr` — user (B15→B6).
+- Achievements are the original's own system, not advancements — user (D7).
+- The mod's display name is "Lord of the Rings - Middle Earth" (the original's `mcmod.info`:
+  "The Lord of the Rings Mod") — user (2026-10-27, E1: "Keep my current name") —
+  `fabric.mod.json`.
+- Per-system attachments instead of one `LOTRPlayerData` — user (D5).
+- Faction recipes raise no recipe-book toast — port (G4) — faction recipe `CommonInfo`.
+
+**Config (E2)**
+- `checkUpdates`, `updateLangFiles` kept as options that do nothing — user (2026-10-11).
+- `preventMessageExploit`, `fixRenderDistance` not ported (1.7.10 problems gone today) —
+  port (D16); with `dropMutton` and `playerDataClearingInterval`, no longer written to
+  `lotr.cfg` either (old files keep them untouched) — user (2026-10-29, E2: "Remove them
+  all").
+- `dropMutton` not ported; sheep drop vanilla mutton and the mod's mutton smelting is
+  gone — user.
+- `playerDataClearingInterval` not ported (the attachments keep no cache of offline
+  players' data) — port (D16). `fixMobSpawning` stays in `lotr.cfg`, read by nothing, as
+  in the original.
+- `LOTRConfigBiomeID` (`lotrbiomeids.cfg`) and the `dimension` category not ported: they
+  set 1.7.10's numeric biome and dimension ids, which 26.2's named ones do not have — port.
+- The brewing stand and villager-trading switches act on the server only; the original
+  also cancelled the click on the client, by the client's own config — port (E2).
+
+**Mixins (E3)**
+- Fences of every kind join each other (the original's `instanceof BlockFence`), where 26.2
+  keeps wooden and nether brick apart — the mod's rule kept (E3).
+- Each mixin is the port's means for a coremod patch or Forge event 26.2 and Fabric API have
+  no hook for; `LOTRSodiumColorCacheMixin` is the port's own, for Sodium — port (E3).
+
+**Blocks (E4)**
+- Inherited 1.7.10 vanilla values follow 26.2 (walls copy their own base; crop, vine and
+  riverweed sounds; custom dirts) — rule (B2, B3).
+- Faction crafting tables built like vanilla's (wood, 2.5, axe, burnable, fuel); only
+  the Morgul table keeps its glow — user (B5).
+- Corn 3 high — user (B3).
+- Composting values are the port's own (1.7.10 had no composter); reeds, corn,
+  grapevine and riverweed compost at 0.65 — user (B2, accepted).
+- Khamûl's fire jar breaks no blocks and chains jars within 3 explicitly (original's
+  blast broke blocks) — port (B4) — `LOTRKhamulsFireJarBlock`.
+- Khamûl's fire has an age ceiling and generations — port (B4).
+- Beacon adds lava sparks and a steady smoke column — port (B4).
+- Gates and troll totems refuse pistons (original pushable) — port (B4).
+- Open full-block Dwarven doors let light through; Dwarven doors take the facing of a
+  door they are placed against — port (B4) — `LOTRDwarvenDoorBlock`.
+- Weapon racks: tighter selection boxes — port (B5d) — `LOTRWeaponRackBlock`; stack to
+  64 — port — `LOTRDecorationBlocks`.
+- Millstone has no FACING property — port — `LOTRMillstoneBlock`.
+- Mallorn and other `colorMultiplier 0xFFFFFF` leaves not biome-tinted — port (as the
+  original's look) — `LOTRBlocks`, `LOTRBuildingBlocks`.
+- Soil, clay and mire drop without a tool (1.7.10 shovel level 0) — rule — `LOTRBlocks`.
+- Beams take only the axe — port — `LOTRBlockTagProvider`.
+- "Mossy Mordor Rock" (`mordor_moss_rock`) is a block of the port's own, kept beside the
+  original's mossy look of Mordor rock under Withered Moss — user (2026-10-29, E4a).
+- Leaves drop vanilla's occasional stick beside their saplings and fruit (1.7.10 leaves
+  dropped none); the LOTR double flowers step like grass and the Ungoliant web like a
+  cobweb (1.7.10 left both at stone) — rule (E4b).
+- LOTR fence gates burn like vanilla 26.2's wooden ones (5/20); the original gave its
+  `BlockFenceGate` subclasses no fire info — rule (E4a).
+- Wild pumpkins are today's plain pumpkin (1.7.10's faced pumpkin is the carved one) —
+  rule (D10).
+
+**Block entities (E5)**
+- Dwarven door glow reads the base block entity (the original's coordinate typo) and has
+  no `replacementGlowTicks` — port (B5).
+- Ithildin sign draws to 40 blocks like the plain one (original 32) — rule (B5).
+- Chests are vanilla `ChestBlock`s (lid, hopper, comparator modern) — rule (B5d).
+- Troll totem readiness not saved (derived) — port — `LOTRTrollTotemBlockEntity`.
+- The forge menu is not a furnace menu — port (API) — `LOTRForgeMenu`, `LOTRForgeScreen`.
+- Kebab stand meat drops rather than staying in the item — port (B4→D).
+
+**Items (E6)**
+- Bows, crossbows, blowgun draw like vanilla (no 65% `MIN_BOW_DRAW_AMOUNT`); bolt draw
+  and sounds vanilla — user (B8) — `LOTRBowItem`, `LOTRCrossbowItem`.
+- Spears are 26.2's vanilla spear (charge/lunge, 1.05/s) and are not thrown, by players
+  or NPCs; the trident is vanilla's throwable trident (no LOTR fishing) — user (B7c) —
+  `LOTRTridentItem`, `LOTRAttackOnCollideGoal`, the warrior NPCs.
+- Daggers 2.0/s and 2.5 blocks, hammers 0.85/s (port figures, not `LOTRWeaponStats`
+  factors) — user (B7c) — `LOTRItems`.
+- Throwing axe: velocity 2.0 (original 3.0, damage scaled), trident-throw sound — user
+  (B13); no attributes — port — `LOTRItems`, `LOTRThrowingAxeEntity`.
+- Melee weapons deal the original's `lotrWeaponDamage` in all, the player's base 1
+  included: one point less than 1.7.10, where that base came on top -- as vanilla's own
+  swords lost one in 1.9 (1.7.10's `ItemSword` was 4 + material, today's 3 +) — rule (B7,
+  recorded E6) — `LOTRCombatItems`, `LOTRItems.spear/polearm/dagger`.
+- The command horn is 26.2's goat horn (`InstrumentItem`): the order goes out as it is
+  blown, then a cooldown; the original was held 40 ticks (the bow pose) and gave the order
+  at the end, so letting go early called it off — user (2026-10-29, E6: "Keep the port").
+- Vanilla leaves keep vanilla's sapling odds and apples (the original's replacements gave
+  jungle 1 in 30, dark oak 1 in 12, and oak no apple), and a broken whole cake drops
+  nothing as vanilla's (the original's placeable-food cake dropped itself) — user
+  (2026-10-29, E6: "Keep the port").
+- Crossbow bolts and darts kept out of `#minecraft:arrows`; poisoned arrows likewise —
+  port — `LOTRCrossbowBoltItem`, `LOTRDartItem`, `LOTRPoisonedArrowItem`.
+- Melee damage, speed, reach, knockback and armour tooltip lines are vanilla's attribute
+  lines — rule (Whole-mod audit) — `client/LOTRWeaponStatsTooltip`.
+- 1.7.10 sword blocking gone — rule (B7).
+- Gandalf's fireball item removed (no original counterpart) — user (B13).
+- Armour dyes only on what modern vanilla dyes; bone armour repaired only at the LOTR
+  anvil with bones — user (B9).
+- LOTR horse armour goes on LOTR horses only; vanilla leather horse armour not drawn on
+  them — user (D8d, 2026-10-12).
+- Pouch dye colours are today's dye colours — port (D14).
+- Treasure piles: intermediate heights only as carpet (1 layer) and block (8) — port
+  (B6, item metadata).
+- Command sword useless as a weapon — port (as the original) — `LOTRCommandSwordItem`.
+- Diamond horse armour is a separate item (`lotr:diamond_horse_armor`) — user (B6).
+
+**Recipes and enchanting (E7, E8)**
+- Vanilla recipes never altered except the config-driven `removeGoldenAppleRecipes` /
+  `removeDiamondArmorRecipes` (override copies loaded while the option is off) — user.
+- Carved Black Gondor Brick from Númenórean brick at the Gondorian and Dol Amroth tables
+  — user (B6).
+- LOTR anvil is a separate replica block; the vanilla anvil converts to it and back by
+  recipe — user (B11c), the recipe port.
+- Strength keeps the mod's change; Weakness is modern vanilla's — user/rule (D6) —
+  `LOTREffects`.
+
+**Player data and networking (E9)**
+- No migration of 1.7.10 data: 1.7.10 worlds never load in the port, so no legacy formats
+  are read (e.g. the 3.5 `Chosen35Align`/`Pre35Align` alignment migration) — user
+  (2026-10-29) — the whole mod.
+- The NPC respawner's edit packet needs creative for its destroy too — anyone → creative
+  players — user (2026-10-29, E9) — `LOTRMenuNetworking`.
+
+**Blocks (E4)**
+- `lotr:ivy`, `lotr:red_ivy`: textures only, no block → two climbable vines — user (2026-10-30, kept) — `LOTRBlocks`.
+
+- Thistle and nettles: 0.25 damage, thistle only when sprinting → 1.0 damage while moving, walking players hurt by thistles too, no slowdown as in the original; boots and leggings still spare the damage — user (2026-10-30) — `LOTRPlantBlock`.
+
+- Plant and poison-drink damage in `no_knockback` (26.2 pushes at random for source-less damage, 1.7.10 did not) — user (2026-10-30).
+
+**Client (E27)**
+- "Natural blocks": 26.2's own random variants of grass, dirt and sand are pinned to one, so off is plain as in the original and on is the original's turning alone (`LOTRNaturalBlockModel`; both shown by screenshot in `LOTRClientGameTests`; user's report, 2026-10-30). Not a divergence from the original, but the vanilla look is gone with it off.
+- The bow's narrowing of the view is timed by the draw the port's weapon has (vanilla's crossbow 25 ticks, not
+  the original's 50) — rule, vanilla weapon handling (E27) — `LOTRAbstractClientPlayerMixin`.
+
+**Structures (E20)**
+- The Gulf Tower's `TRAPDOOR` alias is given (`trapdoorBlock`) — the original's class left it out and
+  threw — port, a fix (E20) — `LOTRGulfTowerStructure`.
+
+**Time and environment (E11)**
+- A drunk player's garbled text: plain chat → also `/say`, `/me` and `/msg`, which 26.2 sends
+  through the same chat decorator — port (E11) — `LOTRDrunkenSpeech`.
+- `ShireReckoning.Date.decrement`: the original passed a day 0 of each month counting back
+  (dates before 22 Halimath 1401, reached by `/lotrDate`) → goes from the 1st to the last month's
+  last day — user (2026-10-29, E11).
+
+**Factions, NPCs, animals (E10, E12–E14)**
+- A mounted NPC charges at its mount's own speed (vanilla horse pace) — user (D9) —
+  `LOTRAttackOnCollideGoal`, `LOTRRangedAttackGoal`, `LOTRNPCAttributes`.
+- Galloping ram pushes a player only on a blow that lands — port (D9).
+- Elves bowing to the `lotr.bowing_elves` tag (the original read a web service) — user —
+  `LOTRElfEntity`.
+- Traders whose pool had rabbit stew sell vanilla `Items.RABBIT_STEW` — user (D9d).
+- Innkeepers' last drop is a plain food; the florist's dandelion — port, as the original
+  (D9d).
+- April Fools speech bank and Gandalf names restored — user (B16).
+- Shire pony carries a chest — user (B16) — `LOTRChestedHorseEntity`.
+- LOTR horses drawn as horses (not the original's donkey-on-client quirk) — user —
+  `LOTRMountRenderers`.
+- Aurochs and kine use modern vanilla cow tasks and milking — rule (D8).
+- An unseen warden's armour is hidden rather than drawn at 5% — rule (D9).
+- Orc daylight Resistance at amplifier -1 not ported — port — `LOTROrcEntity`.
+- Mini-quest kind picked by weight (the original's loop always took the last) — port
+  (D14b).
+- Quest text body counts every part's lines; a player newly in sight is always told
+  about quests — port (D14).
+- Achievements given new triggers where the port keeps vanilla's rabbit, spear and
+  trident (attackRabbit, useSpearFromFar ...) — user (D7c).
+- Siege mode (never set by the mod) not ported — port — `LOTRPlayerAchievements`.
+- Banner protection: the TNT/minecart filters (switched off in the original) and the
+  Thaumcraft hook not ported; whitelist reload by slot — user/port (D4c).
+- Easter-egg animals have the most health today's attributes allow; the marsh hut's
+  donkey is vanilla's and rideable — rule (D10).
+
+**World (E17–E21)**
+- Middle-earth spans -64 to 320, the original's terrain in 0-256 with deepslate below —
+  user (Track W).
+- The generator follows 26.2's chunk steps; structures are planned in STRUCTURE_STARTS;
+  decoration runs per chunk with anything grid-aligned offset to match — user (Track W).
+- Built portal wait is the nether portal's (80 ticks); portal search uses points of
+  interest without the original's cache; the client is not sent the Ring portal's place
+  — port (D15a).
+- Utumno's light is today's darkest ambient light; the fire level's fog brightening is
+  on the fog colour; no F3 biome line — port (D15b).
+- Balrog: held weapon in today's third-person pose; bright skin drawn translucent at
+  full light — port (D15c).
+- Explosions cancelled in Middle-earth and Utumno as the original — user (2026-10-23).
+
+**Map and travel (E22)**
+- The operator question for the map's teleport line is asked at most once a tick;
+  toggles travel in their own packet — port (D13).
+- Conquest-opened waypoints are sent by the server every two seconds — port (D17a).
+- Road dots and waypoint icons drawn smoothed to screen pixels; Mod Menu's button as the
+  right half of Realms — user (D16).
+
+**Commands (E25)**
+- `/banStructures`, `/allowStructures`, `/opHideMap`: dedicated server only → on every server, so they work on LAN — user (2026-10-30) — `LOTRStructureSpawning`, `LOTRMapPlayerData`.
+- `/lotr_summon` not ported (26.2's `/summon` takes the ids) — port — `LOTRMiscCommands`.
+
+- The hotbar name: modifier prefixes are in the item's name (`ITEM_NAME`), so the hotbar
+  shows "Keen Bronze Sword" as the original's `lotr_fixHighlightedItemName` did.
+  `LOTRPacketCancelItemHighlight` (stop the name popping up again when only a bane's kill
+  count changed) is not needed: 26.2's `Hud.tick` re-shows the name only when the item or
+  its name changes, and the kill count lives in custom data — rule (2026-10-27).
+
+
+**Settled 2026-10-27** (were left open for the user): a melee hit stops a player's draw again,
+as the original's `LOTREventHandler.onLivingHurt` did (`LOTRPacketStopItemUse`): bows (vanilla's
+too), crossbows, blowguns, spears and throwing axes, when the attacker strikes directly, not
+with a missile — the mod's own rule, since neither 1.7.10's nor 26.2's vanilla stops a draw on
+a hit (user: "Add in the bow interruption"; `common/item/LOTRRangedWeapons`, which also holds
+`isRangedWeapon` for the gate); `LOTRAlcoholTolerance` saves under the
+original's `Alcohol` key, still reading the bare number earlier saves wrote (user); sulfur ore
+smelts by one recipe again, `smelting/material/sulfur` (the original had one;
+`LOTRTranscribedRecipes`' `sulfur_from_smelting` was the duplicate, as the transcription
+leaves the other ore smeltings that already had a JSON to `LOTRMovedRecipes`) (user: "Pick the
+proper copy").
+
+### Hub map (E0c)
+The original's central classes, method by method, assigned to the unit that audits them
+(a method serving several systems is listed under each, with the part in brackets).
+Achievement triggers are audited by the system that fires them.
+
+- **E1 bootstrap**: `LOTREventHandler()` (registration, the timelapse hook);
+  `LOTRCommonProxy` / `LOTRClientProxy` `onPreload`, `onLoad`, `onPostload`, `isClient`,
+  `isSingleplayer`, `isPaused`, `getClientPlayer`, `getClientWorld`, `testReflection`;
+  `LOTRReflection` / `LOTRReflectionClient` `testAll`, `logFailure`, `remapMethodNames`,
+  `getPrivateMethod`, `setFinalField`, `unlockFinalField` (each other reflection method
+  goes with its system below).
+- **`LOTRMod` itself** (added at E1): `preload`, `load`, `postload` and `onServerStarting`
+  step by step — each step is audited by the unit named: the config and biome ids (E2), the
+  tick and event handlers and packets (E9), the world types (E17), the vanilla blocks and
+  items it replaced (`LOTRBlockLeavesVanilla1/2` E4, `LOTRBlockFenceVanilla` E4, the cake as
+  `LOTRBlockPlaceableFood` E6, `LOTRItemPotion` and `LOTRItemGlassBottle` placing a vessel
+  E6), the creative tab icons (E1), the recipes and `LOTRMaterial.setCraftingItems` (E7),
+  fire spread and harvest levels (E4), the tile entities (E5), the dimensions (E17), the
+  speech, name, lore and scan banks (E12, E20), the brewing, ent-draught and millstone
+  recipes (E5), `LOTREnchantmentCombining` (E8), `LOTRChatEvents` (the achievement hover
+  event, E24), the achievements and titles (E24), faction properties (E10), invasion lists
+  (E16), structures (E20), roads (E22), mini-quests (E23), the biomes' water colour
+  conversion in `postload` (E28), the music handler (E29), and the commands with the
+  `/time` and `/msg` replacements (E25). Not ported, nothing to do: `onMissingMappings`
+  (1.7.10 id remapping), the HerdCraft check, `LOTRLog.findLogger`, `testReflection`.
+  The static helpers: `canDropLoot`, `canGrief`, `canSpawnMobs`, `doDayCycle`,
+  `doFireTick` (game rules, each with its caller's unit), `canNPCAttackEntity`,
+  `canPlayerAttackEntity`, `getNPCFaction`, `getDamagingPlayerIncludingUnits` (E12),
+  `selectLivingExceptCreativePlayers`, `selectNonCreativePlayers` (E12),
+  `dropContainerItems` (E5), `getTrueTopBlock` (E17), `transferEntityToDimension` (E21),
+  `isOpaque`, `isOreNameEqual` (tags, each caller's unit), the holiday checks
+  `isAprilFools`, `isChristmas`, `isHalloween`, `isNewYearsDay` (E1, ported).
+- **E2 config**: `LOTREventHandler.onConfigChanged`; all of `LOTRConfig`
+  (`setupAndLoad`, `load`, `setupCategories`, `makeCategory`, `getConfigElements`, and
+  the getters with their systems' units checking where they are read).
+- **E3 mixins**: every port mixin traced back to the method it carries in this map.
+- **E4 blocks**: `LOTREventHandler.onBlockBreak` (rotten wood, the Ent and Huorn anger in
+  Fangorn, grapes defended by Dorwinion guards), `onBlockBreaking` (Utumno blocks need the
+  Utumno pickaxe), `onHarvestCheck`, `getBlockDrops`, `onUseHoe` (grapevine, mud
+  farmland), `onUseBonemeal` (LOTR saplings, biome grasses, growBaobab),
+  `onSaplingGrow`, `getBurnTime` (fuel values), `onBlockInteract` (gates, tables,
+  barrels, kebab stand, weapon rack, plates, placeable food, mugs, ent jar, mechanised
+  rail); `LOTRReflection.canPistonPushBlock`, `getCropItem`, `getStemFruitBlock`;
+  `LOTRCommonProxy` render ids (`get*RenderID`, with E28) and `placeFlowerInPot`
+  (excluded).
+- **E5 block entities**: `onBlockInteract` (plate food, the barrel and mug filling),
+  `onCrafting`/`onSmelting` (table and smelting achievements), `onMinecartInteract`
+  (pouch on chest minecart), `LOTRCommonProxy.usePouchOnChest`, `getServerGuiElement`
+  and `getClientGuiElement` (each container id, with E26), `packGuiIDWithSlot`,
+  `unpackSlot`, `testForSlotPackedGuiID`.
+- **E6 items**: `onBlockInteract` (removing pipe, pouch and hat dye; poison removal),
+  `onItemPickup` (pouch auto-fill, athelas, clover, kine araw horn), `onItemUseFinish`
+  (poisoned drinks), `onArrowNock`, `onItemUseStop` (bows and crossbows),
+  `onFillBucket`, `onEntityInteract` (milk into a mug from a zebra or cow, dyeing),
+  `fillMugFromCauldron`; `LOTRReflection.getHorseArmorTextures`, `isBadEffect`;
+  `LOTRCommonProxy.cancelItemHighlight`.
+- **E7 recipes**: `onCrafting` (recipe side effects); `LOTRConfig` recipe removals.
+- **E8 modifiers**: `dechant`, `onAnvilUpdate`, `onBreakingSpeed`, `onLivingHurt`
+  (fire and chill modifiers, `LOTRPacketWeaponFX`), `onLivingDeath`
+  (`LOTREnchantmentHelper.onKillEntity`), `onLivingUpdate`
+  (`LOTREnchantmentHelper.onEntityUpdate`, `autoRemoveVanillaEnchantments`),
+  `onEntityJoinWorld` and `onItemPickup` (vanilla enchantments off);
+  `LOTRCommonProxy.renderCustomPotionEffect`; `LOTRConfig.isEnchantingEnabled`,
+  `isLOTREnchantingEnabled`.
+- **E9 player data and networking**: all of `LOTRPlayerData` not listed under another
+  unit — `load`, `save`, `markDirty`, `needsSave`, `isTimerAutosaveTick`, `onUpdate` (the
+  dispatcher), `sendPlayerData`, `sendOptionsPacket`, `sendMessageIfNotReceived`,
+  `getPlayer`, `getOtherPlayer`, `getPlayerUUID`, `updateLastOnlineTime`,
+  `getCurrentOnlineTime`, the option getters/setters (`FriendlyFire`,
+  `HideAlignment`, `HideMapLocation`, `FemRankOverride`, `EnableHiredDeathMessages`,
+  `EnableConquestKills`, `TeleportedME`) and `getDeathPoint`/`setDeathPoint`/
+  `DeathDimension`; all of `LOTRLevelData` not listed under another unit (`load`,
+  `loadData`, `save`, `saveData`, `saveAndClearData`, `saveAndClearUnusedPlayerData`,
+  `destroyAllPlayerData`, `anyDataNeedsSave`, `markDirty`, `getData`, `getLOTRDat`,
+  `getLOTRPlayerDat`, `getOrCreateLOTRDir`, `loadNBTFromFile`, `saveNBTToFile`,
+  `sendLoginPacket`, `sendPlayerData`, `getSavedDifficulty`/`setSavedDifficulty`,
+  `isDifficultyLocked`/`setDifficultyLocked`, `getHMSTime_*`); `LOTRPlayerQuestData`
+  `load`, `save`, `markDirty`, `onUpdate`; `LOTREventHandler.onPlayerLogin` (the sends),
+  `onPlayerChangedDimension`, `onStartTrackingEntity` (`LOTRPacketEntityUUID`),
+  `onWorldSave`, `onWorldUnload`; `LOTRTickHandlerServer.onWorldTick` (loading on first
+  tick, saving on change and every 600 ticks, clearing unused player data);
+  `LOTRNetHandlerPlayServer` (`processInput`, `processPlayer`, `processUseEntity`,
+  `processPlayerDigging`, `processPlayerBlockPlacement`, `setBlockReach`, `update`,
+  `updateAttackTime`) and `LOTRTickHandlerServer.onPlayerTick` (installing it);
+  `LOTRCommonProxy.sendClientsideGUI`, `getClientGuiElement`; `LOTRClientProxy.
+  sendClientInfoPacket`, `doesClientChunkExist`; `LOTRGuiHandler.getDifficultyButton`,
+  `LOTRCommonProxy.setClientDifficulty`.
+- **E10 factions and alignment**: `LOTRPlayerData` `getAlignment`, `setAlignment`,
+  `addAlignment`, `addAlignmentFromCommand`, `setAlignmentFromCommand`,
+  `checkAlignmentAchievements`, `getFactionData`, `updateFactionData`, the pledge methods
+  (`getPledgeFaction`, `setPledgeFaction`, `isPledgedTo`, `hasPledgeAlignment`,
+  `canPledgeTo`, `canMakeNewPledge`, `revokePledgeFaction`, `getBrokenPledgeFaction`,
+  `setBrokenPledgeFaction`, `getPledgeBreakCooldown*`, `handlePledgeCooldowns`,
+  `doesFactionPreventPledge`, `getFactionsPreventingPledgeTo`, `onPledgeKill`,
+  `getPledgeEnemyAlignmentLimit`, `isPledgeEnemyAlignmentLimited`,
+  `checkBonusForPledgeEnemyLimit`), `doFactionsDrain`, `runAlignmentDraining`,
+  `chooseUnwantedAlignments`, `send35AlignmentChoice`, `sendAlignmentBonusPacket`,
+  `getViewingFaction`/`setViewingFaction`, `getRegionLastViewedFaction`/
+  `setRegionLastViewedFaction`, `updateRegionAndViewingFaction`, `useFeminineRanks`,
+  `getStructuresBanned`/`setStructuresBanned`, `placeBountyFor`, `handleBounties`,
+  `addCompletedBountyQuest`, `getCompletedBountyQuests`; `LOTRLevelData`
+  `enableAlignmentZones`, `setEnableAlignmentZones`, `sendAlignmentToAllPlayersInWorld`,
+  `sendAllAlignmentsInWorldToPlayer`, `isPlayerBannedForStructures`,
+  `setPlayerBannedForStructures`, `structuresBanned`, `setStructuresBanned`,
+  `getBannedStructurePlayersUsernames`; `LOTREventHandler.onLivingDeath` (alignment,
+  bounties, Rohan horse rule), `onBlockInteract`, `onEntityInteract`,
+  `onEntityAttackedByPlayer`, `onFillBucket`, `onBlockBreak` and `onEntitySpawnAttempt`
+  (banner protection), `getiFilter`, `getUsernameWithoutWebservice`;
+  `LOTRTickHandlerServer.onWorldTick` (`LOTRBannerProtection.updateWarningCooldowns`,
+  faction relations and bounties load/save); `LOTRCommonProxy.displayAlignDrain`,
+  `displayAlignmentChoice`, `displayAlignmentSee`, `displayBannerGui`,
+  `validateBannerUsername`, `spawnAlignmentBonus`.
+- **E11 time and environment**: `LOTREventHandler.onServerChat` (drunken speech),
+  `onLivingUpdate` (`applyMirkwoodCorruptionEffects`, `applyMorgulValeCursesToEntities`,
+  `applyMorgulValeEffectsIfApplicable`, `handleEntityFireDamageEffects`: Near Harad heat),
+  `onLivingHurt` (frost damage); `LOTRPlayerData.getAlcoholTolerance`,
+  `setAlcoholTolerance`, `decreaseAlcoholTolerance`; `LOTRTickHandlerServer.onWorldTick`
+  (`LOTRTime.update`/load/save, `LOTRDate.update`, New Year fireworks);
+  `LOTRTickHandlerClient.updateDate`, `onBurnDamage`, `onFrostDamage`;
+  `LOTRCommonProxy.displayNewDate`, `showBurnOverlay`, `showFrostOverlay`.
+- **E12 NPC core**: `LOTREventHandler.onEntityJoinWorld` (NPC target tasks against
+  registered NPCs), `onLivingSetAttackTarget` (rangers, wardens, huorns hiding),
+  `onLivingAttacked` (`canPlayerAttackEntity`, `canNPCAttackEntity`, hired friendly
+  fire), `onEntityInteract` (trading, unit trading, hiring, mercenaries, branding iron,
+  villager trading option), `cancelAttackEvent`; `LOTRPlayerData.handleMounting`,
+  `setUUIDToMount`; `LOTRCommonProxy.openHiredNPCGui`, `clientReceiveSpeech`;
+  `LOTRTickHandlerClient.onRenderWorldLast` (NPC speech bubbles), `onClientTick`
+  (`LOTRSpeechClient.update`, scrap-trader misbehaviour), `onPlayerTick`
+  (`LOTRMountFunctions.sendControlToServer`); `LOTRNetHandlerPlayServer.
+  processMountControl`.
+- **E13 NPCs by faction**: `LOTREventHandler.onLivingUpdate`
+  (`spawnHobbitBoundersIfConditionsMet`, `spawnMarshWraithIfConditionsMet`),
+  `onLivingDeath` (hire/kill achievements: warg bombardier, Olog-hai, orcs while drunk),
+  `onLivingAttacked` (orc spear on a mithril-clad player).
+- **E14 animals**: `LOTREventHandler.onEntityInteract` (zebra milk);
+  `LOTRReflection.getHorseInv`, `setupHorseInv`, `getHorseJumpStrength`.
+- **E15 other entities**: `onLivingAttacked` (bolts, darts, spears), `onEntityJoinWorld`
+  (`LOTREntityFishHook`, excluded with the fishing), `onStartTrackingEntity` (banners),
+  `onMinecartUpdate`; `LOTRReflection.getFishHookBobTime`, `isFishHookInGround`
+  (fishing: register).
+- **E16 spawning**: `onEntitySpawnAttempt`; `LOTRTickHandlerServer.onWorldTick`
+  (`LOTRSpawnerNPCs.performSpawning`, `LOTREventSpawner.performSpawning`, the Utumno
+  spawning, `LOTRGreyWandererTracker.updateCooldowns`); `LOTRLevelData.gollumSpawned`,
+  `setGollumSpawned`; `LOTRCommonProxy.handleInvasionWatch`.
+- **E17 dimension and world types**: `onPlayerLogin` (Middle-earth world type start),
+  `onPlayerRespawn` (Middle-earth respawning: the `MER*` thresholds, Utumno);
+  `onChunkDataLoad`, `onChunkDataSave`, `onChunkStartWatching`, `onChunkStopWatching`,
+  `onWorldUnload` (biome variants); `LOTRTickHandlerServer.onWorldTick` (world info
+  replacement, `LOTRBiomeVariantStorage.performCleanup`); `LOTRReflection.setWorldInfo`;
+  `LOTRTickHandlerClient.onWorldLoad`.
+- **E18 biomes**: `onUseBonemeal` (biome grasses and flowers), `onLivingUpdate` (the
+  Dead Marshes and Mirkwood checks in their biomes); `LOTRTickHandlerClient.onClientTick`
+  (`LOTRBiome.updateWaterColor`).
+- **E19 features**: `onSaplingGrow` (`LOTRVanillaSaplings.growTree`).
+- **E20 structures**: `LOTREventHandler()` (timelapse), `onWorldTick`
+  (`LOTRItemStructureSpawner.lastStructureSpawnTick`).
+- **E21 portals and Utumno**: `onBlockBreaking`, `onBlockPlace` and `onFillBucket`
+  (Utumno's fire level evaporating water), `onPlayerRespawn` (Utumno);
+  `LOTRTickHandlerServer.onPlayerTick` (the Ring portal from a gold ring thrown in the
+  overworld, the elven and Morgul portals from thrown items, standing in a portal),
+  `updatePlayerInPortal`; `LOTRLevelData.markMiddleEarthPortalLocation`,
+  `markOverworldPortalLocation`, `setMadePortal`, `setMadeMiddleEarthPortal`;
+  `LOTRTickHandlerClient.updatePlayerInPortal`, `onClientTick` (`LOTRBiomeGenUtumno.
+  updateFogColor`); `LOTRCommonProxy.setInPortal`, `setInElvenPortal`,
+  `setInMorgulPortal`, `setInUtumnoReturnPortal`, `setUtumnoReturnPortalCoords`.
+- **E22 map, waypoints, fast travel, conquest**: `LOTRPlayerData` `getAllAvailableWaypoints`,
+  `isFTRegionUnlocked`, `unlockFTRegion`, `lockFTRegion`, `canFastTravel`,
+  `fastTravelTo`, `fastTravelEntity`, `cancelFastTravel`, `handleFastTravel`,
+  `getTargetFTWaypoint`/`setTargetFTWaypoint`, `getTicksUntilFT`/`setTicksUntilFT`,
+  `getTimeSinceFT`/`setTimeSinceFT`/`setTimeSinceFTWithUpdate`, `getWaypointFTTime`,
+  `getWPUseCount`/`setWPUseCount`/`incrementWPUseCount`,
+  `updateFastTravelClockFromLastOnlineTime`, `sendFTPacket`, `sendFTBouncePacket`,
+  `receiveFTBouncePacket`, `getLastKnownWaypoint`, `getLastKnownBiome`, all custom
+  waypoint methods (`addCustomWaypoint*`, `removeCustomWaypoint*`, `renameCustomWaypoint*`,
+  `getCustomWaypoints`, `getCustomWaypointByID`, `getMaxCustomWaypoints`, `getNextCwpID`,
+  `incrementNextCwpID`, the shared ones: `addOrUpdateSharedCustomWaypoint`,
+  `addSharedCustomWaypointsFrom*`, `checkCustomWaypointsSharedBy`,
+  `checkCustomWaypointsSharedFromFellowships`, `checkIfStillWaypointSharerForFellowship`,
+  `customWaypointAddSharedFellowship*`, `customWaypointRemoveSharedFellowship*`,
+  `getSharedCustomWaypointByID`, `hasAnyWaypointsSharedToFellowship`,
+  `hideOrUnhideSharedCustomWaypoint`, `removeSharedCustomWaypoint`,
+  `renameSharedCustomWaypoint`, `unlockSharedCustomWaypoint(s)`,
+  `unshareFellowshipFromOwnCustomWaypoints`, `CWPSharedKey`), `showWaypoints`,
+  `showCustomWaypoints`, `showHiddenSharedWaypoints` and their setters,
+  `getAdminHideMap`/`setAdminHideMap`, `checkBiomeAndAdminHideMap`,
+  `givePureConquestBonus`; `LOTRLevelData` `getWaypointCooldownMax`/`Min`,
+  `setWaypointCooldown`, `getConquestRate`/`setConquestRate`,
+  `sendPlayerLocationsToPlayer`; `LOTRTickHandlerServer.onWorldTick` (player locations
+  every 20 ticks, `LOTRConquestGrid` load/save/update); `LOTRCommonProxy`
+  `addMapPlayerLocation`, `clearMapPlayerLocations`, `displayFTScreen`, `setMapIsOp`,
+  `setMapCWPProtectionMessage`, `setWaypointModes`, `receiveConquestGrid`,
+  `queueConquestNotification`; `LOTRTickHandlerClient.drawConquestText`;
+  `LOTRConfig.getCustomWaypointMinY`, `toggleMapLabels`, `toggleMapLabelsConquest`,
+  `toggleSepia`.
+- **E23 quests and fellowships**: `LOTRPlayerData` mini-quest methods (`addMiniQuest`,
+  `addMiniQuestCompleted`, `completeMiniQuest`, `removeMiniQuest`, `updateMiniQuest`,
+  `getMiniQuests`, `getActiveMiniQuests`, `getMiniQuestsCompleted`,
+  `getCompletedMiniQuestsTotal`, `getMiniQuestForID`, `getMiniQuestsForEntity*`,
+  `getMiniQuestsForFaction`, `hasActiveOrCompleteMQType`, `hasAnyGWQuest`,
+  `selectMiniQuests`, `distributeMQEvent`, `getTrackingMiniQuest`,
+  `setTrackingMiniQuest(ID)`, `handleTrackingMiniQuest`, `sendMiniQuestPacket`,
+  `getQuestData`), fellowship methods (`createFellowship`, `disbandFellowship`,
+  `renameFellowship`, `transferFellowship`, `leaveFellowship`, `invitePlayerToFellowship`,
+  `acceptFellowshipInvite`, `rejectFellowshipInvite`, `addFellowship`,
+  `addFellowshipInvite`, `removeFellowship`, `removePlayerFromFellowship`,
+  `updateFellowship`, `setFellowshipAdmin`, `setFellowshipIcon`,
+  `setFellowshipPreventPVP`, `setFellowshipPreventHiredFF`,
+  `setFellowshipShowMapLocations`, `getFellowships`, `getFellowshipIDs`,
+  `getFellowshipByName`, `anyMatchingFellowshipNames`, `listAllFellowshipNames`,
+  `listAllLeadingFellowshipNames`, `getMaxLeadingFellowships`, `canCreateFellowships`,
+  `getChatBoundFellowship(ID)` and setters, the client copies `addOrUpdateClientFellowship*`,
+  `removeClientFellowship*`, `getClientFellowship*`, and the `send*Fellowship*Packet`s);
+  `LOTRPlayerQuestData.getGivenFirstPouches`/`setGivenFirstPouches`;
+  `LOTREventHandler.onLivingDeath` (mini-quest kills), `onServerChat` (fellowship
+  chat); `LOTRTickHandlerServer.onWorldTick` (fellowship data load/save/clear);
+  `LOTRCommonProxy.displayMiniquestOffer`, `setTrackedQuest`,
+  `displayFellowshipAcceptInvitationResult`, `queueFellowshipNotification`;
+  `LOTRConfig.getFellowshipMaxSize`, `isFellowshipCreationEnabled`.
+- **E24 achievements, titles, shields, capes**: `LOTRPlayerData` `addAchievement`,
+  `removeAchievement`, `hasAchievement`, `getAchievements`, `getEarnedAchievements`,
+  `runAchievementChecks`, `checkSiegeAndRunAchievements`, `isSiegeActive`/
+  `setSiegeActive`/`decreaseSiegeActiveTime` (register), `sendAchievementPacket`,
+  `sendAchievementRemovePacket`, `isPlayerWearingFull`, `getPlayerTitle`/`setPlayerTitle`,
+  `handlePlayerTitle`, `getShield`/`setShield`; `LOTRLevelData.getPlayerTitleWithOfflineCache`,
+  `sendShieldToAllPlayersInWorld`, `sendAllShieldsInWorldToPlayer`;
+  `LOTREventHandler.onServerChat` (titles), `onLivingDeath` (kill achievements: spear from
+  afar, butterfly); `LOTRCommonProxy.queueAchievement`;
+  `LOTRConfig.areStrictFactionTitleRequirementsEnabled`.
+- **E25 commands**: `LOTRReflection.removeCommand`; every `LOTRCommand*` class.
+- **E26 screens**: `LOTRGuiHandler` (`onGuiOpen`, `preInitGui`, `postInitGui`,
+  `preDrawScreen`, `postDrawScreen`, `postActionPerformed`, `addPouchRestockButton`);
+  `LOTRCommonProxy.getClientGuiElement`, `displayMessage`; `LOTRReflectionClient`
+  `getGuiLeft`, `getGuiTop`, `getGuiXSize`, `getCreativeTabIndex`, `hasGuiPotionEffects`;
+  `LOTRTickHandlerClient.onClientTick` (`LOTRGuiMenu.resetLastMenuScreen`, the main
+  menu world-time reset, `LOTRVersionChecker`).
+- **E27 HUD, keys, client tick**: `LOTRKeyHandler` (`KeyInputEvent`, `MouseInputEvent`,
+  `update`); `LOTRTickHandlerClient` `onClientTick` (the timers: mist, wight look and
+  near, Balrog near, banner repossess, alignment ticker, attack timing (register)),
+  `onPreRenderGameOverlay`, `onPostRenderGameOverlay`, `renderAlignment`,
+  `renderAlignmentBar`, `renderAlignmentDrain`, `drawAlignmentText`, `drawBorderedText`,
+  `drawTexturedModalRect`, `renderOverlay`, `renderOverlayWithVerticalGradients`,
+  `isBossActive`, `isGamePaused`, `getWightLookFactor`, `onRenderTick` (highlighted item
+  name), `onRenderDebugText`, `onFOVUpdate`, `getItemTooltip` (with E6/E8);
+  `LOTRReflectionClient` `getHighlightedItemStack`, `getHighlightedItemTicks`,
+  `setHighlightedItemTicks`, `getFOVModifier`, `getHandFOV`, `setHandFOV`,
+  `getColorCodes`, `getFormattingColor`.
+- **E28 rendering**: `LOTRTickHandlerClient.onRenderFog`, `onFogColors`, `onClientTick`
+  (`LOTRCloudRenderer`, `LOTRRenderNorthernLights.update`, leaves graphics level, the
+  mob spawner renderer, camera roll), `onRenderWorldLast` (northern lights);
+  `LOTRReflectionClient.getCameraRoll`, `setCameraRoll`; `LOTRClientProxy.getAlphaInt`,
+  `renderEnchantmentEffect`; the `get*RenderID` methods.
+- **E29 particles and sound**: `LOTRTickHandlerClient.spawnEnvironmentFX`, the music
+  track tick; `LOTRCommonProxy.spawnParticle`; `LOTRReflection.getHoverEventMappings`
+  (chat, with E11).
+- **Excluded or register**: `LOTRCommonProxy.placeFlowerInPot`, `getFlowerPotRenderID`
+  (flower pot), the fishing reflection, `LOTRAttackTiming` (melee meter),
+  `LOTRInterModComms.update` (other 1.7.10 mods).
+
+### E0 — Foundation (do first)
+- [x] **E0a Clean start.** The user commits the current working tree. Read the Prism
+  `latest.log` and `crash-reports/` and record anything the mod logs or causes. *Result:*
+  `latest.log` (2026-10-23) holds nothing from the mod: its only warnings are YACL's
+  refmap, Sodium's driver workaround and the narrator. Of the crash reports, the mod's are
+  all fixed since: the Ithildin door atlas, the duplicate treasure pile in a tab, the
+  `protectWeak1` id (September); the hobbit farm's carved pumpkin, the hobbit house's
+  surface check and the tavern's sign (2026-10-10/11, world gen, now guarded in
+  `LOTRStructureBase2`); Mod Menu's `ModsScreen` in the main menu (2026-10-17, f0afc90).
+  The server crash of 2026-10-10 09:28 (`DistanceManager.removePlayer`, `chunkPlayers` null)
+  has no mod frame and has not come back; E9/E17 keep an eye on teleports and respawning.
+  The earlier working-tree changes were still uncommitted when E0 ran (HEAD f0afc90).
+- [x] **E0b Divergence register.** A section in this file listing every deliberate
+  divergence already decided: the *Result* lines' "kept modern" values, the code's
+  "Not ported (user)" / "Divergence:" comments, the World-gen decisions, CLAUDE.md's
+  exclusions. One line each: what, original vs port, who decided, where. Later units read
+  it and never "fix" an entry back; new ones are added with who decided. *Result:* the
+  *Divergence register* above, from every unit's *Result*, the backlog, the World-gen
+  decisions, CLAUDE.md and the code's own "Not ported"/"deliberate"/"(user)" comments,
+  grouped by E unit, with four questions still open for the user at its end.
+- [x] **E0c Hub map.** Every method of `LOTREventHandler` (45 subscribers),
+  `LOTRTickHandlerServer`, `LOTRTickHandlerClient`, `LOTRPlayerData`, `LOTRLevelData`,
+  `LOTRPlayerQuestData`, `LOTRNetHandlerPlayServer`, `LOTRKeyHandler`, `LOTRGuiHandler`,
+  `LOTRCommonProxy`/`LOTRClientProxy`, `LOTRReflection*` and `LOTRConfig`/`LOTROptions`
+  assigned to the E unit of the system it serves, in a table here (method → unit → port
+  location if known). This is how cross-system behaviour gets audited by its system.
+  *Result:* the *Hub map* above: all 61 `LOTREventHandler` methods (45 subscribers and
+  their helpers), the server and client tick handlers broken into their jobs, the 241
+  `LOTRPlayerData` methods, `LOTRLevelData`, `LOTRPlayerQuestData`,
+  `LOTRNetHandlerPlayServer`, `LOTRKeyHandler`, `LOTRGuiHandler`, both proxies, both
+  reflection classes and `LOTRConfig`, grouped under E1-E29 by the system each serves (a
+  method serving several is listed under each, its part in brackets). Port locations are
+  left to the units, which find them while auditing.
+- [x] **E0d GameTest suite** (user, 2026-10-27: "We will use it"). Set up Fabric's
+  GameTest (`fabric-gametest-api-v1`, already in `fabric-api`) through Loom's test
+  configuration: a separate `gametest` source set (never in the released jar), the
+  `fabric-gametest` entrypoint, the server run `runGameTest` and the client run
+  `runClientGameTest` (`fabric-client-gametest-api-v1`), and a JUnit report file Claude can
+  read. One test class per system (`LOTR<System>GameTests`), test areas from empty or
+  structure-template arenas. Two kinds of test:
+  *invariants* (every registered block has loot, model, lang, creative tab; every recipe's
+  ingredients exist; every spawn list names a registered entity; every save round trip
+  returns what went in) and *behaviour* (spawn each NPC and tick it; NPCs of enemy
+  factions fight; place and break each block with its tool; craft on each table; run each
+  machine to its output; save and reload each block entity; place each structure). Client
+  game tests cover screens, models, textures, renderers and lang (no missing-texture or
+  raw-key results; screenshots where a picture is the check).
+  **Claude never runs the tests** (they launch Minecraft): the user runs
+  `./gradlew runGameTest` / `runClientGameTest` and Claude reads the report and the
+  failures. E0d itself proves the frame with one invariant test and one behaviour test.
+  *Result:* `build.gradle` `fabricApi.configureTests` (Loom 1.18.4: the `gametest` source
+  set on top of main and client, the mod `lotr-gametest`, `runGameTest`,
+  `runClientGameTest`); the report written to `build/run/gameTest/report.xml`;
+  `-PgametestFilter=<ids>` passed on as `fabric-api.gametest.filter`; and `check` no longer
+  depends on `runGameTest` (Loom wires it in, which would have made `build` launch the
+  game). `src/gametest`: `fabric.mod.json` (the `fabric-gametest` and
+  `fabric-client-gametest` entrypoints), `LOTRGameTestReport` (collects every problem an
+  invariant test finds, lists 25), `LOTRBlockGameTests.everyBlockLootTableExists`
+  (invariant), `LOTRNPCGameTests.hobbitSpawnsNamedAndLives` (behaviour: a named hobbit
+  alive after 40 ticks), `client/LOTRClientGameTests` (the mod's main menu opens; a
+  screenshot). Test methods are public, non-static, void, taking a `GameTestHelper`; each
+  test class goes in the entrypoint list. Compiles; not run (the user runs them). The
+  EULA is not accepted on the user's behalf (`eula` stays off), which only matters if a
+  client test later starts a dedicated server. First run (user, 2026-10-27): the client
+  test passed; `hobbitSpawnsNamedAndLives` timed out at the default 20 ticks against its
+  40-tick wait (fixed: `maxTicks` 60); `everyBlockLootTableExists` found 16 blocks with no
+  loot table (backlog, E4/E5). The main-menu screenshot now waits 40 ticks for the fade.
+- [x] **E0e `PLAYTEST.md`.** The play-test guide, one section per system, filled by the
+  units: setup (commands, items, where to go), steps, expected result, and how the
+  original behaved where it differs from vanilla. Ends with the end-to-end playthrough
+  paths E30 writes. *Result:* `PLAYTEST.md`: running the tests and reading the results,
+  reporting a problem, one section per unit E1-E29 (the three tests so far listed under
+  E4, E12 and E26), and the playthrough paths' place for E30.
+
+### Core
+- [x] **E1 Bootstrap and registration**: `LOTRMod`, `LOTRModClient`, init order,
+  registries, `LOTRCreativeTabs`, `LOTRSounds`, `LOTRParticles`, `LOTREffects`,
+  `LOTRDamageTypes`, tags, `fabric.mod.json`. *Result:* the original's `preload`, `load`,
+  `postload` and `onServerStarting` traced step by step; each step is ported or given to
+  the unit that owns it (the *Hub map*'s new `LOTRMod` entry), as are its static helpers.
+  Checked and matching: init order (items before the millstone recipes, blocks before the
+  legacy tables and world gen, payload types on both sides before any handler), the ten
+  tabs, the sound events (the seven original names not registered are unused by its code
+  (`aurochs.death`: the aurochs died with `aurochs.hurt`, as the port does; `misc.heyguys`),
+  vanilla's crossbow sounds by rule, and the excluded rabbit), the two damage types
+  (armour-bypassing through the tag; `LOTRDamage.frost` was never dealt by anything, only
+  tested, so it is not ported), `LOTREffects`. Kept modern (rule): `plant_hurt`'s 0.1
+  exhaustion (1.7.10's `setDamageBypassesArmor` zeroed hunger; today's thorny blocks, cactus
+  and berry bush, take 0.1). Readability: inline qualified names made imports in `LOTRMod`,
+  `LOTRModClient` and `LOTRCreativeTabs`. Comments: the tabs' header (it still said only the
+  first tab was ported), the tab-order note and a comment above the wrong method; the
+  sounds' header ("the four names the gate used") and its horn note; a debugging story in
+  the beacon hook; `MOD_ID` documented as the logger's name only. Game tests:
+  `LOTRRegistryGameTests` (`everyItemInACreativeTab`, `damageTypesBypassArmour`).
+  The display name stays the port's (user; register). Done at the user's word: the fifteen
+  projectile and the plate dispenser registrations moved from `LOTRMod` into
+  `LOTRDispenserBehaviours.init` (same place in the start-up order), and
+  `LOTRModClient.onInitializeClient` split into twelve named steps (models and particles,
+  tooltips, block colours, block-entity renderers, entity renderers and layers, GUI
+  renderers, screen hooks, the horn screen, the client systems, menu screens, payload
+  receivers, the beacon screen); every statement kept, checked by script, and the order of
+  everything that shares an event or draws a HUD layer unchanged. First run (user): the tab
+  test listed eleven items the original also gave no tab (the six crops, goran and Cargoran,
+  the mechanised rail, the dyed feather, the Utumno entrance brick); they join its kept-out
+  list.
+- [x] **E2 Config and options**: `common/config` against `LOTRConfig`, `LOTROptions`,
+  `LOTRConfigBiomeID` — every option exists, has the original's default, and is read
+  where the original read it. *Result (2026-10-29):* all 92 of the original's
+  `config.get` calls checked: 86 are read with the original's category, name, type,
+  default and comment ("Melee attack meter" was dropped with the meter, G4c; at the
+  user's word on 2026-10-29, "Enable Attack Cooldown?" with it, and the 1.7.10
+  workarounds "Mutton Drops", "Fix render distance", "Fix /msg exploit" and "Playerdata
+  clearing interval"); each one's
+  readers traced from the original's classes to the port's (every option is read by its
+  system but the ones the register lists), `onConfigChanged` is the config screen's save
+  and `load()`, the login sync carries the original's seven values, and `LOTROptions`'
+  six ids match the Options screen and `SetOption`. `LOTRConfigBiomeID` set numeric biome
+  ids: nothing to port (register).
+  **Fix:** the enchanting table refused the click on the client too (`LOTRConfigRules`);
+  a client-side FAIL never reaches the server in Fabric, so the one-time "enchanting is
+  disabled" message could never be sent. Now refused on the server only, as
+  `onPlayerInteract`'s `!world.isRemote`.
+  **Readability** (behaviour-neutral): `LOTRConfig` -- the header rewritten (it said
+  options still waited on their systems; it now lists the ones nothing reads), the unused `MIN_PLAYER_DATA_CLEARING_INTERVAL` removed, the timelapse
+  interval's clamp back after its read; `LOTRConfigFile` -- imports for the qualified
+  names, `options()` no longer creates an empty category it is asked about, its comments
+  say name order (not "the file's order"); `LOTRConfigRules` -- the header names the
+  original handlers; `LOTRMenuNetworking.CONQUEST` renamed `CONQUEST_KILLS`
+  (`LOTROptions`' name) and the ids marked as `LOTROptions`.
+  **Checks:** `LOTRConfigGameTests` (`everyOriginalOptionHasItsDefault`,
+  `configFileKeepsTheOriginalLayout`, `enchantingTableRefusedWithMessage`); PLAYTEST E2.
+  To E8: `onItemPickup`'s dechant (backlog).
+- [x] **E3 Mixins**: all 33 common and 25 client mixins — each justified (what original
+  behaviour it carries, why no Fabric event does), targets still right for 26.2, no
+  conflict with Sodium or Mod Menu. *Result (2026-10-29):* every mixin traced to the
+  original method it carries (each header names it) and checked against it; none has a
+  Fabric API event in its place (no event for despawn, block place, bone meal growth,
+  sapling growth, fire spread, exhaustion, fish loot, chat names, tints, fog, sky, clouds,
+  weather or the loading screen); all apply in 26.2 (the game test server and the user's
+  play). Sodium 0.9.2's mixins read from the jar: its cloud `@Overwrite` (`buildMesh`) is
+  below the port's `render` cancel; its `Biome` overwrites, camera, sky and entity-culling
+  hooks touch other methods. Mod Menu has none on these classes.
+  **Fixes:** (1) Under Sodium, Middle-earth's tints were lost in the world: Sodium's chunk
+  builder reads biome colours through its own `LevelColorCache`, never
+  `ClientLevel.calculateBlockTint`, so grass and leaves lost their variant colours and the
+  biomes' own, and water its north-to-south shade. New `@Pseudo`
+  `LOTRSodiumColorCacheMixin` gives Sodium's cache the same `LOTRBiomeColoursClient`
+  colours; `LOTRClientMixinPlugin` adds it only when Sodium is loaded, so Mixin never warns
+  about the missing class without it (seen in the first client test run). (2) Fences joined walls but not fences of another kind;
+  the original's `canConnectFenceTo` took any `BlockFence` (`LOTRFenceBlockMixin`).
+  (3) Fast travel was stopped by a movement key while standing still on foot; the
+  original's `processInput` was the riding-steer packet, so only a mounted player's keys
+  counted, and on foot only a change of position (`LOTRServerGamePacketListenerMixin`).
+  **Readability** (behaviour-neutral): `LOTRSoundBufferLibraryMixin` `@Redirect` →
+  `@WrapOperation` (chains with other mods' hooks instead of clashing);
+  `LOTRProjectileWeaponItemMixin`, `LOTREnvironmentProbeMixin`, `LOTRLevelLoadingScreenMixin`
+  qualified names imported, the loading screen's fade named `UTUMNO_FADE_TICKS` and its
+  members ordered; headers for `LOTREntityRenderStateMixin` and the two halves of
+  `LOTRPlayerMixin`.
+  **Checks:** `LOTRMixinGameTests` (`everyMixinApplies`, `fencesJoinFencesAndWalls`), the
+  client audit in `LOTRClientGameTests`; PLAYTEST E3.
+
+### Blocks and items
+- [x] **E4 Blocks** (`common/block`, 86 classes, the six block registries): split by
+  registry — E4a building, E4b decoration, E4c utility, E4d food, misc and combat blocks.
+  Properties (hardness, resistance, tool, sound, light, flammability), shapes, states,
+  behaviour, loot, models, CTM. *Result (2026-10-29):* done through its sub-units below:
+  fixes to white sand, the coral reef, banana and date palm leaves, the Ungoliant web's
+  sound, the mod's item fuels, the sixteen loot-less blocks and the crop item models; the
+  mossy Mordor rock look restored beside the port's block (user); ivy and red ivy await the
+  user (backlog).
+  - [x] **E4a Building blocks** (`LOTRBuildingBlocks`): properties against each original
+    block's class and `LOTRMod` setters, loot, models, CTM. *Result (2026-10-29):* all 832
+    entries checked by script: each port block found through its display name (the
+    original's `tile.lotr:<name>.<meta>`), the original's hardness, blast resistance
+    (1.7.10's `setResistance` x 3 / 5, raised to the hardness), sound, light and harvest
+    level replayed from its class chain and `LOTRMod`'s setters, and compared; stairs, slabs
+    and walls copy their base (register). Everything matched but two: **white sand** was
+    hardness 0.6 with gravel's sound (`LOTRBlockSand`: 0.5, sand; `registerFalling` now
+    takes the sound and map colour) and the **coral reef** blast resistance 5 (its
+    `setResistance(5)` is 3). Per-meta lights (`getLightValue`: glowing dwarven brick 15,
+    Edhelvir, Durnor and gulduril blocks, the burning/glowing Utumno bricks 12) match. Loot:
+    the ores' and gems' items, counts, Fortune (vanilla's `ore_drops` is 1.7.10's formula),
+    Silk Touch and XP, coral, red clay and obsidian gravel all as the original. Fire info as
+    `LOTRMod.load`'s loop. CTM: the original's connected blocks (dwarven gold, silver and
+    mithril bricks, the mithril block, cobblebrick, daub; gates in E4c) are the port's;
+    `LOTRConnectedBorderTypes`' comment listed them as still to come and promised plates and
+    birdcages, which never connected -- corrected. **Checks:**
+    `LOTRBlockGameTests.buildingBlocksKeepTheirStrength`. **To the user:** "Mossy Mordor
+    Rock" (backlog).
+  - [x] **E4b Decoration blocks** (`LOTRDecorationBlocks`). *Result (2026-10-29):* all 352
+    entries by the E4a script (fences, stalactites and the banners -- entities in the original --
+    copy or stand apart), then by hand: leaves 0.2 and grass (vanilla `BlockLeaves` set them),
+    saplings and flowers 0 and grass, the hithlain rope's light 5, double torches lit only at
+    the top, the bare grapevine post 2.0 / 3 (its `setResistance(5)`), chandeliers 14, bird
+    cages and treasure piles as the original. Loot: saplings at vanilla's table (1.7.10's
+    `calcFortuneModifiedDropChance` gives the same 1/20, 1/16, 1/12, 1/10), the fruit drops
+    and their odds, shears-only Mordor plants, fallen leaves and moss, the thistle always
+    itself, tall grass seeds as vanilla, ice stalactites only by Silk Touch, corn and berry
+    bushes with their crop. **Fixes:** banana leaves dropped their sapling one in 20 and date
+    palm one in 20 -- the original's `getSaplingChance` gave 9 and 15 (`LOTRBlockLootProvider`
+    and the two generated tables); the Ungoliant web stepped like stone (no sound set, as
+    1.7.10's cobweb) -- now 26.2's cobweb sound (rule). **Checks:**
+    `LOTRBlockGameTests.decorationBlocksKeepTheirStrength`. **To the user:** ivy and red ivy
+    (backlog).
+  - [x] **E4c Utility blocks** (`LOTRUtilityBlocks`; the crafting tables, gates, doors,
+    rails, crops, signs). *Result (2026-10-29):* all 219 entries by the E4a script and by
+    hand -- no fix needed. Doors and trapdoors 3.0 wood, forges 4.0 (lit 13), the hobbit oven
+    3.5, the beacon 0 / 3 (lit 15), gates by `LOTRBlockGate.createWooden` 4 / 3,
+    `createMetal` and `createStone` 4 / 6 and the dwarven gate 4 / 6, beds 0.2 wood, the
+    mechanised rail 0.7 metal, troll totems, dart traps, chests, the millstone, orc chain,
+    Ent jar and Table of Command, the elven and Morgul portals (unbreakable, glass, light 13)
+    and the Utumno portal pieces (unbreakable) all as the original; the crafting tables'
+    wood sound is the user's (B5, register). Loot: doors from the lower half, beds from the
+    foot, crops their produce when ripe or their seed, with 3 + Fortune seed tries at 8 in 15
+    (1.7.10's `BlockCrops`); carved signs nothing (E4f). **Checks:**
+    `LOTRBlockGameTests.utilityBlocksKeepTheirStrength`.
+  - [x] **E4d Food, misc and combat blocks** (`LOTRFoodBlocks`, the rest). *Result
+    (2026-10-29):* all 45 entries (26 food, 12 misc, 7 combat) by hand -- no fix needed.
+    Placeable food 0.5 cloth, hanging fruit 0 / 0.6 wood, plates instant with their own
+    sounds, the barrel 3 / 3, the eleven vessels with `LOTRBlockMug`'s subclasses' sizes and
+    sounds (goblets metal or wood, glass and bottle glass, skull cup and horns stone, clay
+    mug stone), Khamûl's fire jar (`LOTRBlockRhunFireJar`) 0.5 stone, the orc bombs 3 / 0
+    metal; the rock buttons and pressure plates copy their rock. Loot: E4f's
+    `noLootTable` vessels and barrel.
+  - [x] **E4e Block behaviour classes** — each `LOTR*Block` class against its `LOTRBlock*`
+    original (use, ticks, shapes, states; `onBlockInteract`'s gates, tables, kebab stand,
+    weapon rack, plates, placeable food, mugs, ent jar, mechanised rail), with the
+    readability and comment pass. *Result (2026-10-29):* by hand -- the gate (flood fill
+    sixteen deep in the gate's plane, matching facings and state; redstone only when powered
+    or a power source changed; the stone or wooden sound pair by material; the ranged-weapon
+    and gate-in-hand exceptions; shapes, seams and placement), the faction crafting tables
+    (alignment 1, else smoke and the message), the weapon rack, placeable food (six bites,
+    whole drop only uneaten, a solid floor), the Ent jar (draught, bowls, Fangorn brewing,
+    water by bucket and vessel), the chandelier (`canSupportCenter` takes what
+    `canBlockStay` listed) -- then by script, every original class's behaviour overrides
+    (`onBlockActivated`, `updateTick`, `randomDisplayTick`, `onEntityCollidedWithBlock`,
+    `onNeighborBlockChange`, `canBlockStay`, `onBlockAdded`, `breakBlock`, `onBlockPlacedBy`,
+    the redstone ones, ...) matched to the 26.2 method on its port class; each gap traced to
+    a vanilla superclass (chests, forges, the oven, farmland, double plants), a block entity
+    (`preRemoveSideEffects` drops the plate's food, the rack's weapon, the millstone's
+    contents; the dwarven door clears its other parts), `LOTRBlockParticles` (the corrupt
+    mallorn's Morgul sparks) or a register rule (waste as soul sand). No behaviour fix.
+    **Readability:** qualified names imported in fifteen classes (`LOTRKhamulsFireBlock`,
+    `LOTRKhamulsFireJarBlock`, `LOTRBlocks`, `LOTRAnimalJarBlock`, `LOTRGrapevineBlock`,
+    `LOTRUtilityBlocks`, `LOTRSaplingGrowth`, `LOTRBuildingBlocks`, `LOTRWeaponRackBlock`,
+    `LOTRRopeBlock`, `LOTRPortalBlock`, `LOTROrcBombBlock`, `LOTRMudGrassBlock`,
+    `LOTRMillstoneBlock`, `LOTRBedBlock`); `LOTRChandelierBlock` given its header.
+    **Checks:** `LOTRBlockGameTests.gateOpensAsOne`.
+  - [x] **E4f The hub's block handlers** (2026-10-29): `onBlockBreak` (trees' anger and
+    the Fangorn penalty in `LOTRTreeDefence`; rotten logs and beams exempt as in the
+    original, whose `isWood` was `BlockLog` only; grapes and the vines under them in
+    `LOTRDorwinionGuardEntity.initVineyardDefence`), `onBlockBreaking` (E3's mixin),
+    `onUseHoe` (mud and mud grass to mud farmland, under a grapevine too), `onUseBonemeal`
+    and `onSaplingGrow` (E3's mixins), `canPistonPushBlock` (E3) -- all as the original.
+    `onHarvestCheck`/`getBlockDrops` (shears take cobwebs whole) are vanilla in 26.2.
+    **Fix:** `getBurnTime`'s own fuels were missing -- Durnor 600, Block of Durnor 6000,
+    the mallorn stick 100, the mallorn tools and sword 200, sugar cane, reeds, dried reeds
+    and corn stalks 100 -- now in `LOTRBlockBehaviours.fuel` (the block fuels there already
+    matched). **Backlog done:** the sixteen blocks without a loot table are
+    `noLootTable()` (vessels, barrel and kebab stands drop through their block entities;
+    the carved signs dropped nothing), and the crop items have models. **Checks:**
+    `LOTRBlockGameTests.modFuelsBurn`; `everyBlockLootTableExists` should now pass.
+- [x] **E5 Block entities and menus** (`common/blockentity`, `common/inventory`, their
+  screens and renderers): E5a forges, unsmeltery, millstone, barrel/brewing, kegs; E5b
+  chests, beacons, traps, signs, spawners and the rest. *Result (2026-10-29):* no behaviour
+  fix needed. **E5a:** the forge's tick is `LOTRTileEntityForgeBase.updateEntity` step for
+  step (burn down, refuel when out and something can smelt, one shared timer, every lane at
+  200), the four forges' alloys and special smelts as `LOTRTileEntityOrcForge`, `Dwarven`,
+  `Elven` and `AlloyForge` (the orc forge's spoiling takes today's `#wolf_food`, fish too --
+  rule), the unsmeltery's yield (80%, by wear, then 70-100%, from the item's own recipes) and
+  400 ticks, the millstone's 200 ticks and its recipe list (the 25 cracked pairs among them),
+  the barrel's 12000-tick strengths with the extra wait at potent before full, and the
+  hobbit oven's nine lanes at 400 cooking only what comes out as food, pipe-weed or dried
+  reeds. **E5b:** the dart trap, kebab stand, beacon, Ent jar and troll totem keep the
+  original's figures; every menu lays the player's inventory where its container did (the
+  forge at 151, the anvil 116, ...); the pouch beside a chest minecart is
+  `LOTRPouchNetworking`; the mob spawner (a vanilla duplicate, D2) and the spawner chests
+  (`LOTRSpawnerChests`) are accounted for. Save keys differ from the original's in places
+  (vanilla's container helper, modern field names): nothing to carry over, as no 1.7.10
+  world opens in 26.2. **Readability:** qualified names imported in `LOTRBeaconBlockEntity`,
+  `LOTRBlockEntities`, `LOTRForgeBlockEntity`, `LOTRHobbitOvenBlockEntity`,
+  `LOTRUnsmelteryBlockEntity`, `LOTRAnvilMenu`, `LOTRPouchMenu`; `LOTRCraftingMenu` names
+  `LOTRContainerCraftingTable`. **Checks:** `LOTRBlockEntityGameTests`
+  (`dwarvenForgeMakesDwarvenSteel`, `hobbitOvenCooksOnlyFood`).
+- [x] **E6 Items** (`common/item`, the six item registries): E6a materials and misc,
+  E6b food, drink and vessels (`LOTRFoods`, `LOTRPotionChanges`), E6c melee weapons and
+  tools (`LOTRToolMaterials`), E6d ranged weapons, ammunition and dispenser behaviour,
+  E6e armour and equipment models, E6f story items (Red Book, lore books, pouches,
+  coins, banners, the Ring). *Result (2026-10-29):* by script against `LOTRMod` and
+  `LOTRMaterial`: every food's heal and saturation (`LOTRItemFood`, the stews, berries,
+  kebab, man-flesh, maggoty bread's hunger 20 s at 40%); all 44 tool materials (uses,
+  speed, damage, harvest level, enchantability; eleven under the port's faction names --
+  Morwaith for Moredain, Lindon for High Elven, ...); every armour material and its
+  variants against `toArmorMaterial` (durability round(uses x 0.06), points
+  round(protectionBase x protection x 25)); all 169 melee weapons, each dealing the
+  original's `lotrWeaponDamage` in all (register); the bows' draw times and damage factors,
+  the crossbows' materials and the sling. The hub's item handlers: cauldron washing (pipe,
+  hat and feather, robes, pouches, poisoned daggers, the moon chisel) and mug filling
+  (`LOTRCauldronWashing`), milking into a vessel from a cow, aurochs or zebra
+  (`LOTRInteractEvents`), poisoned drinks on the drink's consumable (`LOTRPoisonedDrinks`),
+  the pouch on pickup (E3) and on a chest minecart (E5); the bottle and potion set down as
+  vessels (`LOTRVanillaVessels`); the oak fence's joins (E3's fence mixin). Item behaviour
+  overrides matched by script to 26.2 methods, each gap a vanilla component (food and
+  drink use time and animation), the weapon rule (bows, crossbows, spears, trident) or
+  the dropped sword block. No behaviour fix. **Readability:** qualified names imported in
+  eighteen item classes; `LOTRToolMaterials`' header said the armour half was still to be
+  ported (it is in the same file) -- corrected. **Checks:** `LOTRItemGameTests`
+  (`weaponsAndArmourKeepTheOriginalsFigures`, `foodKeepsTheOriginalsFigures`,
+  `toolMaterialKeepsTheOriginalsFigures`). The command horn, the vanilla leaves and the
+  cake stay the port's (user, register).
+- [x] **E7 Recipes and crafting tables** (`common/recipe`, data recipes, the faction
+  tables, transcribed recipes, the config-driven removals). *Result (2026-10-29):* no fix
+  needed. By script: every one of the original's 1533 crafted or smelted outputs has a
+  recipe in the port, but the vanilla duplicates (vanilla-wood doors, gates and trapdoors,
+  copper, red sandstone, the armour stand, mutton, rabbit, vanilla stone stairs and walls)
+  and `uncraftableUnsmeltingRecipes` (the Utumno, Gondolin, Arnor, Black Numenorean, barrow
+  and Taurethrim gold gear, the blacksmith hammer: unsmelting only, never crafted); and per
+  faction table, no original recipe is missing from its table -- the shared lists
+  (`commonOrcRecipes`, `commonElfRecipes`, ... in `LOTRCraftingTable.Groups`) spread as the
+  original's, checked by hand for the moon-chisel, kaftans and Dalish crackers. The
+  iron, gold and diamond horse armour, the dirt and jungle-mud paths are there.
+  `onCrafting`'s side effects (each table's achievement, saddle, bronze, apple crumble,
+  rabbit stew, salted flesh, mithril-trimmed brick, orc bombs, the Utumno keys) are
+  `LOTRAchievementEvents.onCrafting`; the config removals were E2's. **Readability:**
+  `LOTRBrewingRecipes`' qualified name imported; `LOTRFactionCraftingRecipe` names the
+  original lists. **Checks:** `LOTRRecipeGameTests.everyFactionTableHasRecipes`.
+- [x] **E8 Modifiers and enchanting** (`common/enchant`, `LOTRModifiers`, anvil, the
+  weapon-stats tooltip). *Result (2026-10-29):* all 57 of `LOTREnchantment`'s modifiers by
+  script (value, roll weight, skilful) -- match. The random roll (`applyRandomEnchantments`:
+  65% one, 10% two, 80/15 when skilful; weight x 100, `getSkilfulWeight`'s ^0.3 and x 0.15,
+  a third for non-tool modifiers on a tool, incompatibles struck after each draw, the
+  barrow blades' Wightbane and Sting's Spiderbane first), the durability saves and the
+  speed, reach, tool and ranged factors as the original. The anvil's figures (the 2-second
+  reforge cooldown, a quarter of durability per material, the combine bonus) as
+  `LOTRContainerAnvil`, vanilla enchantments priced by 26.2's `getAnvilCost` (1.7.10's
+  weight table, 1/2/4/8). **Fixes:** (1) the anvil priced each vanilla enchantment on the
+  input 1 + level x cost; the original's `++numEnchants` made it 1, 2, 3, ... (by its place in
+  the list) -- now so (`LOTRAnvilMenu`). (2) Without vanilla enchanting, XP orbs were removed
+  only in Middle-earth; `onEntityJoinWorld` tested `LOTRWorldProvider`, Utumno's too -- now
+  both (`LOTRModifiers`). (3) The E2 finding: a picked-up stack loses its vanilla
+  enchantments at once with "Enchanting: Auto-remove vanilla enchants", as `onItemPickup`
+  did (`LOTRItemEntityMixin`). **Readability:** `LOTRModifiers`' qualified names imported.
+  **Checks:** `LOTRModifierGameTests` (`banesComeWithTheirBlades`,
+  `randomRollsKeepToTheirWeights`).
+
+### Player and world state
+- [x] **E9 Player data, saved data and networking**: every `LOTRPlayerData` field → its
+  attachment (key, default, `copyOnDeath`, sync), `LOTRLevelData`, the `SavedData`s,
+  all 27 payload classes (direction, validation, audience); what the client knows after
+  login, respawn, dimension change, fast travel and a server restart; static per-player or
+  per-world state cleared on logout / level unload (`LOTRFastTravel.PENDING`,
+  `LOTRPortals.PLAYERS_IN_*_PORTALS`, `LOTRWorldTypeMiddleEarth.AWAITING_LOAD`,
+  `LOTRBeaconBlockEntity.LOADED`, ...). Split E9a–c as needed. *Result (2026-10-29):*
+  **E9a, player data:** all 64 of `LOTRPlayerData`'s keys mapped to an attachment, a
+  `SavedData` or a reason. Not kept: the death point (the respawn uses the position at
+  death), `TakenAlignmentRewards` (never read in the original), `Chosen35Align`/`Pre35Align`
+  (the 1.7.10 3.5 migration); the chat-bound fellowship and invites live in `LOTRFellowships`,
+  `QuestData.Pouches` is "Pouches" in `LOTRMiniQuests`. **Fixes:** seven attachments saved a
+  bare value or a port-made record instead of the original's key -- now `FemRankOverride`,
+  `ConquestKills`, `TeleportedME`, `StructuresBanned`, `Shield`, `Achievements`,
+  `SentMessageTypes` (`Message`/`Sent` entries) and alignment's `AlignmentMap`
+  (`Faction`/`AlignF`), `PledgeFac`, `HideAlignment`; each still reads the port's earlier
+  form (`Codec.withAlternative`; alignment's fallback corrected in E20, as its first form broke saving empty data) until release (user, 2026-10-29; marked `TODO(release)`, E32). **E9b, level data:** `LOTRLevelData`'s keys all present but
+  `SavedDifficulty`/`DifficultyLock`, which 26.2's `level.dat` holds. **E9c, networking:** the
+  46 serverbound receivers (the original's 55 packets; the four fellowship toggles are one
+  `Do`, the anvil, coin exchange, cracker and trade buttons go through vanilla
+  `clickMenuButton`, mount control through vanilla rider input, `AlignmentChoices` was the
+  3.5 migration) check what the original checked: op for the map teleport, the hiring player
+  for unit commands, owner or admin in `LOTRFellowships`, the open menu for anvil, barrel,
+  pouch and unit trade, the held item for horn, sword and branding iron, the carver for signs,
+  the editor for beacons, `canPlayerEditBanner`. The port is stricter in two places (a
+  64-block reach for banners, a blank fellowship rename refused). **Fix (user, 2026-10-29):**
+  `LOTRPacketEditNPCRespawner` took the destroy from anyone who sent a respawner's entity id
+  (only the settings needed creative), so a modified client could break every loaded
+  respawner; now the whole packet needs creative, as the screen does (`LOTRMenuNetworking`,
+  register entry). The client caches
+  (fellowships, waypoints, quests, map locations, invasion HUD, speech, fast-travel timer)
+  clear on disconnect, and the server sends them again on join; synced attachments follow
+  respawn and dimension changes. **Fix:** `LOTRBeaconBlockEntity.LOADED` was never cleared,
+  so a second world opened in the same game inherited the first's beacon positions and the
+  spread looked their block entities up -- now cleared on server stop (`LOTRBlockEntities`).
+  The other statics prune themselves (`PENDING` on disconnect, the portal maps and
+  `AWAITING_LOAD` once their player is gone, the spawner tick maps per dimension).
+  **Readability:** `LOTRPackets`' handlers no longer hand themselves to the server thread
+  (Fabric already runs them there; the comment saying otherwise removed), its header and
+  qualified names; `LOTRBannerNetworking`'s name request looks the banner up once.
+  **Checks:** `LOTRPlayerDataGameTests` (`attachmentsKeepTheOriginalsKeys`,
+  `fellowshipActionsNeedTheOwner`).
+- [x] **E10 Factions and alignment** (`common/fac`): factions, ranks, relations,
+  pledging, alignment gain and loss everywhere it happens, alignment zones,
+  `LOTRBannerProtection`, the alignment commands. *Result (2026-10-29):* checked by script
+  against the original: all 481 statements of `LOTRFaction.initAllProperties` (relations,
+  ranks, titles, achievements, control zones -- the port's inlined zone coordinates resolved
+  against `LOTRWaypoint`) in the same order, the 24 achievement categories, and all 191 NPC
+  kill bonuses (`LOTRAlignmentValues.Bonuses` against each entity's `getAlignmentBonus`). By
+  reading: every `LOTRFaction`, `LOTRFactionRank`, `LOTRControlZone`, `LOTRAlignmentValues`,
+  `LOTRFactionBounties` and `LOTRFactionRelations` method; `LOTRPlayerData`'s alignment,
+  pledge, drain and cooldown methods (`LOTRPlayerAlignments`); every place alignment is given
+  (kills and the hired-unit and self-defence rules, the Rohan horse, Fangorn trees, the
+  vineyard, pickpocketing, marriage, mini-quests, bounties, invasions, `/alignment`,
+  `/facRelations`); banner protection's check and hooks. **Fixes:** (1) faction data saved as
+  a faction-keyed map and the region views as a region-keyed map; now `LOTRPlayerData`'s
+  `FactionData` list (`Faction` beside `NPCKill`, `EnemyKill`, ...) and `PrevRegionFactions`
+  list (`Region`/`Faction`), the earlier forms still read until release (`TODO(release)`,
+  E32). (2) In singleplayer the client's relations handler cleared and refilled the very
+  `HashMap` the server thread was reading; the overrides are now an immutable snapshot
+  swapped whole (`LOTRFactionRelations.setOverrides`). `addAlignment` reads the pledge once
+  before the kill's bonus loop where the original read its field each time -- the same
+  result, as the loop cannot break the pledge. **Optimization:**
+  `getRelations` (asked on every NPC's target search) allocated a pair and did two hash
+  lookups per call -- now a table by ordinals, rebuilt on any change; the playable-faction
+  list is built once; the alignment and conquest number formats are kept per thread instead
+  of made per call (the HUD formats every frame). **Readability:** `LOTRFactionRelations`
+  header, its maps private; a stale comment (the broken-pledge popup "not yet" ported) and a
+  misplaced doc comment in `LOTRPlayerAlignments` fixed; qualified names imported in
+  `LOTRPlayerAlignments`, `LOTRFactionRank`, `LOTRRankOptions`, `LOTRNPCKillEvents`.
+  **Checks:** `LOTRFactionGameTests` (`relationsFollowDefaultsAndOverrides`,
+  `bonusesFollowThePledge`, `breakingAPledgeCostsAlignment`); `FactionData` and
+  `PrevRegionFactions` added to `attachmentsKeepTheOriginalsKeys`.
+- [x] **E11 Time, date and environment**: `LOTRDate`, `LOTRTime`, the day/night clock,
+  New Year, `LOTRDrunkenSpeech`, `LOTRChatEvents`, region effects (Mirkwood corruption,
+  Morgul Vale, burn and frost). *Result (2026-10-29):* audited against `LOTRDate`,
+  `LOTRTime`, `LOTRDrunkenSpeech`, `LOTRChatEvents`, `LOTREventHandler.onServerChat` /
+  `onLivingUpdate` / `onLivingHurt` and `LOTRTickHandlerServer.onWorldTick`. The Shire
+  Reckoning (months, leap years, day names, the day turning with Middle-earth's 48000-tick
+  clock, kept in `LOTRLevelData` and sent to every player), the clock's timelines (day markers
+  and the eight-day moon, doubled), New Year's fireworks, drunken chat and titles in chat, and
+  the Mirkwood, Morgul Vale (twice over, as the original) and Near Harad effects all match.
+  `LOTRTime`'s own counters are 26.2's world clock (D10); the seasons' grass colours and
+  `shouldOakUseBiomeColor` were never called in the original, and its frost-damage hook
+  checked a damage source nothing dealt -- none ported. `LOTRChatEvents`' achievement hover
+  is `LOTRAchievement.getAchievementChatComponent`. **Fix:** `decreaseAlcoholTolerance` was
+  never ported -- tolerance now falls a point for every day (24000 ticks) online
+  (`LOTRAlcoholTolerance`). **Fix (user, 2026-10-29):** the original's `Date.decrement`
+  stepped back a month only below day 0, so dates before 22 Halimath 1401 passed a day 0 of
+  every month; now it goes from the 1st to the previous month's last day. **Optimization:** the region effects ran for every living thing
+  every tick in every dimension; they now stop at once outside Middle-earth, test for the
+  Shire before rolling the bounders' chance, and search for a nearby marsh wraith only after
+  the block test that (as in the original) never passes, instead of before it, on every
+  entity in the Dead Marshes every tick. **Register:** drunken `/say` and `/msg`; the day 0 fix. **Checks:** `LOTRTimeGameTests` (`shireReckoningCountsTheDays`,
+  `drunkenSpeechKeepsToItsChance`).
+
+### Creatures
+- [x] **E12 NPC core** (`common/entity` base classes, `entity/ai` 47 goals, `npc/hire`,
+  `npc/trade`, speech, names, drops, respawning, `LOTRSquadrons`): E12a base NPC and AI,
+  E12b hiring and units, E12c trading and coins, E12d speech, names and lore. *Result
+  (2026-10-29):* B16a/b (all 45 goals against the original's 56, the NPC base, family,
+  names and speech byte-identical) and G1–G2 (`hire/`, `trade/`) had audited these line by
+  line; E12 re-checked what they did not: **E12a** `LOTREntityNPC` against `LOTRNPCEntity`
+  method by method under its 26.2 names (hurt, damage, melee -- the original's Sharpness
+  counted twice, at 0.75 in the weapon's figure and whole again, as here -- kills, targets,
+  despawning, experience, falls, the update, home-keeping, the open-screen halt) and every
+  save key (all present); every unmatched original goal accounted for (merged, the excluded
+  rabbit's, or Sauron's, never registered); the hub rows: target concealment (rangers,
+  wardens, resting huorns, the hithlain cloak) and the kill and interact handlers (E10).
+  **E12b–d** the hired-unit and trader ticks. **Optimization:** the NPC target search, run by
+  every NPC every other tick, did a line-of-sight raycast on each player in range before the
+  alignment test that rules most out -- now after it; and choosing among candidates re-ran an
+  8-block entity search on every comparison of its sort (2(n-1) searches a choice, and
+  n log n for a command sword's order) -- now one search for all the candidates
+  (`LOTRNearestAttackableTargetGoal.bestTarget`, the same choice). **Checks:**
+  `LOTRNPCGameTests.orcTargetsItsFoes` (the nearer of two Gondor soldiers; a player only below
+  zero with Mordor).
+- [x] **E13 NPCs by faction** (`entity/npc/*`, 458 classes): E13a Hobbits, Bree, Rangers,
+  Dale; E13b Elves, Ents; E13c Dwarves; E13d Gondor, Rohan, Dorwinion, Dunland; E13e
+  Mordor, Isengard, Gundabad, Angmar, Dol Guldur, orcs, half-trolls; E13f trolls, wargs,
+  spiders, wraiths; E13g Near Harad, Umbar, the Gulf; E13h Far Harad; E13i Rhûn;
+  E13j characters and bosses. Stats, equipment, AI set-up, spawning rules, trades,
+  drops, speech, renderers and models. *Result (2026-10-29):* B16d–i had checked every class
+  by script (attributes, speech banks, trade and hire thresholds, riding, shields, capes, AI
+  parameters, spawn equipment, drops, renderers and textures); E13 re-ran the checks over
+  the port as it now stands, D15's Utumno creatures included: all 454 of the original's
+  `LOTREntities` registrations are registered under their names or accounted for (the
+  rabbit, fish and fish hook excluded; banners as block entities; the spear and falling
+  fire jar as vanilla's); every NPC's effective attributes, the inheritance chain resolved
+  on both sides, match -- those the original rolled or scaled (wargs, spiders, birds,
+  scorpions) set the same way at creation, the mounted attack speeds, the Balrog's charge
+  and the chieftain's rocks as LOTR attributes; every attack goal's speed, interval and range
+  matches (the bombardiers' through the orc base). The hub row, hitByOrcSpear, is the
+  melee spear's (register, D7c). **Optimization:** the faction classes' own ticks search
+  for entities only on timers or rare events (drunk speech, a trader's departure, family
+  goals), as the original -- nothing to change. **Checks:**
+  `LOTRNPCGameTests.npcsKeepTheOriginalsStats` (a Mordor orc's health, a Gondor soldier's
+  accuracy, the chieftain's rock damage, a warg's rolled health).
+- [x] **E14 Animals and mounts** (`entity/animal`, 37 classes, their renderers). *Result
+  (2026-10-29):* B16c had checked all 33 against the original's 37 line by line (the rabbit
+  and fish excluded; its fixes: NPC mounts saddled, horse armour on the horse only, rugs,
+  bones, songbirds, milking, the Shire pony's chest) and B16i the renderers; E14 re-ran the
+  checks: both trees have 37 files in `entity/animal`, the original's classes all accounted for;
+  every effective attribute matches -- the hostile mounts' attack damage
+  (`createHostileAttributes`: boar and elk 3, rhino 4), the elk's, boar's and rhino's health
+  and speed changes at spawn, the birds' and butterflies' rolled speeds and the scorpion's
+  by its size set the same way at creation; the hub rows (zebra milk, `LOTRInteractEvents`;
+  the horse inventory and jump strength, vanilla's own now). **Optimization:** the animals'
+  ticks search for entities only on timers (the crocodile, the midges), as the original --
+  nothing to change. **Checks:** `LOTRAnimalGameTests.animalsKeepTheOriginalsStats`.
+- [x] **E15 Other entities**: projectiles, item entities (banners, rugs, falling
+  treasure, barrels, trophies), the invasion spawner, portal and fx entities. *Result
+  (2026-10-29):* every class of the original's `entity/projectile`, `entity/item` and the
+  entity package has its port class (banners and the wall banner as block entities, the spear
+  and fishing excluded as vanilla's, the falling fire jar a falling block); each pair's
+  numbers compared by script, and every one the port lacks read in the original: data-watcher
+  slots, sizes now given at registration, degree conversions, vanilla's own arrow life,
+  gravity and pickup sound, the barrel's copy of the 1.7.10 boat (the port's barrel is
+  26.2's boat), the trader respawn's bounding-box trick and the falling treasure's 256-block
+  world -- and the throw speeds all present (fire pot 1.2, Gandalf's fireball 1.5, the mystery
+  web 0.5; the rock's 0.75 overwritten by its aim, as in the original). The hub rows: the full
+  galvorn set turning arrows, bolts and darts (`LOTRArmourSets`); `onMinecartUpdate` is
+  empty in the original; banners start tracking as block entities. **Optimization:** the one
+  portal and the stone trolls (vanilla's despawn check) aside, no entity here searches others
+  each tick -- nothing to change. **Checks:** `LOTREntityGameTests.galvornTurnsArrows`.
+- [x] **E16 Spawning and invasions** (`world/spawning`, `LOTRSpawnDamping`, invasions,
+  warhorns, conquest-driven spawning, the Grey Wanderer tracker, event spawners).
+  *Result (2026-10-30):* read line by line against the original: `LOTRSpawnerNPCs`,
+  `LOTRSpawnDamping`'s cap, `LOTRGreyWandererTracker`, `LOTRBiomeSpawnList`'s entry choice. By
+  script: all 91 spawn lists entry for entry, all 158 invasion entries in order and the
+  icons; `LOTRSpawnerAnimals`, `LOTREventSpawner` (Gollum and the Grey Wanderer's arrival
+  now in it), `LOTRTravellingTraderSpawner`, `LOTRInvasions` and the invasion spawner by their
+  numbers only, with D12 and B-track audits behind them. `canCreatureSpawn` needs no port of
+  its own (its one override, the slab, already fails the solid-top test). The natural spawner
+  clears persistence after `finalizeSpawn` where the original cleared it before
+  `onSpawnWithEgg`: harmless, as only bosses and characters start persistent and none of
+  them copies it to a rider. `LOTRSpawnDamping` saves a type-to-damping map rather than the
+  original's `Damping` list of `Type`/`Damp` (world data, not player data; left, and not worth
+  a fallback). No bugs found. **Optimization:** `getRandomSpawnEntry` (three groups in up to
+  196 chunks a cycle) built two HashMaps a call -- now arrays by position, same choices and
+  same random draws. **Checks:** `LOTRSpawningGameTests` (`shireSpawnsItsHobbits`,
+  `dampingShrinksTheCap`).
+
+### World
+- [x] **E17 Dimension, terrain and world types** (`LOTRDimension`, `LOTRChunkGenerator`,
+  `LOTRChunkTerrain`, the biome source, `world/genlayer`, `world/noise`, both world types,
+  respawn): against `LOTRChunkProvider`, `LOTRWorldChunkManager`, `LOTRWorldProvider*`.
+  *Result (2026-10-30):* Track W's review and decisions stand. Read against the original: the
+  whole genlayer stack (`LOTRGenLayerWorld.createWorld`, every layer, order and seed, the 1954
+  world salt, classic's branch), `LOTRWorldChunkManager`'s variant choice, the respawn rules
+  (the MER thresholds, Utumno's return, `getTrueTopBlock`). By number: `LOTRChunkProvider`
+  against the generator and terrain, every genlayer class, `LOTRDimension`, the teleporter,
+  the world types (nothing but colour masks and ids unmatched); the provider's sky and fog
+  are `client/world` (D10g). The hub rows: the chunk data, watch and unload events and
+  `performCleanup` are the `biome_variants` attachment's own, kept and sent with its chunk;
+  world info replacement is 26.2's world clock. **Fix and optimization:** the original's
+  `getBiomeVariantAt` read a loaded chunk's stored variants and only fell back to the layers;
+  `LOTRWorldChunkManager.getBiomeVariantAt` always ran the layers, five voronoi-zoomed layers
+  and the fixed-structure checks for one block. World generation needs that, but the NPC spawner
+  called it for each of up to 588 groups a cycle: it now reads the chunk
+  (`LOTRBiomeVariantStorage.getBiomeVariantAt`), the same variants as the generator stores
+  `getBiomeVariants`' own results, and the method's false comment is corrected. **Checks:**
+  `LOTRWorldGameTests.layersFollowTheMap` (the test server has no Middle-earth level, so the
+  layers alone: Hobbiton in the Shire under two seeds, one seed the same twice).
+- [x] **E18 Biomes** (`world/biome`, 182 classes): E18a the north and west, E18b
+  Rhovanion and the east, E18c Gondor, Mordor and the south-west, E18d Harad and the far
+  south, E18e variants and special biomes. Heights, colours, surface, decoration,
+  spawn lists, music and ambience. *Result (2026-10-30):* D10f had converted the biomes whole;
+  E18 re-checked by script: all 179 of the original's classes have their port class; every
+  class's numbers compared, count by count, and the 28 that differ read (API helpers, the
+  1.7.10 height 256 and 0-255 masks, structure placement's seeds gone to `LOTRLegacyStructure`
+  by Track W's decision, the vanilla rabbit); all 169 registrations in `LOTRBiomes` match on
+  temperature, rainfall, heights, colour, name and flags. Read: the Scrubland and Wasteland
+  variants, the Tundra, Bushland, Lothlorien, Semi-Desert and Utumno biomes' differences; a
+  village's `(String) null` biome is filled in by `LOTRBiome` (`setVillageBiome`). Hub rows:
+  bonemeal's grasses and flowers (`LOTRBiomeBoneMeal`), the water colour
+  (`LOTRBiomeColoursClient`); the Dead Marshes and Mirkwood checks, E11. Not read line by line:
+  the other biomes' decoration code, which the numbers and D10f vouch for. No bugs found.
+  **Optimization:** `LOTRBiomes.of`, asked in every living thing's tick, reads a registry holder's
+  key directly, without `unwrapKey`'s two Optionals. **Checks:**
+  `LOTRWorldGameTests.biomesAreFoundByHolder`.
+- [x] **E19 Features and mapgen** (`world/feature`, `world/mapgen`: trees, plants, ores,
+  caves, ravines, dwarven mines, roads, rivers, `LOTRDecoration`). *Result (2026-10-30):* all
+  74 of the original's classes accounted for (the Mallorn Extreme, Mirk Oak and Web of
+  Ungoliant in `structure/feature`, as Track W placed them). By script: each class's numbers,
+  and the 11 that differ read; all 65 roads, waypoints and order; all 110 `LOTRTreeType` entries, vanilla's own shapes
+  through 26.2's tree features (rule), the Mirk Oaks and Mallorn Extreme as structure trees. Read: Bushes,
+  Yams, the flower features, the ravine with Gorgoroth's extra ones, and Reeds, whose standing
+  column on the bed is the port's standing design; `onSaplingGrow` is
+  `LOTRSaplingGrowth`. Not read line by line: the other features and `LOTRDecoration`, which
+  has no one original class (`populate`, Track W). No bugs found. **Optimization:**
+  `structureNear` and the mountain checks, asked for terrain cells across every chunk, cloned
+  `values()` each call (several hundred waypoints); now cached arrays. **Checks:**
+  `LOTRWorldGameTests.featuresAnswer`.
+- [x] **E20 Structures and villages** (`world/structure`, `world/village`, the legacy
+  structure planning, chest contents): split by faction as in B17. *Result (2026-10-30):* B17's
+  transcription diff, block and chest checks and the user's pass in game stand. E20 re-ran the
+  regression by script: all 373 of the original's classes accounted for, each class's numbers
+  compared and the 10 that differ read (armour stands as entities, a Gondor Smithy's
+  `setBlockMetadataWithNotify` that in the original hit the bedrock by the world's origin, the
+  world's new floor). Hub rows: the timelapse (`LOTRStructureTimelapse`), the spawner's cooldown
+  (`LOTRStructureSpawning`). **New check:** `LOTRStructureGameTests.everyStructureBuilds` builds all
+  332 non-village spawner entries in the test world (330 stand, none throws). It found:
+  **Fix 1:** `gulf_tower.strscan` uses a `TRAPDOOR` alias that `LOTRWorldGenGulfTower` never
+  gave, so the tower threw, as the original's would, from its spawner and from Gulf Harad towns'
+  generation; the alias is now given its `trapdoorBlock` (register). **Fix 2, a bug of E9a's own:**
+  `LOTRAlignmentData.CODEC`'s `validate`, there to spot earlier saves, also ran on saving and
+  failed on empty alignment data, which lost a player's whole `fabric:attachments`; it now chooses
+  on reading by the earlier keys, and `LOTRPlayerDataGameTests.newPlayerSavesWithoutProblems`
+  saves a fresh player. **Found, not changed:** a wild warg's or spider's rider is added in
+  `finalizeSpawn` and again by `addFreshEntityWithPassengers`, which vanilla refuses with a logged
+  "UUID of added entity already exists": log noise only. **Optimization:** nothing needed; block
+  lookup is cached by block and metadata, planning runs once a chunk. Not covered by the test:
+  villages built whole.
+- [x] **E21 Portals and Utumno** (`LOTRPortals`, the teleporters, `LOTRUtumno*`, the
+  Utumno generator and levels). *Result (2026-10-30):* read against the original: the Ring portal
+  from a burning gold ring, the elven and Morgul portals from thrown items and the wait in them
+  (`onPlayerTick`, `updatePlayerInPortal`), `LOTRTeleporterUtumno` both ways, Utumno's rules
+  (mining with the Pickaxe of the Underworld, ice and buckets on the fire level, water freezing and
+  boiling) and that each is wired to its mixin. By number: the teleporters, levels and Utumno's
+  generator, nothing unmatched but 1.7.10's portal cache (`% 100`, `- 600`), which 26.2's POIs
+  replace. No bugs found. **Optimization:** `LOTRUtumnoLevel.forY` no longer clones `values()` a call.
+  **Checks:** `LOTRWorldGameTests.utumnoLevelsFollowTheirBases`; the test server has neither
+  Utumno nor Middle-earth, so the rules and teleports themselves are checked in game.
+
+### Progression and social
+- [x] **E22 Map, waypoints, fast travel and conquest** (`world/map`, `client/map`, the
+  map screen, roads on the map, custom waypoints, conquest). *Result (2026-10-30):* by script:
+  all 274 waypoints (region, faction, coordinates, order); each `world/map` class's numbers, the
+  few unmatched read (a tag type, the 1.7.10 world height, a spawn fallback). Read against the
+  original: the whole of fast travel (the clock, the wait's formula, the countdown, the bounce, who
+  comes along, the mount, the offline tick), the custom waypoint logger (`LOTRCustomWaypoints`). Not
+  re-read this time, D13 and D17 having audited them: the shared custom waypoint methods, conquest's
+  logic (numbers only), `client/map` and the map screen. No bugs found. **Optimization:** nothing needed:
+  the map's and conquest's costly work is on timers, and fast travel's attachment, though set every
+  tick, is not synced. **Checks:** `LOTRMapGameTests` (`fastTravelArrives`, `waitShrinksWithUse`).
+- [x] **E23 Quests, mini-quests and fellowships** (`common/quest`, `common/fellowship`,
+  their screens, the Grey Wanderer). *Result (2026-10-30):* by script: all 1039 `addQuest` entries
+  of `LOTRMiniQuestFactory` by faction, kind, name, counts and reward factor, in order; all 326
+  items it names by string are registered (one misspelt would silently be air); each quest and
+  fellowship class's numbers, the unmatched read (the Welcome quest's stage constants, NBT tag types,
+  fx and a hat's colour written in hex); `LOTRMiniQuestRetrieve` stays out, never registered in the
+  original. Read: the per-tick update (`handleTrackingMiniQuest`, `handleBounties`); E9 checked
+  the fellowship permissions, E11 the Grey Wanderer's tracker, E16 its arrival. Not re-read: each quest
+  type's logic, the fellowship methods beyond their checks, and the screens (D14, D13-era audits,
+  E26). No bugs found. **Optimization:** nothing needed: a player's active quests are few and their
+  searches rare. **Checks:** `LOTRNPCGameTests.hobbitsOfferQuestsThatSave`.
+- [x] **E24 Achievements, titles, shields and capes** (`common/achievement`,
+  `common/title`, `common/shield`, capes, `common/banner`). *Result (2026-10-30):* by script: all 492
+  achievements (category, id, name, flags, ally and enemy lists) and each used somewhere in both trees;
+  all 232 titles the port keeps with their terms, the 12 others being the excluded exclusive ones; the
+  38 shields kept with their terms, the 19 others exclusive; all 42 banner types in `bannerID` order.
+  Read: `runAchievementChecks`, `handlePlayerTitle`, `canPlayerUse`; the man flesh list; banner
+  protection was E10's. Not re-read: capes on each NPC (B16's check of them stands) and `LOTRAchievementEvents`'
+  separate triggers beyond their presence. No bugs found. **Optimization:** `runAchievementChecks` scanned
+  the whole inventory and built a set every tick for every player, for three achievements; it now stops
+  once all three are earned. **Checks:** `LOTRAchievementGameTests` (`achievementsAreEarnedOnce`,
+  `titlesFollowAlignment`).
+- [x] **E25 Commands** (`common/command`, 5 classes, against the original's 25: each
+  original command ported, merged, or in the register). *Result (2026-10-30):* each of the 25 accounted
+  for: 21 ported, under the original's names and permission levels (2, and 3 for `/fellowship`, ban and
+  allow; `/fmsg` open to all); `/lotr_summon` in the register; `/msg`'s fix went with
+  `preventMessageExploit` (user, E2); `/time`'s, as 26.2's sets only its own dimension's clock (D-record);
+  `LOTRCommandStrScan` was never registered in the original. Message keys compared: only the `.usage`
+  lines Brigadier does without and a 1.7.10 NBT error are gone. **Fixes:** (1) the original registers
+  `/banStructures`, `/allowStructures` and `/opHideMap` on a dedicated server only; the port had them
+  everywhere; made the same, then back on every server so they work on LAN (user, 2026-10-30; see the register). (2) `/fchat`, `/fmsg`'s alias, was missing. Kept better than the original:
+  `/fmsg unbind` with nothing bound, which threw a null there. Read: `/fmsg`, `/alignment`, `/facRelations`;
+  the rest by keys, names and levels only (their D-units read them). **Optimization:** not applicable,
+  commands being one-off. **Checks:** `LOTRCommandGameTests` (`everyCommandIsRegistered`,
+  `fchatRedirectsToFmsg`).
+
+### Client
+- [x] **E26 Screens** (`client/gui`, 57 classes, against 87): E26a the main menu and the
+  Red Book menus, E26b container screens, E26c NPC screens (trade, hire, quests),
+  E26d the rest. *Result (2026-10-30):* the original's 86 classes accounted for (its buttons and
+  widgets are in their screens; bookshelf and armour stand excluded; the alignment choices were the 3.5
+  migration). By script: every `lotr.*` translation key the original's client uses is used by the port,
+  or built at run time (the respawner's) or in the register (the weapon tooltip's lines); each
+  screen's numbers (what is unmatched is GL constants, colours in hex and layout worked out otherwise).
+  **New check, the first real run of Middle-earth under test:** `LOTRClientGameTests` makes a world
+  with the Middle-earth preset, is sent there, generates the land, finds the variants the chunks keep
+  equal to the layers' (E17's open point) and opens and draws all nine Red Book screens, with a screenshot
+  of each (`build/run/clientGameTest/screenshots`); looked at: the Shire, the HUD, the map and the factions
+  page are right. Not checked by a test: container and NPC screens, which need their block or NPC; their
+  layouts rest on the D-units and the user's play. No bugs found. **Optimization:** nothing found in
+  screens, drawn only while open.
+- [x] **E27 HUD, keys and the client tick** (`client/hud`, the key bindings,
+  `LOTRTickHandlerClient`'s overlays, alignment display, FOV and fog hooks). *Result (2026-10-30):* read
+  `onClientTick`, the overlay hooks and the key handler against the port's `hud` and `world` classes: the
+  timers (mist from 72 up to 80 ticks, wights within 32, the Balrog within 24, the sun's glare, the rain
+  factor) keep their figures, the keys and defaults as the original (the arrows and L, M, F), F3's biome
+  lines by `addBiomeF3Info`. **Fix:** `onFOVUpdate` was never ported, and vanilla's narrowing tests for
+  `Items.BOW` alone, so no mod bow, blowgun or crossbow narrowed the view: now
+  `LOTRAbstractClientPlayerMixin`, by draw progress squared at 0.15, and fully while a loaded crossbow is
+  held, as the original; by the weapon's own draw time, as the draw is vanilla's (register). Not
+  re-read: each overlay's drawing (D16, and the arrival screenshot of E26). **Optimization:** nothing
+  needed; two searches a client tick (wights, Balrog), as the original. **Checks:** the mixin audit in
+  `LOTRClientGameTests`; the zoom is for the eye, in `PLAYTEST.md`.
+- [x] **E28 Rendering** (`client/render`, `client/model`, `client/render/npc`, CTM):
+  E28a entity renderers and models, E28b block-entity and item renderers,
+  E28c `client/world` (sky, fog, clouds, aurora, weather). *Result (2026-10-30):* B16i (every entity's
+  renderer, texture, scale and shadow) and D10g (`client/world`) stand. **New check:** `LOTRClientGameTests`
+  now sets out every entity of the mod's in the Middle-earth world, without AI, in view from above, so
+  each renderer really runs: no crash and no missing-texture line in the log, screenshot looked at. By script:
+  every `textures/...` path the code names exists (but vanilla's own), and every model's textures but the
+  connected-border `ctm_255`s, made at run time. Not checked: how each entity looks (the screenshot is far too
+  small for that; the user's eye and B16i). No bugs found. **Optimization:** left to E31's profiles; a
+  static guess at rendering is not worth the risk.
+- [x] **E29 Particles, sounds and music** (`client/particle`, `client/sound`, `LOTRMusic`,
+  ambience). *Result (2026-10-30):* `LOTRMusicTicker` and `LOTRAmbienceClient` (wights, spooky biomes,
+  wind, sea and waves, spawnEnvironmentFX) match the original line for line. sounds.json has 94 of the
+  original's 101 events: `rabbit.*` excluded, `item.crossbow`/`crossbowLoad` by the vanilla-weapon rule,
+  `aurochs.death` and `misc.heyguys` unused by the original; every file is there, none orphaned. **Fixed
+  two stand-ins:** the elven glow (`LOTREntityElvenGlowFX`: elven torches, the high-elven chandelier, the
+  elven portal) was vanilla's white end rod and the mallorn torches' coloured glow was dust; both are now
+  `LOTRParticles.ELVEN_GLOW` (`LOTRElvenGlowParticle`): flame's motion, three times its life, half a block
+  across, turquoise or the torch's colour, fading at 0.02 alpha a tick. The original's UVs (0.25-0.5,
+  0.125-0.375) are the 1.7.10 sheet's firework flash, checked against the 1.7.10 jar, so it uses vanilla's
+  `flash` sprite. Gandalf's staff's ring was soul fire; it is now `BLUE_FLAME`, cell 48 of the mod's own
+  `misc/particles.png` (`LOTREntityBlueFlameFX`), cut by the atlas. Test: `particlesHaveProviders` in
+  `LOTRClientGameTests`; PLAYTEST section.
+
+### Across the whole mod
+- [x] **E15-fix Warg riders added twice** (2026-10-30, user-asked): `LOTRWargEntity.finalizeSpawn` added its rider
+  to the world, then `addFreshEntityWithPassengers` added it again, logging a duplicate-UUID warning. The rider now
+  only sits on the warg and enters with it; the spawn paths that could carry a warg (`LOTRSpawnerChests`,
+  `LOTRNPCEntity`'s mount, `LOTRUnitTradeEntry`) add passengers too. `LOTRMordorSpiderEntity` had the same double
+  add and the same fix (`LOTRMordorOrcSpiderKeeperEntity` adds its spider with passengers). Tests: `wargRidersSpawnWithTheirWarg`, `spiderRidersSpawnWithTheirSpider`.
+- [ ] **E30 Playthrough paths and play-test round.** With every system checked, trace
+  the playthrough end to end (first steps; alignment economy; travel; war; quests and
+  fellowships; Utumno and the endgame), add those paths to `PLAYTEST.md`, and work the
+  user's reports into `E<n>-fix` units. *Result (2026-10-30, open):* the six paths are in `PLAYTEST.md`;
+  unticked until the user's round has been played and its reports worked in.
+- [ ] **E31 Performance** (behaviour-neutral): from spark profiles the user records in the
+  test instance (flying through new land; a loaded village or war camp; an invasion):
+  server ticks (the ~80 tick registrations, the 93 entity searches), world generation
+  (keeping every random draw in order), client rendering, memory and start-up loading.
+  Static review alone only proposes. *Result:*
+- [ ] **E32 Datagen, resources and release**: generated files match their providers
+  (checked by script, datagen can't run), no orphan or missing assets or lang keys, log
+  quiet on a clean start, `fabric.mod.json` dependency ranges, the full GameTest suite
+  passing, the snapshot table at the top of this file and CLAUDE.md's "Where things stand"
+  brought up to date. **Before releasing 1.0.0 (user, 2026-10-30), not this version:** remove every `TODO(release)`
+  (`grep -rn "TODO(release)" src`): the fallbacks that still read the port's own earlier
+  saves of nine attachments (E9a: `LOTRRankOptions`, `LOTRConquestGrid`,
+  `LOTRWorldTypeMiddleEarth`, `LOTRStructureSpawning`, `LOTRAlcoholTolerance`,
+  `LOTRPlayerShields`, `LOTRPlayerAchievements`, `LOTRGuiMessageTypes`, `LOTRAlignmentData`'s
+  `PORT_CODEC`; E10: `LOTRFactionData`, `LOTRViewingFaction`), each `Codec.withAlternative` down to its first codec, and their checks in
+  `LOTRPlayerDataGameTests`. Kept until then so the user's test worlds keep their data. Each player's file is
+  converted the first time it saves after loading (`withAlternative` writes with its first
+  codec), so log every test world's players in once before removing them.
+  *Result (2026-10-30, open):* new `LOTRResourceGameTests`: every registered item, block and entity has its
+  name, item model and block states (those built by the plugins are listed in it). **Fixed:** the full
+  treasure piles' items showed a raw key (`item.lotr.treasure_*`), and the Ring Portal and Trader Respawn
+  had no name (the original's used). Scripts: every `translatable` key exists, every sound file and
+  particle list resolves, model parents resolve, no orphan sounds. 469 textures look unreferenced but are
+  all named by code (CTM, numbered skins, door glows, shields, horses), except `entity/half_troll/half_troll_1`
+  and `_2`, copied from the original's folder and used by neither. A clean client start logs no warning from
+  the mod. `fabric.mod.json`: `fabricloader >=0.19.3`, `fabric-api *`, `minecraft 26.2`, `java >=25`.
+  Server suite 52 of 52, client test passes. Left open: generated files were compared by these resource
+  checks, not line by line against every provider (no script can run the providers without datagen; the
+  user can run datagen and read the diff); the `TODO(release)` removal, kept until 1.0.0 (user, 2026-10-30);
+  the snapshot table goes with the release.
+
+**Order:** E0a–e first. Then any order — the sections above are a suggestion (core,
+blocks and items, state, creatures, world, progression, client) — finishing each unit
+fully before the next. E30 needs E1–E29; E31 and E32 come last.
+
 ## World-gen decisions (Track W, done 2026-10-11)
 
 The world-gen review is done. Its user decisions stand, so they are not "fixed" back:
@@ -3733,7 +5045,8 @@ only to the unit's *Result*.
 - [x] ~~Sapling tree growers are placeholders~~ (D10d: `LOTRSaplingGrowth`);
   grapes' ×1.6 Dorwinion bonus; ent jar herb brewing needs the Fangorn
   biome; wild yam (the generator is D10d's `LOTRWorldGenYams`, placed by
-  the biomes' decorate, D10f) [B3, B5d] -- done: the grapes' Dorwinion bonus and the ent jar's Fangorn brewing (after D13d), the yams (D10f)
+  the biomes' decorate, D10f) [B3, B5d] -- done: the grapes' Dorwinion bonus and the ent jar's Fangorn brewing (after D13d), the yams (D10f; the wild state that lets them
+  stay on grass, 2026-10-18)
 
 ### D11 — structures
 - [x] ~~The `LOTRChestContents` pools only biome decoration uses:
@@ -3861,7 +5174,8 @@ Left for the user: the bow draw stopped when hit in melee (LOTREventHandler.onLi
 LOTRPacketStopItemUse; vanilla weapon handling), the hotbar name showing modifier prefixes
 (LOTRPacketCancelItemHighlight), sulfur ore's two identical smelting recipes
 (`smelting/material/sulfur`, `sulfur_from_smelting`), and `LOTRAlcoholTolerance` saving a bare
-int rather than under the original's `Alcohol` key.
+int rather than under the original's `Alcohol` key. (2026-10-27: all four are settled; see the
+Divergence register.)
 
 ## Suggested order
 
@@ -3869,6 +5183,8 @@ A1–A3 → B1 → (B2…B15 interleaved with the matching D1 batches) → C1 �
 D2–D6 → C2/C3 → D8 → D9 → D11 → GUIs (D16's screens, HUD) → D10 → D12–D16
 (user: structures and UI before world gen). Clean-up C1 early because it is cheap
 and makes every later diff easier to read; C2 waits until the audit is done.
+
+**Track E (2026-10-27)**, the whole-mod audit, runs in its own order, given at the end of the track.
 
 **User (at D5): mobs first.** After D5, D8 (animals and mounts) and D9 (NPCs)
 come before D6, D7 and the rest. GUI work still waits for its later release.
@@ -3881,30 +5197,37 @@ Append here: `- [unit] file:line — description (confirmed|suspected)`.
 
 - ~~[A1] 43 `vanilla?` rows in `docs/parity/items_blocks.csv` need the user's
   yes/no~~ (the ledger was removed in C6; vanilla duplicates are settled in CLAUDE.md)
-- [A3] Elven blade glow textures (`sting_glowing`, `glamdring_glowing`,
+- [x] [A3] Elven blade glow textures (`sting_glowing`, `glamdring_glowing`,
   `ringil_glowing`, `sword*/dagger*Elven*_glowing` …) are not in the port, which
   suggests the old "glows near orcs" behaviour isn't ported. (resolved in D9i-b: `LOTRElvenBladeItemModel`)
 - [x] ~~[A3] Dye/ornament overlay layers not ported~~ — the hat feather (D1c), the kaftan overlays and the turban ornament (after B16a)
-- [A3] Old vessel icons `drink_mug`, `drink_goblet*`, `drink_horn*`,
-  `drink_skin`, `drink_skull`, `drink_bottle`, `drink_glass`, `drink_clay` are not
-  in the port — check how the port draws drink vessels. (suspected; B10)
-- [A3] `brick5_gondorRustic_00/01/10/11`, `wasteBlock_var1–7`,
+- [x] [A3] Old vessel icons `drink_mug`, `drink_goblet*`, ... are not in the port.
+  (resolved: every drink has its own icon per vessel, `<drink>_<vessel>.png`)
+- [x] [A3] `brick5_gondorRustic_00/01/10/11`, `wasteBlock_var1–7`,
   `haradFlower_redALT`, `utumnoBrick_fireTile_side`, `utumnoBrick_iceGlowing_top`,
   crafting-table `side1/side2` faces, `birdCage_wood_base`, `boneBlock`,
   `driedReeds` are missing — random/alternate texture variants may be lost.
-  (suspected; B2/B4)
-- [A3] Unreferenced port files: `block/dried_reeds_lower`, `block/reeds_lower`,
+  (suspected; B2/B4) (resolved 2026-10-18: `wasteBlock_var*` in B3; dried reeds and the
+  wooden bird cage were there under port names; the Bree and both Dwarven tables' `_side1`
+  and the Utumno glowing-ice top and fire-tile side were copied and modelled, every table
+  with its original bottom too; `brick5_gondorRustic_*`, `haradFlower_redALT` and the
+  Dorwinion table's `side2` are unused by the original code; `boneBlock` is not wanted: the
+  bone block is a hidden vanilla duplicate drawn with vanilla's textures)
+- [x] [A3] Unreferenced port files: `block/dried_reeds_lower`, `block/reeds_lower`,
   `block/marzipan_chocolate`, `entity/troll/outfit_0..2` (stone troll outfits
   not rendered?), `item/{acacia,birch,dark_oak,jungle,spruce}_door` (vanilla
-  duplicates — delete if the doors are confirmed vanilla). (suspected; C4)
+  duplicates — delete if the doors are confirmed vanilla). (suspected; C4) (resolved: the
+  reeds and troll outfits are referenced now, the vanilla doors are gone; `marzipan_chocolate`
+  is the original's unused block-folder copy of the item icon)
 - ~~[A2] `tools/parity_class_overrides.csv` is empty~~ (removed in C6)
 
-- [survey] `LOTRMod.java` — `MOD_ID` is `"lord_of_the_rings - middle_earth"`
+- [x] [survey] `LOTRMod.java` — `MOD_ID` is `"lord_of_the_rings - middle_earth"`
   (spaces) while fabric.mod.json id is `lord_of_the_rings_-_middle_earth` and the
-  namespace is `lotr`; verify nothing uses `MOD_ID` as an identifier. (suspected)
-- [survey] `fabric.mod.json` — empty `description`, `authors`, `contact`. (confirmed, cosmetic)
+  namespace is `lotr`; verify nothing uses `MOD_ID` as an identifier. (resolved: only the
+  logger's name)
+- [x] [survey] `fabric.mod.json` — empty `description`, `authors`, `contact`. (confirmed, cosmetic)
 - [survey] No tests or CI. Consider fabric-gametest for block-entity save/load
-  and recipe checks. (suggestion)
+  and recipe checks. (suggestion, left to the user)
 - [B1] DONE `fabric.mod.json` — `description`, `authors`, `contact`, `icon`
   are empty. The original's `mcmod.info` says "The Lord of the Rings Mod:
   Bringing Middle-earth to Minecraft", credits Hummel009 (URL
@@ -3920,19 +5243,20 @@ Append here: `- [unit] file:line — description (confirmed|suspected)`.
   (`LOTRTranscribedRecipes.RECIPE_NAMESPACE`), hand-written ones are in
   `data/lotr/recipe`. Unifying on `lotr` would change recipe IDs (recipe-book
   unlocks in existing test worlds reset). User's call.
-- [B1] CLEAN-UP (C4) `src/client/resources/lord_of_the_rings_-_middle_earth.client.mixins.json`
-  is empty, its package `mixin.client` does not exist, and `fabric.mod.json`
-  never lists it. Dead file; delete or register when a client mixin is needed.
-- [B1] CLEAN-UP (C1) `LOTRMod` and `LOTRModClient` use inline fully qualified
+- [x] [B1] CLEAN-UP (C4) `src/client/resources/lord_of_the_rings_-_middle_earth.client.mixins.json`
+  is empty. (resolved: it lists the client mixins and `fabric.mod.json` registers it)
+- [x] [B1] CLEAN-UP (C1) `LOTRMod` and `LOTRModClient` use inline fully qualified
   names (`...item.LOTRAlcoholTolerance.init()`, `...client.render.LOTRMugRenderer::new`,
   ...). Also move `LOTRMillstoneRecipes.createRecipes()` below `LOTRItems.init()`
-  to mirror the original, where recipes were built after registration.
+  to mirror the original, where recipes were built after registration. (resolved
+  2026-10-18: the last 72 inline names became imports; the millstone recipes already
+  follow `LOTRItems.init()`)
 - [B1→B2] DONE Fire info vs old `LOTRMod.load()` (confirmed by reading
   `LOTRBlockBehaviours.init`): missing entries for wood bars (5/20, e.g.
   `galadhrim_wood_bars`, `high_elf_wood_bars`), reed bars (60/20), the grass
   plants / Mordor grass / Mordor moss (60/100), grass-material slabs and stairs
   such as thatch slab/stairs (60/20 — the port only tests `isWood`), and daub
-  (40/40). Double flowers need checking against `ALL_FLOWERS`.
+  (40/40). Double flowers need checking against `ALL_FLOWERS` (done: 60/100).
 - [B1→B2] DONE Harvest levels from `LOTRMod.load()` (`setHarvestLevel`) need checking
   against `mineable/*` and `needs_*_tool` tags: e.g. silver/mithril/quendite/
   gulduril/gem ores and several storage blocks are level 2 (iron), copper/tin/
@@ -3942,7 +5266,7 @@ Append here: `- [unit] file:line — description (confirmed|suspected)`.
   (confirmed)
 - [B2→B3] DONE `LOTRBlockWaste` picks one of `wasteBlock_var0..7` at random per
   position (`randomIcons`); the port has none of those textures. (confirmed)
-- [B2] `brick5_gondorRustic_00/01/10/11.png` are unused by the original code too,
+- [x] [B2] `brick5_gondorRustic_00/01/10/11.png` are unused by the original code too,
   so A3's note about them can be ignored.
 - [B2] ACCEPTED by the user, keep as is: composting (`LOTRBlockBehaviours.composting`) has no
   original counterpart — 1.7.10 had no composter — so its values are the port's
@@ -3954,16 +5278,20 @@ Append here: `- [unit] file:line — description (confirmed|suspected)`.
 - [B3] NOTE reeds were redesigned on request (rooted underwater, grow up out of
   it; the original sat on top of the water). Bone meal on reeds and the berry-
   pick sound on grape harvest are port additions. Left as they are.
-- [B3] Grapevine: when a vine loses its support the original dropped its
+- [x] [B3] Grapevine: when a vine loses its support the original dropped its
   grapes/seeds before reverting to a post; the port reverts silently
   (`updateShape` cannot drop). The vine's selection box also widened with age
   (0.1875 → 0.375 half-width). Breaking a vine uses the vanilla crop loot shape,
-  not `getVineDrops`' age-scaled seed chance. (confirmed, minor)
-- [B3→D10] ~~Saplings use placeholder `TreeGrower`s and cannot grow until the
-  LOTR tree features exist~~ (D10d). Grapes' ×1.6 Dorwinion growth bonus needs the
-  biome. Yam crop metadata 8 (wild yam on grass) belongs to world gen.
+  not `getVineDrops`' age-scaled seed chance. (confirmed, minor) (fixed 2026-10-18: a
+  scheduled tick drops the harvest and the post and leaves air, as checkCanStay did; the
+  outline widens with age; the vines' loot is getVineDrops, fortune included)
+- [x] [B3→D10] ~~Saplings use placeholder `TreeGrower`s and cannot grow until the
+  LOTR tree features exist~~ (D10d). ~~Grapes' ×1.6 Dorwinion growth bonus~~ (ported).
+  ~~Yam crop metadata 8 (wild yam on grass)~~ (2026-10-18: `LOTRYamCropBlock.WILD`, ripe,
+  not growing, staying on grass; world gen placed age-0 crops that could not survive)
 - [B3→D7] DONE (D7c) Achievements `harvestGrapes` and `pickBanana` fire from these blocks.
-- [B4] DEFERRED by the user ("leave the leaves for now") — leaf particles. `LOTRBlockLeaves` (gold mallorn, mirk-oak,
+- [x] [B4] DEFERRED by the user ("leave the leaves for now") — leaf particles. (done since:
+  `LOTRLeafParticleOptions`) `LOTRBlockLeaves` (gold mallorn, mirk-oak,
   red) and `LOTRBlockLeaves7` (green) drop falling-leaf particles drawn from
   cells of the sheet `old mod/.../assets/lotr/misc/particles.png`. Modern
   particles need one PNG per sprite, i.e. cropping cells of that sheet into
@@ -3978,12 +5306,13 @@ Append here: `- [unit] file:line — description (confirmed|suspected)`.
   (original's lightOpacity 255 held even when open); Dwarven doors adopt the
   facing of a door they are placed against (needed to build ithildin doors by
   hand).
-- [B4→D] Needs other systems: termite mound spawning termites (mob), quagmire
+- [x] [B4→D] (all done: termites, the quagmire, banner protection in `LOTRKhamulsFireBlock`, the
+  table's squadron and conquest screens, `KEBAB_DATA`) Needs other systems: termite mound spawning termites (mob), quagmire
   letting spiders through, Dwarven door / grape / banana / beacon achievements
   (done, D7c), banner protection smothering Khamûl's fire, the table of command's
   squadron and conquest screens, kebab stand keeping meat in its item (original
   stored it in NBT; now it drops).
-- [B4→B5] Block-entity behaviour itself (dart trap firing, forge smelting,
+- [x] [B4→B5] Block-entity behaviour itself (dart trap firing, forge smelting,
   kebab cooking, animal jar, weapon rack contents) is B5's audit.
 - [B5a→D7] DONE (D7c) Unsmeltery `unsmelt` achievement on taking the output.
 - [B15→B6] DONE (user: fix it) Recipe namespace: B1 is marked DONE ("unified on `lotr`"), but
@@ -4003,29 +5332,83 @@ Append here: `- [unit] file:line — description (confirmed|suspected)`.
   scorched stone, ore smeltings, salt, dried reeds, mud slab and three
   faction shish kebabs. The millstone's two recipes (iron and bronze) are
   both original. `parity_recipes.py`: 2,089 present, 0 missing.
-- [D9d] `LOTRNPCEntity` has no `getBaseExperienceReward`, so an NPC without
+- [x] [D9d] `LOTRNPCEntity` has no `getBaseExperienceReward`, so an NPC without
   its own override gives vanilla's 0 XP; the original's
   `LOTREntityNPC.getExperiencePoints` gave 4–6 to every NPC that did not
   override it. The Bree-men override it themselves; the other NPCs (wargs
-  among them) are not checked. (confirmed)
+  among them) are not checked. (confirmed) (resolved: `LOTRNPCEntity.getBaseExperienceReward`
+  gives 4-6)
 - [D9d] Traders' rabbit stew: user decision, they sell vanilla `Items.RABBIT_STEW` (Hobbit bartender and Bree innkeepers), not `lotr:rabbit_stew`. (resolved)
 - [D9g] `LOTREntityHobbitOrcharder.shouldTraderRespawn()` returned false in
   the original, so an orcharder brought back by a respawner is not brought
   back again. The port's respawner now reads `shouldTraderRespawn()`, but
   `LOTRHobbitOrcharderEntity` did not override it, so it kept respawning.
   (resolved: it now returns false)
-- [D15] `old mod/.../LOTREventHandler.java:848` (onExplosionDetonate) — this
+- [x] [D15] `old mod/.../LOTREventHandler.java:848` (onExplosionDetonate) — this
   fork cancels every explosion (`ExplosionEvent.Start`) in Middle-earth and
   Utumno: no creeper, TNT, orc bomb or fire pot blows up there, and the
   return portal's flash is cancelled too. Not ported; the port's orc bombs,
   fire pots and creepers explode in Middle-earth. Needs the user's call
-  whether to port it. (confirmed)
-- [map drag fix, 2026-10-11] `LOTRFactionsScreen:642`, `LOTRShieldsScreen:150`,
+  whether to port it. (confirmed) (ported 2026-10-23 at the user's word, "make it like the og":
+  `LOTRServerLevelExplosionMixin` cancels `ServerLevel.explode`, which every overload ends in, in
+  both dimensions)
+- [x] [map drag fix, 2026-10-11] `LOTRFactionsScreen:642`, `LOTRShieldsScreen:150`,
   `LOTRTitlesScreen:185`, `LOTRFellowshipsScreen:779`, `LOTRAchievementsScreen:136,246`,
   `LOTRRedBookScreen:366` read `mouseHandler.isLeftPressed()`, which 26.2 only
   updates while no screen is open, so dragging their scroll bars never works
   (confirmed in `MouseHandler`; the map now reads the button from GLFW). (suspected
-  in game, confirmed in code)
-- [W0, 2026-10-11] A Bree/hobbit chest's written book "Tale of the Squirrel and the
+  in game, confirmed in code) (fixed 2026-10-18: all read the button through
+  `LOTRMenuBaseScreen.isLeftButtonDown`, as the map does)
+- [x] [W0, 2026-10-11] A Bree/hobbit chest's written book "Tale of the Squirrel and the
   Spring-gnomes" fails to save: 26.2 caps book titles at 32 characters (42 here),
-  so the item is dropped from the chest on save. (confirmed, log)
+  so the item is dropped from the chest on save. (confirmed, log) (fixed 2026-10-18:
+  `LOTRLore.createLoreBook` keeps a longer title whole as the book's name and cuts the
+  stored title to 32)
+- [E0d] Game test `everyBlockLootTableExists` (2026-10-27): 16 blocks name a loot table that
+  does not exist, so they drop nothing unless code drops for them: the eleven placed vessels
+  (`mug_block`, `ceramic_mug_block`, `wooden_cup_block`, `bottle_block`, `wine_glass_block`,
+  `ale_horn_block`, `golden_ale_horn_block`, `skull_cup_block`, `copper_goblet_block`,
+  `silver_goblet_block`, `golden_goblet_block`), `barrel`, `kebab_stand`,
+  `kebab_stand_sand`, `carved_sign`, `carved_ithildin_sign`. For each, E4/E5 check what the
+  original dropped and either add the loot table or mark the block `noLootTable()` where its
+  block entity drops for it. (confirmed by the test) (done E4, 2026-10-29: all sixteen are
+  `noLootTable()` -- the vessels, barrel and kebab stands drop through their block entities'
+  `preRemoveSideEffects`, and `LOTRBlockSignCarved.getItemDropped` returned null)
+- [E0, alcohol] `LOTRPlayerData.decreaseAlcoholTolerance` (one point less every 24000 ticks
+  the player is online) has no port counterpart: tolerance only ever grows. E11 (hub map).
+  (confirmed: nothing but `LOTRDrinkItem` touches `LOTRAlcoholTolerance`)
+- [E1] The original replaced five vanilla things at start-up, none yet checked in the port:
+  the vanilla leaves (`LOTRBlockLeavesVanilla1/2`: LOTR leaf behaviour, seasonal colours,
+  jungle saplings 1 in 30), the oak fence (`LOTRBlockFenceVanilla`, a `LOTRBlockFence`), the
+  cake (`LOTRBlockPlaceableFood`), and the potion and glass bottle (`LOTRItemPotion`,
+  `LOTRItemGlassBottle`: right-clicking a block places the vessel, `LOTRItemMug.tryPlaceMug`).
+  E4 (leaves, fence) and E6b (cake, potion, bottle). (suspected; `LOTRVanillaVessels` may
+  cover the bottle) (E6, 2026-10-29: the fence's joins are E3's mixin, the bottle and potion
+  `LOTRVanillaVessels`; the leaves and cake are a question for the user, backlog [E6])
+- [E1] `postload` multiplied every biome's water colour by the base water colour, a 1.7.10
+  rendering adaptation; E28 checks D10g's water colours against it. (suspected)
+- [E6] Two of the original's vanilla replacements still differ, both changing vanilla content
+  -- the user's call: (1) `LOTRBlockLeavesVanilla1/2`: jungle leaves dropped a sapling one in
+  30 and dark oak one in 12 (vanilla 40 and 20), and the replaced oak leaves dropped no apple
+  (and no stick); their seasonal colours are E28's. (2) `LOTRBlockPlaceableFood` as the cake:
+  a whole cake broken dropped itself (vanilla's never does); its six slices to today's seven
+  are an inherited value. Also the command horn (register): the original's 2-second blow.
+  (decided 2026-10-29, the user: "Keep the port" -- all three in the register)
+- [E4b] `lotr:ivy` and `lotr:red_ivy` have no original block: the original shipped `ivy.png`
+  and `ivyRed.png` but registered nothing that used them. The port made two climbable vines of
+  them (in a creative tab, with loot). **Kept (user, 2026-10-30).**
+- [E4a] `lotr:mordor_moss_rock` ("Mossy Mordor Rock") has no original block: the original's
+  `LOTRBlockRock.getIcon` drew Mordor rock's sides with `rock_mordor_moss` whenever Withered
+  Moss lay on top -- a look, not a block. The port made it a separate block, which nothing
+  places. Mirroring the original means a Mordor rock state (moss above, set from the block
+  above) and removing the block, which drops it from existing worlds -- the user's call.
+  (done 2026-10-29, the user: "Keep the original function with the new block as well":
+  `client/render/LOTRMossyMordorRockModel` draws Mordor rock's sides mossy under Withered Moss,
+  as `LOTRBlockRock.getIcon` did, and the block stays; register)
+- [E2] `LOTREventHandler.onItemPickup` also stripped vanilla enchantments from a picked-up
+  stack when "Enchanting: Auto-remove vanilla enchants" was on; the port strips them only
+  on the three-second sweep (`LOTRConfigRules`). E8. (done E8, 2026-10-29: `LOTRItemEntityMixin`)
+- [E1] The six crops' own items (`lotr:flax_crop` ...; the original's registerBlock gave every
+  block an ItemBlock, named by no lang key and in no tab) have no item model: `/give` shows the
+  missing model, where the original drew the crop's first stage. Only commands reach them; E4.
+  (done E4, 2026-10-29: `LOTRModelProvider` gives each a flat model of its `_stage0` texture)

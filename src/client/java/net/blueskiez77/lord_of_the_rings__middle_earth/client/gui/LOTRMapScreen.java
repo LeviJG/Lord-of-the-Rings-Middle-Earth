@@ -449,14 +449,6 @@ public class LOTRMapScreen extends LOTRMenuBaseScreen {
         return isExistingFellowshipName(name) && !isExistingUnsharedFellowshipName(name, waypoint);
     }
 
-    /**
-     * Mouse.isButtonDown(0). Today's MouseHandler.isLeftPressed only follows the button while no
-     * screen is open, so the button is read from the window itself.
-     */
-    private boolean isLeftButtonDown() {
-        return GLFW.glfwGetMouseButton(this.minecraft.getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
-    }
-
     private void zoom(int boost) {
         this.prevZoomPower = zoomPower;
         zoomPower += boost;

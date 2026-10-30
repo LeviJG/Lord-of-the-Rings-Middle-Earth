@@ -75,11 +75,11 @@ public final class LOTRBannerNetworking {
 
         ServerPlayNetworking.registerGlobalReceiver(LOTRBannerNamePayloads.Request.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
-            if (bannerAt(player, payload.pos()) == null) {
+            LOTRBannerBlockEntity banner = bannerAt(player, payload.pos());
+            if (banner == null) {
                 return;
             }
             String username = payload.username();
-            LOTRBannerBlockEntity banner = bannerAt(player, payload.pos());
             boolean valid = LOTRBannerWhitelistEntry.hasFellowshipCode(username)
                     ? banner.getPlacersFellowshipByName(LOTRBannerWhitelistEntry.stripFellowshipCode(username)) != null
                     : player.level().getServer().services().nameToIdCache().get(username).isPresent();

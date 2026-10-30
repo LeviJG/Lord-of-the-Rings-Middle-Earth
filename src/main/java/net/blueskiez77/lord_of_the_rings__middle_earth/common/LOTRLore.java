@@ -204,6 +204,12 @@ public final class LOTRLore {
             pages.add(Filterable.passThrough(Component.literal(page)));
         }
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+        // 26.2 will not save a book titled past 32 characters, so a longer title is
+        // kept whole as the book's name and cut short inside it.
+        if (title.length() > WrittenBookContent.TITLE_MAX_LENGTH) {
+            book.set(DataComponents.CUSTOM_NAME, Component.literal(title).withStyle(style -> style.withItalic(false)));
+            title = title.substring(0, WrittenBookContent.TITLE_MAX_LENGTH);
+        }
         book.set(DataComponents.WRITTEN_BOOK_CONTENT,
                 new WrittenBookContent(Filterable.passThrough(title), author, 0, pages, true));
         return book;

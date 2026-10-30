@@ -4,6 +4,7 @@ import java.util.UUID;
 import java.util.function.BiFunction;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -269,7 +270,7 @@ public final class LOTRFellowshipCommands {
     // ---------------------------------------------------------------- /fmsg
 
     private static void registerFellowshipMessage(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("fmsg")
+        LiteralCommandNode<CommandSourceStack> fmsg = dispatcher.register(Commands.literal("fmsg")
                 .executes(ctx -> {
                     throw FMSG_USAGE.create();
                 })
@@ -324,5 +325,9 @@ public final class LOTRFellowshipCommands {
                     LOTRFellowships.sendFellowshipMessage(player, fs, text);
                     return 1;
                 })));
+        // getCommandAliases.
+        dispatcher.register(Commands.literal("fchat").executes(ctx -> {
+            throw FMSG_USAGE.create();
+        }).redirect(fmsg));
     }
 }

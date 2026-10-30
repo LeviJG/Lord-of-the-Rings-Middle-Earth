@@ -5,6 +5,8 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRBeaconBlock;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.fellowship.LOTRFellowship;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.fellowship.LOTRFellowships;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -17,6 +19,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -95,16 +98,16 @@ public class LOTRBeaconBlockEntity extends BlockEntity {
         return beaconFellowshipID;
     }
 
-    public void addEditingPlayer(net.minecraft.world.entity.player.Player player) {
+    public void addEditingPlayer(Player player) {
         this.editingPlayers.add(player.getUUID());
     }
 
     /** isPlayerEditing: on the list, and (the tick's pruning) still alive. */
-    public boolean isPlayerEditing(net.minecraft.world.entity.player.Player player) {
+    public boolean isPlayerEditing(Player player) {
         return player.isAlive() && this.editingPlayers.contains(player.getUUID());
     }
 
-    public void releaseEditingPlayer(net.minecraft.world.entity.player.Player player) {
+    public void releaseEditingPlayer(Player player) {
         this.editingPlayers.remove(player.getUUID());
     }
 
@@ -118,8 +121,8 @@ public class LOTRBeaconBlockEntity extends BlockEntity {
         if (this.beaconFellowshipID == null) {
             return;
         }
-        net.blueskiez77.lord_of_the_rings__middle_earth.common.fellowship.LOTRFellowship fs =
-                net.blueskiez77.lord_of_the_rings__middle_earth.common.fellowship.LOTRFellowships.getActiveFellowship(this.beaconFellowshipID);
+        LOTRFellowship fs =
+                LOTRFellowships.getActiveFellowship(this.beaconFellowshipID);
         if (fs == null) {
             return;
         }
@@ -127,7 +130,7 @@ public class LOTRBeaconBlockEntity extends BlockEntity {
         Component message = Component.translatable(lit ? "container.lotr.beacon.lit" : "container.lotr.beacon.unlit", name)
                 .withStyle(net.minecraft.ChatFormatting.YELLOW);
         for (java.util.UUID member : fs.getAllPlayerUUIDs()) {
-            net.minecraft.world.entity.player.Player player = level.getPlayerByUUID(member);
+            Player player = level.getPlayerByUUID(member);
             if (player != null) {
                 player.sendSystemMessage(message);
             }
@@ -332,7 +335,7 @@ public class LOTRBeaconBlockEntity extends BlockEntity {
         }
     }
 
-    /** Kept so the spread set does not leak across a server restart in tests. */
+    /** On server stop, so another world opened in the same game does not inherit these positions. */
     public static void clearLoaded() {
         LOADED.clear();
     }

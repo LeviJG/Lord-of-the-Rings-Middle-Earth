@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
+import java.util.function.Supplier;
 
 import net.blueskiez77.lord_of_the_rings__middle_earth.LOTRMod;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.LOTREntityTags;
@@ -77,6 +78,10 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.level.block.TallFlowerBlock;
+import net.minecraft.world.level.block.state.properties.WoodType;
 
 public final class LOTRBlocks {
     // Mining tier, i.e. which needs_*_tool tag the block joins. NONE means pickaxe-mineable with no needs_* tag at all -- a wooden pickaxe suffices. That is what vanilla stone, stone bricks and bone blocks use, and it also matches the original: only sixteen blocks in 1.7.10 ever called setHarvestLevel, and everything else defaulted to level 0. Rock and brick families therefore take NONE, not STONE.
@@ -633,8 +638,8 @@ public final class LOTRBlocks {
                         .sound(SoundType.WOOD)
                         .noOcclusion()
                         .noCollision()
-                        .pushReaction(PushReaction.DESTROY),
-                // No loot table: the block entity drops the stand with its meat inside.
+                        .pushReaction(PushReaction.DESTROY)
+                        .noLootTable(), // the block entity drops the stand with its meat inside
                 true, UnaryOperator.identity(), LOTRKebabStandItem::new));
     }
 
@@ -655,7 +660,7 @@ public final class LOTRBlocks {
     }
 
     static Block registerFenceGate(String name, Block base) {
-        Block gate = track(ALL_FENCE_GATES, register(name, props -> new FenceGateBlock(net.minecraft.world.level.block.state.properties.WoodType.OAK, props),
+        Block gate = track(ALL_FENCE_GATES, register(name, props -> new FenceGateBlock(WoodType.OAK, props),
                 BlockBehaviour.Properties.ofFullCopy(base), true));
 
         FENCE_GATE_BASE.put(gate, base);
@@ -682,9 +687,13 @@ public final class LOTRBlocks {
         return plate;
     }
 
-    // Crop with growth stages. CropBlock always has eight ages, but the 1.7.10 crops shipped only three or four stage textures -- CROP_STAGES records how many, and datagen maps several ages onto each texture. Registered WITH an item even though vanilla crops have none. Datagen's createCropBlock emits an item model, and with no item every crop resolves to minecraft:item/air -- six crops then collide on the same model id and datagen dies with "Duplicate model definition". Giving each crop a BlockItem keeps the ids distinct; it also makes them placeable for testing until the seed items exist.
+    // Crop with growth stages. CropBlock always has eight ages, but the 1.7.10 crops shipped only three or four stage textures -- CROP_STAGES records how many, and datagen maps several ages onto each texture. Registered WITH an item, as LOTRMod.registerBlock's GameRegistry.registerBlock gave every block an ItemBlock; like the original's, it is in no creative tab. The seeds (and lettuce, leeks, ...) are BlockItems of the crop registered later, so crop.asItem() and pick-block give the seed, as BlockCrops.getItem did.
     static Block registerCrop(String name, int stages) {
-        Block crop = register(name, LOTRCropBlock::new,
+        return registerCrop(name, stages, LOTRCropBlock::new);
+    }
+
+    static Block registerCrop(String name, int stages, Function<BlockBehaviour.Properties, Block> factory) {
+        Block crop = register(name, factory,
                 BlockBehaviour.Properties.of()
                         .mapColor(MapColor.PLANT)
                         .noCollision()
@@ -730,6 +739,7 @@ public final class LOTRBlocks {
                         .noCollision()
                         .requiresCorrectToolForDrops()
                         .strength(2.0f) // LOTRMod: webUngoliant setHardness(2.0f), not vanilla cobweb's 4.
+                        .sound(SoundType.COBWEB) // 1.7.10's cobweb had no sound of its own; today's
                         .noOcclusion()
                         .pushReaction(PushReaction.DESTROY),
                 true);
@@ -737,11 +747,15 @@ public final class LOTRBlocks {
 
     // Gravel- and sand-like block that falls when unsupported. The 1.7.10 originals extended BlockSand/BlockGravel, so they obeyed gravity; a plain Block does not. FallingBlock itself is abstract, so this uses ColoredFallingBlock the way vanilla gravel does -- the colour is the dust tint for the falling particles. Registered outside the tier lists like the other soft blocks, since the originals set no harvest level.
     static Block registerFalling(String name, float hardness, int dustColor) {
+        return registerFalling(name, hardness, SoundType.GRAVEL, MapColor.STONE, dustColor);
+    }
+
+    static Block registerFalling(String name, float hardness, SoundType sound, MapColor mapColor, int dustColor) {
         Block block = register(name, props -> new ColoredFallingBlock(new ColorRGBA(dustColor), props),
                 BlockBehaviour.Properties.of()
-                        .mapColor(MapColor.STONE)
+                        .mapColor(mapColor)
                         .strength(hardness)
-                        .sound(SoundType.GRAVEL),
+                        .sound(sound),
                 true);
         ALL_CUBES.add(block);
         ALL_FALLING.add(block);
@@ -872,7 +886,7 @@ public final class LOTRBlocks {
                         .requiresCorrectToolForDrops()
                         .strength(4.0f) // LOTRBlockForgeBase: setHardness(4) only.
                         .sound(SoundType.STONE)
-                        .lightLevel(state -> state.getValue(net.minecraft.world.level.block.AbstractFurnaceBlock.LIT) ? 13 : 0),
+                        .lightLevel(state -> state.getValue(AbstractFurnaceBlock.LIT) ? 13 : 0),
                 true)));
     }
 
@@ -1094,7 +1108,7 @@ public final class LOTRBlocks {
     }
 
     static Block registerHangingFruit(String name, double minY, double maxY,
-            java.util.function.Supplier<Item> fruit) {
+            Supplier<Item> fruit) {
         return register(name, props -> new LOTRHangingFruitBlock(minY, maxY, fruit, props),
                 BlockBehaviour.Properties.of()
                         .mapColor(MapColor.PLANT)
@@ -1126,7 +1140,8 @@ public final class LOTRBlocks {
                         .instabreak()
                         .sound(sound)
                         .noOcclusion()
-                        .pushReaction(PushReaction.DESTROY),
+                        .pushReaction(PushReaction.DESTROY)
+                        .noLootTable(), // the block entity drops the vessel with its drink
                 false));
     }
 
@@ -1137,7 +1152,8 @@ public final class LOTRBlocks {
                         .sound(SoundType.STONE)
                         .noCollision()
                         .noOcclusion()
-                        .pushReaction(PushReaction.DESTROY),
+                        .pushReaction(PushReaction.DESTROY)
+                        .noLootTable(), // LOTRBlockSignCarved.getItemDropped: nothing
                 false);
     }
 
@@ -1176,13 +1192,13 @@ public final class LOTRBlocks {
     }
 
     /** Leaves that also let the mod's own leaves fall, one tick in {@code oneIn} (LOTRLeavesBlock). */
-    static Block registerLeaves(String name, net.minecraft.core.particles.ParticleType<
+    static Block registerLeaves(String name, ParticleType<
             net.blueskiez77.lord_of_the_rings__middle_earth.common.LOTRLeafParticleOptions> fallingLeaf, int oneIn) {
         return registerLeaves(name, props -> new LOTRLeavesBlock(0.01F, ParticleTypes.FALLING_SPORE_BLOSSOM,
                 net.blueskiez77.lord_of_the_rings__middle_earth.common.LOTRLeafParticleOptions.of(fallingLeaf), oneIn, props));
     }
 
-    private static Block registerLeaves(String name, java.util.function.Function<BlockBehaviour.Properties, Block> factory) {
+    private static Block registerLeaves(String name, Function<BlockBehaviour.Properties, Block> factory) {
         return track(ALL_LEAVES, register(name, factory,
                 BlockBehaviour.Properties.of()
                         .mapColor(MapColor.PLANT)
@@ -1262,7 +1278,7 @@ public final class LOTRBlocks {
     }
 
     static Block registerDoubleFlower(String name) {
-        return track(ALL_DOUBLE_FLOWERS, register(name, net.minecraft.world.level.block.TallFlowerBlock::new,
+        return track(ALL_DOUBLE_FLOWERS, register(name, TallFlowerBlock::new,
                 plantProperties().offsetType(BlockBehaviour.OffsetType.XZ), true));
     }
 

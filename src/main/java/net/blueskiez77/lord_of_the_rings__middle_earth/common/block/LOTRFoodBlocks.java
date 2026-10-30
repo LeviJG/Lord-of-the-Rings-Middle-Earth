@@ -98,7 +98,8 @@ public final class LOTRFoodBlocks {
                     .strength(3.0f, 3.0f) // 1.7.10 blast resistance = setResistance x 3 / 5 (or the hardness, if higher).
                     .sound(SoundType.WOOD)
                     .noOcclusion()
-                    .ignitedByLava(),
+                    .ignitedByLava()
+                    .noLootTable(), // the block entity drops the barrel with its brew
             true, UnaryOperator.identity(), LOTRBarrelItem::new);
 
     /** marzipanBlock: 0.4375 wide, 0.375 high, setFoodStats(3, 0.3), and a plain ItemBlock. */

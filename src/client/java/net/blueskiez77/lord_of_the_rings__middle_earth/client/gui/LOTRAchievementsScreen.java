@@ -133,7 +133,7 @@ public class LOTRAchievementsScreen extends LOTRMenuBaseScreen {
                 this.wasInCategoryScrollBar = false;
             }
         }
-        boolean isMouseDown = this.minecraft.mouseHandler.isLeftPressed();
+        boolean isMouseDown = isLeftButtonDown();
         int scrollBarX0 = this.guiLeft + 201;
         int scrollBarX1 = scrollBarX0 + 12;
         int scrollBarY0 = this.guiTop + 48;
@@ -243,7 +243,7 @@ public class LOTRAchievementsScreen extends LOTRMenuBaseScreen {
         super.tick();
         updateAchievementLists();
         this.prevMouseX = this.lastMouseX;
-        this.wasInCategoryScrollBar = this.minecraft.mouseHandler.isLeftPressed() && this.lastMouseX >= this.catScrollAreaX0
+        this.wasInCategoryScrollBar = isLeftButtonDown() && this.lastMouseX >= this.catScrollAreaX0
                 && this.lastMouseX < this.catScrollAreaX1 && this.lastMouseY >= this.catScrollAreaY0
                 && this.lastMouseY < this.catScrollAreaY1;
     }

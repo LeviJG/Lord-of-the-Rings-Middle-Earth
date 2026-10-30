@@ -3,8 +3,11 @@ package net.blueskiez77.lord_of_the_rings__middle_earth.common.fac;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.UnaryOperator;
+import java.util.stream.Collectors;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.blueskiez77.lord_of_the_rings__middle_earth.LOTRMod;
@@ -31,7 +34,7 @@ public record LOTRFactionData(int npcsKilled, int enemiesKilled, int tradeCount,
 
     public static final LOTRFactionData EMPTY = new LOTRFactionData(0, 0, 0, 0, 0, 0.0f, false);
 
-    public static final Codec<LOTRFactionData> CODEC = RecordCodecBuilder.create(i -> i.group(
+    public static final MapCodec<LOTRFactionData> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.INT.optionalFieldOf("NPCKill", 0).forGetter(LOTRFactionData::npcsKilled),
             Codec.INT.optionalFieldOf("EnemyKill", 0).forGetter(LOTRFactionData::enemiesKilled),
             Codec.INT.optionalFieldOf("Trades", 0).forGetter(LOTRFactionData::tradeCount),
@@ -40,6 +43,21 @@ public record LOTRFactionData(int npcsKilled, int enemiesKilled, int tradeCount,
             Codec.FLOAT.optionalFieldOf("Conquest", 0.0f).forGetter(LOTRFactionData::conquestEarned),
             Codec.BOOL.optionalFieldOf("ConquestHorn", false).forGetter(LOTRFactionData::hasConquestHorn)
     ).apply(i, LOTRFactionData::new));
+
+    /** One of LOTRPlayerData's "FactionData" entries: "Faction" beside the record's own keys. */
+    private static final Codec<Pair<LOTRFaction, LOTRFactionData>> ENTRY_CODEC = RecordCodecBuilder.create(i -> i.group(
+            LOTRFaction.CODEC.fieldOf("Faction").forGetter(Pair::getFirst),
+            MAP_CODEC.forGetter(Pair::getSecond)
+    ).apply(i, Pair::of));
+
+    // TODO(release): remove the fallback to the port's earlier saves (PORT_PLAN E32).
+    /** LOTRPlayerData's "FactionData" list; the port's earlier faction-keyed map is still read. */
+    private static final Codec<Map<LOTRFaction, LOTRFactionData>> SAVE_CODEC = Codec.withAlternative(
+            ENTRY_CODEC.listOf().<Map<LOTRFaction, LOTRFactionData>>xmap(
+                    list -> list.stream().collect(Collectors.toUnmodifiableMap(Pair::getFirst, Pair::getSecond, (a, b) -> b)),
+                    map -> map.entrySet().stream().map(e -> Pair.of(e.getKey(), e.getValue())).toList())
+                    .fieldOf("FactionData").codec(),
+            Codec.unboundedMap(LOTRFaction.CODEC, MAP_CODEC.codec()));
 
     private static final StreamCodec<RegistryFriendlyByteBuf, LOTRFactionData> ENTRY_STREAM_CODEC = StreamCodec.of(
             (buf, d) -> {
@@ -60,7 +78,7 @@ public record LOTRFactionData(int npcsKilled, int enemiesKilled, int tradeCount,
     public static final AttachmentType<Map<LOTRFaction, LOTRFactionData>> FACTION_DATA = AttachmentRegistry.create(
             Identifier.fromNamespaceAndPath(LOTRMod.NAMESPACE, "faction_data"),
             builder -> builder.initializer(Map::of)
-                    .persistent(Codec.unboundedMap(LOTRFaction.CODEC, CODEC))
+                    .persistent(SAVE_CODEC)
                     .copyOnDeath()
                     .syncWith(ByteBufCodecs.<RegistryFriendlyByteBuf, LOTRFaction, LOTRFactionData, Map<LOTRFaction, LOTRFactionData>>map(
                             HashMap::new, FACTION_STREAM_CODEC, ENTRY_STREAM_CODEC), AttachmentSyncPredicate.targetOnly()));

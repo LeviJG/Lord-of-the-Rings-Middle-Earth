@@ -22,6 +22,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
@@ -30,12 +31,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -59,6 +62,8 @@ import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.block.Block;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRSmithsScrollItem;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRUtumno;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRWorldGen;
 
 /**
  * LOTREnchantmentHelper: rolling an item's modifiers, and making them count.
@@ -115,7 +120,7 @@ public final class LOTRModifiers {
 
     public static void init() {
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-            if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player
+            if (source.getEntity() instanceof ServerPlayer player
                     && source.getDirectEntity() == player) {
                 onKill(player, entity);
             }
@@ -135,10 +140,12 @@ public final class LOTRModifiers {
                 tryApplyRandom(player.containerMenu.getCarried(), random);
             }
         });
-        // LOTREventHandler.onEntityJoinWorld: without vanilla enchanting, no experience in Middle-earth.
+        // LOTREventHandler.onEntityJoinWorld: without vanilla enchanting, no experience in the mod's
+        // dimensions (any LOTRWorldProvider: Middle-earth and Utumno).
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-            if (!LOTRConfig.enchantingVanilla && entity instanceof net.minecraft.world.entity.ExperienceOrb
-                    && level.dimension() == net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRWorldGen.MIDDLE_EARTH) {
+            if (!LOTRConfig.enchantingVanilla && entity instanceof ExperienceOrb
+                    && (level.dimension() == LOTRWorldGen.MIDDLE_EARTH
+                    || level.dimension() == LOTRWorldGen.UTUMNO)) {
                 entity.discard();
             }
         });
@@ -445,7 +452,7 @@ public final class LOTRModifiers {
         return stack.isEmpty() ? 1.0f : meleeReachFactor(stack);
     }
 
-    private static boolean hasAttribute(ItemStack stack, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute) {
+    private static boolean hasAttribute(ItemStack stack, Holder<Attribute> attribute) {
         for (ItemAttributeModifiers.Entry entry : stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS,
                 ItemAttributeModifiers.EMPTY).modifiers()) {
             if (entry.attribute().equals(attribute)) {
@@ -574,14 +581,14 @@ public final class LOTRModifiers {
      * of it, and the player earns that bane's achievement. A hired unit counts only with "Hired units killed count towards
      * x-bane modifiers" on, and nothing killed in Utumno counts.
      */
-    private static void onKill(net.minecraft.server.level.ServerPlayer player, LivingEntity target) {
+    private static void onKill(ServerPlayer player, LivingEntity target) {
         ItemStack weapon = player.getMainHandItem();
         if (weapon.isEmpty()) {
             return;
         }
         // doesEntityKillCountTowardsBane: a hired unit's death counts only if the config allows; none in Utumno.
         if (!LOTRConfig.hiredUnitKillsCountForBane && target instanceof LOTRNPCEntity npc && npc.hiredNPCInfo.isActive
-                || net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRUtumno.isUtumno(target.level())) {
+                || LOTRUtumno.isUtumno(target.level())) {
             return;
         }
         for (LOTRModifier bane : LOTRModifier.values()) {
@@ -592,12 +599,12 @@ public final class LOTRModifiers {
             int[] earned = {0};
             CustomData data = weapon.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
             weapon.set(DataComponents.CUSTOM_DATA, data.update(tag -> {
-                net.minecraft.nbt.CompoundTag all = tag.getCompoundOrEmpty(TAG_PROGRESS);
-                net.minecraft.nbt.CompoundTag progress = all.getCompoundOrEmpty(bane.getSerializedName());
+                CompoundTag all = tag.getCompoundOrEmpty(TAG_PROGRESS);
+                CompoundTag progress = all.getCompoundOrEmpty(bane.getSerializedName());
                 int kills = progress.getIntOr("Kills", 0) + 1;
                 int required = progress.getIntOr("KillsRequired", 0);
                 if (required <= 0) {
-                    required = net.minecraft.util.Mth.randomBetweenInclusive(player.getRandom(), 100, 250);
+                    required = Mth.randomBetweenInclusive(player.getRandom(), 100, 250);
                 }
                 progress.putInt("Kills", kills);
                 progress.putInt("KillsRequired", required);
@@ -614,7 +621,7 @@ public final class LOTRModifiers {
             set(weapon, current);
             player.sendSystemMessage(Component.translatable(bane.translationKey() + ".earn",
                     weapon.getHoverName()).withStyle(ChatFormatting.YELLOW));
-            for (net.minecraft.server.level.ServerPlayer other : player.level().getServer().getPlayerList().getPlayers()) {
+            for (ServerPlayer other : player.level().getServer().getPlayerList().getPlayers()) {
                 if (other != player) {
                     other.sendSystemMessage(Component.translatable(bane.translationKey() + ".earnName",
                             player.getName(), weapon.getHoverName()).withStyle(ChatFormatting.YELLOW));

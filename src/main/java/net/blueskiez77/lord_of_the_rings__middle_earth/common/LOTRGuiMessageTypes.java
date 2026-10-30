@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.blueskiez77.lord_of_the_rings__middle_earth.LOTRMod;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.network.LOTRMenuPayloads;
@@ -35,11 +36,29 @@ public enum LOTRGuiMessageTypes {
         return Component.translatable("lotr.gui.message." + this.messageName);
     }
 
+    /** One of LOTRPlayerData's "SentMessageTypes" entries: a message's save name and whether it went out. */
+    private record SentEntry(String message, boolean sent) {
+        static final Codec<SentEntry> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("Message").forGetter(SentEntry::message),
+                Codec.BOOL.fieldOf("Sent").forGetter(SentEntry::sent)).apply(i, SentEntry::new));
+    }
+
+    // TODO(release): remove the fallback to the port's earlier saves (PORT_PLAN E32).
+    /**
+     * LOTRPlayerData's "SentMessageTypes", the sent ones; a bare list of names is still read, as the
+     * port's earlier saves wrote it.
+     */
+    private static final Codec<Set<String>> SENT_CODEC = Codec.withAlternative(
+            SentEntry.CODEC.listOf().fieldOf("SentMessageTypes").codec().xmap(
+                    entries -> entries.stream().filter(SentEntry::sent).map(SentEntry::message)
+                            .collect(java.util.stream.Collectors.toUnmodifiableSet()),
+                    names -> names.stream().sorted().map(name -> new SentEntry(name, true)).toList()),
+            Codec.STRING.listOf().xmap(Set::copyOf, java.util.List::copyOf));
+
     /** The save names of the messages sent. */
     public static final AttachmentType<Set<String>> SENT_MESSAGES = AttachmentRegistry.create(
             Identifier.fromNamespaceAndPath(LOTRMod.NAMESPACE, "sent_messages"),
-            builder -> builder.initializer(Set::of).persistent(Codec.STRING.listOf().xmap(Set::copyOf, java.util.List::copyOf))
-                    .copyOnDeath());
+            builder -> builder.initializer(Set::of).persistent(SENT_CODEC).copyOnDeath());
 
     /** LOTRPlayerData.sendMessageIfNotReceived. */
     public static void sendMessageIfNotReceived(Player player, LOTRGuiMessageTypes message) {

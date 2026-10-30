@@ -7,6 +7,7 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.npc.LOTRNPC
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.npc.hire.LOTRHiredNPCInfo;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -15,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Instrument;
 import net.minecraft.world.item.InstrumentItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -50,8 +52,8 @@ public class LOTRCommandHornItem extends InstrumentItem {
     private static final String TAG_MODE = "HornMode";
 
     /** The instrument in data/lotr/instrument/command_horn.json. */
-    public static final ResourceKey<net.minecraft.world.item.Instrument> INSTRUMENT =
-            ResourceKey.create(net.minecraft.core.registries.Registries.INSTRUMENT,
+    public static final ResourceKey<Instrument> INSTRUMENT =
+            ResourceKey.create(Registries.INSTRUMENT,
                     Identifier.fromNamespaceAndPath(LOTRMod.NAMESPACE, "command_horn"));
 
     /** Metadata 0 through 3, in the original's order. */

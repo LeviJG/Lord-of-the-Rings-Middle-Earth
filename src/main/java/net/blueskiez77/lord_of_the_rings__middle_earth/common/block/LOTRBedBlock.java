@@ -1,6 +1,7 @@
 package net.blueskiez77.lord_of_the_rings__middle_earth.common.block;
 
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.BedBlock;
 
 /**
  * LOTRBlockBed. Eight beds that differ from a vanilla one only in what they are
@@ -24,7 +25,7 @@ import net.minecraft.world.item.DyeColor;
  * colour drives only vanilla's own bed textures and item model, both of which
  * are replaced here.
  */
-public class LOTRBedBlock extends net.minecraft.world.level.block.BedBlock {
+public class LOTRBedBlock extends BedBlock {
 
     public LOTRBedBlock(Properties properties) {
         super(DyeColor.WHITE, properties);

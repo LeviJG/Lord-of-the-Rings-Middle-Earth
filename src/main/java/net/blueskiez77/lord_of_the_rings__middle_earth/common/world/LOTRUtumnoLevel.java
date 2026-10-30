@@ -34,6 +34,9 @@ public enum LOTRUtumnoLevel {
     public final int corridorWidthStart;
     public final int corridorWidthEnd;
     public final int corridorHeight;
+    /** forY is asked block by block: values() would clone this every time. */
+    private static final LOTRUtumnoLevel[] ALL = values();
+
     public final int[] corridorBaseLevels;
     public final LOTRBiomeSpawnList npcSpawnList = new LOTRBiomeSpawnList("UtumnoLevel_" + name());
 
@@ -96,7 +99,7 @@ public enum LOTRUtumnoLevel {
     }
 
     public static LOTRUtumnoLevel forY(int y) {
-        for (LOTRUtumnoLevel level : values()) {
+        for (LOTRUtumnoLevel level : ALL) {
             if (y >= level.baseLevel) {
                 return level;
             }

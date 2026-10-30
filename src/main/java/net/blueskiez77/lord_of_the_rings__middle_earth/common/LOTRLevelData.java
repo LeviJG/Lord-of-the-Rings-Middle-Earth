@@ -168,12 +168,13 @@ public final class LOTRLevelData extends SavedData {
         structuresBanned = banned;
         LOTRGreyWandererTracker.load(wanderers, gwSpawnTick);
         enableAlignmentZones = zones;
-        LOTRFactionRelations.overrideMap.clear();
+        Map<LOTRFactionRelations.FactionPair, LOTRFactionRelations.Relation> relations = new HashMap<>();
         for (Override o : overrides) {
             if (o.relation() != null) {
-                LOTRFactionRelations.overrideMap.put(new LOTRFactionRelations.FactionPair(o.fac1(), o.fac2()), o.relation());
+                relations.put(new LOTRFactionRelations.FactionPair(o.fac1(), o.fac2()), o.relation());
             }
         }
+        LOTRFactionRelations.setOverrides(relations);
         return new LOTRLevelData();
     }));
 
@@ -182,7 +183,7 @@ public final class LOTRLevelData extends SavedData {
 
     private static LOTRLevelData fresh() {
         enableAlignmentZones = true;
-        LOTRFactionRelations.overrideMap.clear();
+        LOTRFactionRelations.setOverrides(Map.of());
         LOTRGreyWandererTracker.reset();
         gollumSpawned = false;
         structuresBanned = 0;
@@ -199,7 +200,7 @@ public final class LOTRLevelData extends SavedData {
     private static List<Override> currentOverrides() {
         List<Override> list = new ArrayList<>();
         for (Map.Entry<LOTRFactionRelations.FactionPair, LOTRFactionRelations.Relation> e
-                : LOTRFactionRelations.overrideMap.entrySet()) {
+                : LOTRFactionRelations.getOverrides().entrySet()) {
             list.add(new Override(e.getKey().getLeft(), e.getKey().getRight(), e.getValue()));
         }
         return list;
@@ -227,7 +228,7 @@ public final class LOTRLevelData extends SavedData {
     }
 
     private static LOTRFactionRelationsPayload relationsPayload() {
-        return new LOTRFactionRelationsPayload(Map.copyOf(LOTRFactionRelations.overrideMap));
+        return new LOTRFactionRelationsPayload(LOTRFactionRelations.getOverrides());
     }
 
     static void markDirty() {

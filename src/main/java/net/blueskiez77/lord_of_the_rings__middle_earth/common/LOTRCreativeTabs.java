@@ -40,10 +40,26 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
-// Creative inventory tabs. The 1.7.10 mod had ten tabs (LOTRCreativeTabs: blocks, util, decorations, food, materials, misc, tools, combat, story, spawning). This ports the first of them -- tabBlock, shown as "Middle-earth Blocks" -- faithfully: it holds building materials only, and nothing else. Membership is derived from the original by reading which block classes called setCreativeTab(LOTRCreativeTabs.tabBlock). Forty classes did, and they map onto the family lists in LOTRBlocks: rock and brick cubes, ores and storage blocks, planks, logs, beams, pillars, slabs, stairs, walls, glass, smooth stone, gravels/sands, soils and paths. Deliberately NOT here, because the original put them in other tabs: fences, leaves, saplings, flowers, vines, ladders, torches, chandeliers, panes and treasure piles (tabDeco, ported below); fence gates, doors, crafting tables, chests and beacons (tabUtil); buttons and pressure plates (tabMisc); kebabs, barrels and marzipan (tabFood).
+/**
+ * The original's ten creative tabs (LOTRCreativeTabs: blocks, util, decorations, food,
+ * materials, misc, tools, combat, story, spawning), each holding what its classes put there
+ * with setCreativeTab.
+ *
+ * <p>The blocks tab is tabBlock, "Middle-earth Blocks": building materials only, from the
+ * forty block classes that called setCreativeTab(tabBlock), through the family lists in
+ * LOTRBlocks. Not there, as the original had them in other tabs: fences, leaves, saplings,
+ * flowers, vines, ladders, torches, chandeliers, panes and treasure piles (decorations);
+ * fence gates, doors, crafting tables, chests and beacons (utilities); buttons and pressure
+ * plates (misc); kebabs, barrels and marzipan (food).
+ *
+ * <p>Fabric sorts modded tabs by namespace, then by path, ignoring registration order, so
+ * the ids' numeric prefixes give the original's left-to-right order. The visible names come
+ * from the translation keys, which are unprefixed.
+ */
 public final class LOTRCreativeTabs {
     public static final ResourceKey<CreativeModeTab> BLOCKS_KEY = ResourceKey.create(
             BuiltInRegistries.CREATIVE_MODE_TAB.key(),
@@ -73,12 +89,6 @@ public final class LOTRCreativeTabs {
             BuiltInRegistries.CREATIVE_MODE_TAB.key(),
             Identifier.fromNamespaceAndPath(LOTRMod.NAMESPACE, "07_tools"));
 
-    // Fabric sorts modded tabs by namespace, then by path -- registration order
-    // is ignored -- so the path is the only lever on left-to-right order. The
-    // 1.7.10 mod built its tabs in the order blocks, util, decorations, and the
-    // numeric prefixes reproduce that; the remaining seven original tabs slot in
-    // as 04_.. through 10_.. as they are ported. The prefixes are ids only: the
-    // visible name comes from the translation key, which is unprefixed.
     public static final ResourceKey<CreativeModeTab> COMBAT_KEY = ResourceKey.create(
             BuiltInRegistries.CREATIVE_MODE_TAB.key(),
             Identifier.fromNamespaceAndPath(LOTRMod.NAMESPACE, "08_combat"));
@@ -91,14 +101,16 @@ public final class LOTRCreativeTabs {
             BuiltInRegistries.CREATIVE_MODE_TAB.key(),
             Identifier.fromNamespaceAndPath(LOTRMod.NAMESPACE, "10_spawning"));
 
-    // Blocks that sit in ALL_CUBES for registration convenience but belonged to a different tab in 1.7.10, so they must not appear in this one. The Utumno return portal pieces are a third case: the original never called setCreativeTab on them at all, so they were creative-unobtainable by design.
-    // Blocks kept out of BOTH tabs. The bone block duplicates vanilla's, so it
+    // Blocks kept out of every tab. The bone block duplicates vanilla's, so it
     // stays registered (recipes and its stairs, slab and wall reference it) but
     // is not offered in creative -- take vanilla's instead.
     private static Set<Block> hiddenEverywhere() {
         return new LinkedHashSet<>(List.of(LOTRBuildingBlocks.BONE_BLOCK));
     }
 
+    // Blocks in ALL_CUBES for registration's sake that the original put in another tab, so
+    // they stay out of this one. The Utumno return portal pieces were in no tab at all: the
+    // original never called setCreativeTab on them.
     private static Set<Block> cubesFromOtherTabs() {
         return new LinkedHashSet<>(List.of(
                 LOTRFoodBlocks.KEBAB_BLOCK,
@@ -684,7 +696,7 @@ public final class LOTRCreativeTabs {
                 output.accept(LOTRMiscItems.OBSIDIAN_KEY_PIN);
                 output.accept(LOTRMiscItems.TAURETHRIM_AMULET);
                 // getSubItems: each colour sealed, then unsealed.
-                for (net.minecraft.world.item.Item cracker : java.util.List.of(LOTRMiscItems.RED_DALISH_CRACKER,
+                for (Item cracker : List.of(LOTRMiscItems.RED_DALISH_CRACKER,
                         LOTRMiscItems.BLUE_DALISH_CRACKER, LOTRMiscItems.GREEN_DALISH_CRACKER,
                         LOTRMiscItems.SILVER_DALISH_CRACKER, LOTRMiscItems.GOLD_DALISH_CRACKER)) {
                     output.accept(cracker);

@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
+/** The entity id and overhead (icon, health bar, alignment) LOTREntityRendererMixin carries from extract to submit. */
 @Mixin(EntityRenderState.class)
 public class LOTREntityRenderStateMixin implements LOTROverheadHolder {
 

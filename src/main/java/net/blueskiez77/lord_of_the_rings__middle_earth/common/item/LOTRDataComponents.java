@@ -1,20 +1,27 @@
 package net.blueskiez77.lord_of_the_rings__middle_earth.common.item;
 
+import java.util.UUID;
 import java.util.function.UnaryOperator;
 
 import com.mojang.serialization.Codec;
 
 import net.blueskiez77.lord_of_the_rings__middle_earth.LOTRMod;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.enchant.LOTRModifier;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.quest.IPickpocketable;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.shield.LOTRShields;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.Unit;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemContainerContents;
 
 /**
  * Item data that 1.7.10 kept in the item damage value.
@@ -31,18 +38,18 @@ public final class LOTRDataComponents {
      * component's stream codec from its codec unless given one, so it is given one by the shield's
      * position, though it is never sent either.
      */
-    public static final DataComponentType<net.blueskiez77.lord_of_the_rings__middle_earth.common.shield.LOTRShields> SHIELD_DESIGN =
-            register("shield_design", b -> b.networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.idMapper(
-                    i -> net.blueskiez77.lord_of_the_rings__middle_earth.common.shield.LOTRShields.values()[i], Enum::ordinal)
+    public static final DataComponentType<LOTRShields> SHIELD_DESIGN =
+            register("shield_design", b -> b.networkSynchronized(ByteBufCodecs.idMapper(
+                    i -> LOTRShields.values()[i], Enum::ordinal)
                     .cast()));
 
     /**
      * IPickpocketable.Helper's "LOTRPickpocket": who an item was stolen from and who wanted it stolen,
      * which marks it as stolen goods.
      */
-    public static final DataComponentType<net.blueskiez77.lord_of_the_rings__middle_earth.common.quest.IPickpocketable.Stolen> PICKPOCKET =
-            register("pickpocket", b -> b.persistent(net.blueskiez77.lord_of_the_rings__middle_earth.common.quest.IPickpocketable.Stolen.CODEC)
-                    .networkSynchronized(net.blueskiez77.lord_of_the_rings__middle_earth.common.quest.IPickpocketable.Stolen.STREAM_CODEC));
+    public static final DataComponentType<IPickpocketable.Stolen> PICKPOCKET =
+            register("pickpocket", b -> b.persistent(IPickpocketable.Stolen.CODEC)
+                    .networkSynchronized(IPickpocketable.Stolen.STREAM_CODEC));
 
     /** Which cup a drink is in. See LOTRVessel. */
     public static final DataComponentType<LOTRVessel> VESSEL = register("vessel",
@@ -77,33 +84,33 @@ public final class LOTRDataComponents {
     /** LOTRItemModifierTemplate's "ScrollModifier": the modifier a scroll teaches. */
     public static final DataComponentType<LOTRModifier> SCROLL_MODIFIER =
             register("scroll_modifier", b -> b
-                    .persistent(net.minecraft.util.StringRepresentable.fromEnum(
+                    .persistent(StringRepresentable.fromEnum(
                             LOTRModifier::values))
                     .networkSynchronized(ByteBufCodecs.STRING_UTF8.map(
                             LOTRModifier::byName,
                             LOTRModifier::getSerializedName)));
 
     /** LOTRItemBarrel's "LOTRBarrelData": a barrel's contents, carried as an item. */
-    public static final DataComponentType<net.minecraft.world.item.component.CustomData> BARREL_DATA = register("barrel_data",
-            b -> b.persistent(net.minecraft.world.item.component.CustomData.CODEC)
+    public static final DataComponentType<CustomData> BARREL_DATA = register("barrel_data",
+            b -> b.persistent(CustomData.CODEC)
                     .networkSynchronized(ByteBufCodecs.COMPOUND_TAG.map(
-                            net.minecraft.world.item.component.CustomData::of,
-                            net.minecraft.world.item.component.CustomData::copyTag)));
+                            CustomData::of,
+                            CustomData::copyTag)));
 
     /** LOTRItemKebabStand's "LOTRKebabData": the meat on a stand, carried as an item. */
-    public static final DataComponentType<net.minecraft.world.item.component.CustomData> KEBAB_DATA = register("kebab_data",
-            b -> b.persistent(net.minecraft.world.item.component.CustomData.CODEC)
+    public static final DataComponentType<CustomData> KEBAB_DATA = register("kebab_data",
+            b -> b.persistent(CustomData.CODEC)
                     .networkSynchronized(ByteBufCodecs.COMPOUND_TAG.map(
-                            net.minecraft.world.item.component.CustomData::of,
-                            net.minecraft.world.item.component.CustomData::copyTag)));
+                            CustomData::of,
+                            CustomData::copyTag)));
 
     /** LOTRPoisonedDrinks' "PoisonDrink": the drink has had poison stirred in. */
     public static final DataComponentType<Boolean> POISON_DRINK = register("poison_drink",
             b -> b.persistent(com.mojang.serialization.Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
     /** LOTRPoisonedDrinks' "PoisonerUUID": who poisoned it, the one player who can tell. */
-    public static final DataComponentType<java.util.UUID> POISONER = register("poisoner",
-            b -> b.persistent(net.minecraft.core.UUIDUtil.CODEC).networkSynchronized(net.minecraft.core.UUIDUtil.STREAM_CODEC));
+    public static final DataComponentType<UUID> POISONER = register("poisoner",
+            b -> b.persistent(UUIDUtil.CODEC).networkSynchronized(UUIDUtil.STREAM_CODEC));
 
     /** LOTRItemDaleCracker's emptyMeta bit: an unsealed cracker, ready to be filled. */
     public static final DataComponentType<Boolean> CRACKER_EMPTY = register("cracker_empty",
@@ -118,10 +125,10 @@ public final class LOTRDataComponents {
      * component rather than vanilla's CONTAINER, whose tooltip would give the
      * surprise away.
      */
-    public static final DataComponentType<net.minecraft.world.item.component.ItemContainerContents> CRACKER_CONTENTS =
+    public static final DataComponentType<ItemContainerContents> CRACKER_CONTENTS =
             register("cracker_contents", b -> b
-                    .persistent(net.minecraft.world.item.component.ItemContainerContents.CODEC)
-                    .networkSynchronized(net.minecraft.world.item.component.ItemContainerContents.STREAM_CODEC));
+                    .persistent(ItemContainerContents.CODEC)
+                    .networkSynchronized(ItemContainerContents.STREAM_CODEC));
 
     /** LOTRItemBrandingIron's "BrandName": the name it burns into a creature. */
     public static final DataComponentType<String> BRAND_NAME = register("brand_name",

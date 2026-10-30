@@ -1,6 +1,6 @@
 package net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.ai;
 
-import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -48,7 +48,7 @@ public class LOTRNearestAttackableTargetGoal extends TargetGoal {
         this.targetClass = targetClass;
         this.targetChance = chance;
         this.selector = selector == null ? e -> true : selector;
-        setFlags(java.util.EnumSet.of(Flag.TARGET));
+        setFlags(EnumSet.of(Flag.TARGET));
     }
 
     /** addTargetTasks(entity, index, c): one goal for players... */
@@ -108,11 +108,15 @@ public class LOTRNearestAttackableTargetGoal extends TargetGoal {
         if (target == this.mob.getVehicle() || target == this.mob.getFirstPassenger()) {
             return false;
         }
-        if (!this.selector.test(target) || !canAttack(target, this.mustSee ? IN_SIGHT : UNSEEN)) {
+        if (!this.selector.test(target)) {
             return false;
         }
+        // The alignment test before canAttack's sight raycast, as it rules most players out.
         if (target instanceof Player player) {
-            return isPlayerSuitableTarget(player);
+            return isPlayerSuitableTarget(player) && canAttack(target, this.mustSee ? IN_SIGHT : UNSEEN);
+        }
+        if (!canAttack(target, this.mustSee ? IN_SIGHT : UNSEEN)) {
+            return false;
         }
         // Bandits are left to the hired units, which hunt them.
         if (target instanceof LOTRBanditEntity) {
@@ -142,25 +146,34 @@ public class LOTRNearestAttackableTargetGoal extends TargetGoal {
         if (entities.isEmpty()) {
             return false;
         }
-        this.targetEntity = entities.stream().min(Comparator.comparingDouble(this::distanceMetricSq)).orElse(null);
+        this.targetEntity = bestTarget(this.mob, entities);
         return this.targetEntity != null;
     }
 
-    private double distanceMetricSq(LivingEntity target) {
-        return targetSortMetric(this.mob, target);
-    }
-
-    /** TargetSorter: distance over 12 blocks, squared, plus the square of how many fellows already fight it. */
-    public static double targetSortMetric(Mob owner, LivingEntity target) {
-        double dSq = owner.distanceToSqr(target) / 144.0;
-        int dupes = 0;
-        for (LOTRNPCEntity nearby : owner.level().getEntitiesOfClass(LOTRNPCEntity.class,
-                owner.getBoundingBox().inflate(8.0))) {
-            if (nearby != owner && nearby.isAlive() && nearby.getTarget() == target) {
-                ++dupes;
+    /**
+     * TargetSorter's first: the least distance over 12 blocks, squared, plus the square of how many
+     * fellows within 8 blocks already fight it. The fellows are found once for all the candidates,
+     * where the original's comparator searched again for every comparison.
+     */
+    public static <T extends LivingEntity> @Nullable T bestTarget(Mob owner, List<T> candidates) {
+        List<LOTRNPCEntity> fellows = owner.level().getEntitiesOfClass(LOTRNPCEntity.class,
+                owner.getBoundingBox().inflate(8.0), nearby -> nearby != owner && nearby.isAlive() && nearby.getTarget() != null);
+        T best = null;
+        double bestMetric = Double.MAX_VALUE;
+        for (T target : candidates) {
+            int dupes = 0;
+            for (LOTRNPCEntity fellow : fellows) {
+                if (fellow.getTarget() == target) {
+                    ++dupes;
+                }
+            }
+            double metric = owner.distanceToSqr(target) / 144.0 + dupes * dupes;
+            if (metric < bestMetric) {
+                best = target;
+                bestMetric = metric;
             }
         }
-        return dSq + dupes * dupes;
+        return best;
     }
 
     @Override

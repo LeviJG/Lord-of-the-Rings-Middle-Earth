@@ -4,8 +4,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.network.LOTRHiredPayloads;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.LOTRAttackRules;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.ai.LOTRNearestAttackableTargetGoal;
@@ -126,8 +126,7 @@ public class LOTRCommandSwordItem extends Item {
                 }
             }
             if (!validTargets.isEmpty()) {
-                validTargets.sort(Comparator.comparingDouble(t -> LOTRNearestAttackableTargetGoal.targetSortMetric(npc, t)));
-                npc.hiredNPCInfo.commandSwordAttack(validTargets.get(0));
+                npc.hiredNPCInfo.commandSwordAttack(LOTRNearestAttackableTargetGoal.bestTarget(npc, validTargets));
                 npc.hiredNPCInfo.wasAttackCommanded = true;
                 anyAttackCommanded = true;
             } else {
@@ -156,7 +155,7 @@ public class LOTRCommandSwordItem extends Item {
                 continue;
             }
             AABB box = entity.getBoundingBox().inflate(1.0);
-            java.util.Optional<Vec3> intercept = box.clip(eyePos, sight);
+            Optional<Vec3> intercept = box.clip(eyePos, sight);
             if (box.contains(eyePos)) {
                 if (entityDist >= 0.0) {
                     pointedEntity = entity;

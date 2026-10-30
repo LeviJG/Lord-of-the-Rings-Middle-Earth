@@ -28,6 +28,29 @@ fabricApi {
     configureDataGeneration() {
         client = true
     }
+    // The game tests (src/gametest, never in the released jar): runGameTest starts a test
+    // server, runClientGameTest a test client. See PORT_PLAN, Track E0d.
+    configureTests {
+        createSourceSet = true
+        modId = "lotr-gametest"
+        enableGameTests = true
+        enableClientGameTests = true
+    }
+}
+
+// The server run writes a JUnit report that the failures can be read from, and runs only the
+// tests matching -PgametestFilter=<test id, * as a wildcard> when given one.
+loom.runs.matching { it.name == "gameTest" }.configureEach {
+    property("fabric-api.gametest.report-file", file("build/run/gameTest/report.xml").absolutePath)
+    if (project.hasProperty("gametestFilter")) {
+        property("fabric-api.gametest.filter", project.property("gametestFilter").toString())
+    }
+}
+
+// Loom makes check (and so build) run the game tests, which launches Minecraft; they run only
+// when asked for.
+tasks.named("check") {
+    setDependsOn(dependsOn.findAll { it != "runGameTest" })
 }
 
 repositories {

@@ -13,6 +13,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 
 /**
  * The LOTR blocks of tabBlock ("Middle-earth Blocks"): stone, bricks, ores and storage blocks, wood, and their stairs, slabs, walls and pillars.
@@ -221,7 +223,7 @@ public final class LOTRBuildingBlocks {
     // setResistance(Float.MAX_VALUE), so no explosion breaks them. Their
     // slabs, stairs and walls copy this, as the originals' did.
     public static final Block FIRE_UTUMNO_BRICK = registerCube("fire_utumno_brick", 1.5f, UTUMNO_RESISTANCE, Tier.NONE);
-    public static final Block UTUMNO_FIRE_TILE_BRICK = registerCube("utumno_fire_tile_brick", 1.5f, UTUMNO_RESISTANCE, Tier.NONE);
+    public static final Block UTUMNO_FIRE_TILE_BRICK = registerCubeColumn("utumno_fire_tile_brick", 1.5f, UTUMNO_RESISTANCE, Tier.NONE);
     public static final Block ICE_UTUMNO_BRICK = registerCube("ice_utumno_brick", 1.5f, UTUMNO_RESISTANCE, Tier.NONE);
     public static final Block GLOWING_ICE_UTUMNO_BRICK = registerCube("glowing_ice_utumno_brick", 1.5f, UTUMNO_RESISTANCE, Tier.NONE, SoundType.STONE, 12);
     public static final Block UTUMNO_ICE_TILE_BRICK = registerCube("utumno_ice_tile_brick", 1.5f, UTUMNO_RESISTANCE, Tier.NONE);
@@ -234,7 +236,8 @@ public final class LOTRBuildingBlocks {
     public static final Block UTUMNO_FIRE_TILE_BRICK_SLAB = registerSlab("utumno_fire_tile_brick_slab", UTUMNO_FIRE_TILE_BRICK);
     public static final Block UTUMNO_ICE_TILE_BRICK_SLAB = registerSlab("utumno_ice_tile_brick_slab", UTUMNO_ICE_TILE_BRICK);
     public static final Block UTUMNO_OBSIDIAN_TILE_BRICK_SLAB = registerSlab("utumno_obsidian_tile_brick_slab", UTUMNO_OBSIDIAN_TILE_BRICK);
-    public static final Block WHITE_SAND = registerFalling("white_sand", 0.6f, 0xFFE6E0CF);
+    // LOTRBlockSand: hardness 0.5, soundTypeSand.
+    public static final Block WHITE_SAND = registerFalling("white_sand", 0.5f, SoundType.SAND, MapColor.SAND, 0xFFE6E0CF);
     public static final Block WHITE_SANDSTONE = registerBottomTop("white_sandstone", 0.8f, 0.8f);
     public static final Block WOOD_ELVEN_BRICK = registerCube("wood_elven_brick", 1.5f, 6.0f, Tier.NONE);
     public static final Block CARVED_WOOD_ELVEN_BRICK = registerCube("carved_wood_elven_brick", 1.5f, 6.0f, Tier.NONE);
@@ -259,7 +262,8 @@ public final class LOTRBuildingBlocks {
     public static final Block CORAL_BLOCK = registerCube("coral_block", 5.0f, 6.0f, Tier.NONE, SoundType.METAL);
     /** LOTRBlockCoralReef: Material.rock at hardness 1.0, resistance 5.0, with stone steps. */
     public static final Block CORAL_REEF = register("coral_reef", LOTRCoralReefBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(1.0f, 5.0f)
+            // LOTRBlockCoralReef: hardness 1, setResistance(5) -- 3 in modern units.
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(1.0f, 3.0f)
                     .sound(SoundType.STONE).noOcclusion(), true);
     public static final Block EMERALD_BLOCK = registerCube("emerald_block", 5.0f, 6.0f, Tier.IRON, SoundType.METAL);
     public static final Block TOPAZ_ORE = registerOre("topaz_ore", Tier.IRON, 0, 0, 2);
@@ -372,8 +376,8 @@ public final class LOTRBuildingBlocks {
      * LOTRBlockWoodBase at metadata 12-15: the log with bark all round, as the extreme mallorn's
      * branches are built. No item, as the original's dropped (and picked) the log itself.
      */
-    public static final Block MALLORN_WOOD = register("mallorn_wood", net.minecraft.world.level.block.RotatedPillarBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(net.minecraft.world.level.block.state.properties.NoteBlockInstrument.BASS)
+    public static final Block MALLORN_WOOD = register("mallorn_wood", RotatedPillarBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS)
                     .strength(2.0f).sound(SoundType.WOOD).ignitedByLava(), false);
     public static final Block MANGO_LOG = registerLog("mango_log");
     public static final Block MANGROVE_LOG = registerLog("mangrove_log");

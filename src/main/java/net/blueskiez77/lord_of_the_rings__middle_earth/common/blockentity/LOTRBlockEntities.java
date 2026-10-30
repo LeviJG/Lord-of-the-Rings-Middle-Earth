@@ -1,12 +1,16 @@
 package net.blueskiez77.lord_of_the_rings__middle_earth.common.blockentity;
 
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import net.blueskiez77.lord_of_the_rings__middle_earth.LOTRMod;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRBlocks;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRDecorationBlocks;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRFoodBlocks;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRUtilityBlocks;
+
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -83,10 +87,10 @@ public final class LOTRBlockEntities {
         BANNER = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
                 Identifier.fromNamespaceAndPath(LOTRMod.NAMESPACE, "banner"),
                 new BlockEntityType<>(LOTRBannerBlockEntity::new,
-                        java.util.stream.Stream.concat(
+                        Stream.concat(
                                 LOTRBlocks.ALL_BANNERS.stream(),
                                 LOTRBlocks.ALL_WALL_BANNERS.stream())
-                                .collect(java.util.stream.Collectors.toUnmodifiableSet())));
+                                .collect(Collectors.toUnmodifiableSet())));
 
         WEAPON_RACK = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
                 Identifier.fromNamespaceAndPath(LOTRMod.NAMESPACE, "weapon_rack"),
@@ -107,6 +111,7 @@ public final class LOTRBlockEntities {
                 Identifier.fromNamespaceAndPath(LOTRMod.NAMESPACE, "beacon"),
                 new BlockEntityType<>(LOTRBeaconBlockEntity::new,
                         Set.of(LOTRUtilityBlocks.BEACON_OF_GONDOR)));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> LOTRBeaconBlockEntity.clearLoaded());
 
         HOBBIT_OVEN = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
                 Identifier.fromNamespaceAndPath(LOTRMod.NAMESPACE, "hobbit_oven"),

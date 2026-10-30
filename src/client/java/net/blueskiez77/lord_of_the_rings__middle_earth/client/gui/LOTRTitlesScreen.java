@@ -182,7 +182,7 @@ public class LOTRTitlesScreen extends LOTRMenuBaseScreen {
     }
 
     private void setupScrollBar(int mouseX, int mouseY) {
-        boolean isMouseDown = this.minecraft.mouseHandler.isLeftPressed();
+        boolean isMouseDown = isLeftButtonDown();
         int i1 = this.guiLeft + SCROLL_BAR_X;
         int j1 = this.guiTop + SCROLL_BAR_Y;
         int i2 = i1 + SCROLL_BAR_WIDTH;

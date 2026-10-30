@@ -381,6 +381,10 @@ public final class LOTRBiomes {
     }
 
     public static @Nullable LOTRBiome of(Holder<Biome> biome) {
+        // Every living thing's tick asks: a registry holder's key, without unwrapKey's Optionals.
+        if (biome instanceof Holder.Reference<Biome> reference) {
+            return BY_KEY.get(reference.key());
+        }
         return biome.unwrapKey().map(BY_KEY::get).orElse(null);
     }
 

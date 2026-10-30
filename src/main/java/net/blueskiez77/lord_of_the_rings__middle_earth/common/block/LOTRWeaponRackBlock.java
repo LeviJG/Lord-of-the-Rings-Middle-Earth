@@ -33,6 +33,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
 
 /**
  * A weapon rack: a stand that displays one weapon.
@@ -118,7 +119,7 @@ public class LOTRWeaponRackBlock extends BaseEntityBlock {
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         // getCollisionBoundingBoxFromPool returned null.
-        return net.minecraft.world.phys.shapes.Shapes.empty();
+        return Shapes.empty();
     }
 
     @Override

@@ -2,6 +2,7 @@ package net.blueskiez77.lord_of_the_rings__middle_earth.common.item;
 
 import java.util.function.Predicate;
 
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.CrossbowItem;
@@ -82,7 +83,7 @@ public class LOTRCrossbowItem extends CrossbowItem {
      * mithril one at 2 -- a crossbow is a machine, and a poor thing to enchant.
      */
     public static Item.Properties properties(ToolMaterial material,
-            net.minecraft.tags.TagKey<Item> repairs) {
+            TagKey<Item> repairs) {
         return new Item.Properties()
                 .stacksTo(1)
                 .durability((int) (material.durability() * DURABILITY_FACTOR))

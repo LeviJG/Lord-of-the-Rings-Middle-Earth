@@ -40,9 +40,11 @@ import org.jspecify.annotations.Nullable;
  */
 public final class LOTRWorldTypeMiddleEarth {
 
+    // TODO(release): remove the fallback to the port's earlier saves (PORT_PLAN E32).
+    // LOTRPlayerData's "TeleportedME"; a bare value is still read, as the port's earlier saves wrote it.
     public static final AttachmentType<Boolean> TELEPORTED_ME = AttachmentRegistry.create(
             Identifier.fromNamespaceAndPath(LOTRMod.NAMESPACE, "teleported_me"),
-            builder -> builder.initializer(() -> false).persistent(Codec.BOOL).copyOnDeath());
+            builder -> builder.initializer(() -> false).persistent(Codec.withAlternative(Codec.BOOL.fieldOf("TeleportedME").codec(), Codec.BOOL)).copyOnDeath());
 
     /** Players who joined to be sent on, waiting for their client to load the overworld. */
     private static final Set<UUID> AWAITING_LOAD = new HashSet<>();

@@ -1,5 +1,7 @@
 package net.blueskiez77.lord_of_the_rings__middle_earth.common.fac;
 
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.achievement.LOTRAchievement;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.achievement.LOTRAchievementRank;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.title.LOTRTitle;
 
 import net.minecraft.network.chat.Component;
@@ -15,7 +17,7 @@ public class LOTRFactionRank implements Comparable<LOTRFactionRank> {
     public String name;
     public boolean isGendered;
     public boolean hasRankAchievement;
-    public net.blueskiez77.lord_of_the_rings__middle_earth.common.achievement.@Nullable LOTRAchievementRank rankAchievement;
+    public @Nullable LOTRAchievementRank rankAchievement;
     public boolean hasRankTitle;
     public @Nullable LOTRTitle rankTitle;
     public @Nullable LOTRTitle rankTitleMasc;
@@ -113,9 +115,9 @@ public class LOTRFactionRank implements Comparable<LOTRFactionRank> {
     /** makeAchievement: its LOTRAchievementRank, in the faction's land. */
     public LOTRFactionRank makeAchievement() {
         hasRankAchievement = true;
-        var category = net.blueskiez77.lord_of_the_rings__middle_earth.common.achievement.LOTRAchievement.categoryForFaction(fac);
+        var category = LOTRAchievement.categoryForFaction(fac);
         if (category != null) {
-            rankAchievement = new net.blueskiez77.lord_of_the_rings__middle_earth.common.achievement.LOTRAchievementRank(this, category);
+            rankAchievement = new LOTRAchievementRank(this, category);
         }
         return this;
     }

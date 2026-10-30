@@ -70,9 +70,11 @@ public final class LOTRConquestGrid {
     private static @Nullable Storage storage;
 
     /** LOTRPlayerData's ConquestKills: whether the player's kills count towards conquest. */
+    // TODO(release): remove the fallback to the port's earlier saves (PORT_PLAN E32).
+    // LOTRPlayerData's "ConquestKills"; a bare value is still read, as the port's earlier saves wrote it.
     public static final AttachmentType<Boolean> CONQUEST_KILLS = AttachmentRegistry.create(
             Identifier.fromNamespaceAndPath(LOTRMod.NAMESPACE, "conquest_kills"),
-            builder -> builder.initializer(() -> true).persistent(Codec.BOOL).copyOnDeath()
+            builder -> builder.initializer(() -> true).persistent(Codec.withAlternative(Codec.BOOL.fieldOf("ConquestKills").codec(), Codec.BOOL)).copyOnDeath()
                     .syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
 
     /** The waypoints (by ordinal) the player has opened by conquest, worked out on the server for their map. */

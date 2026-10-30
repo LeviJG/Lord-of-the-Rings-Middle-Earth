@@ -10,6 +10,7 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.fac.LOTRFaction;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.fac.LOTRPlayerAlignments;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRToolMaterials;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.network.LOTRAlignmentHudPayloads;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRWorldGen;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.feature.LOTRWorldGenUtil;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -49,7 +50,9 @@ public final class LOTRBiomeEffects {
 
     /** Each living thing's tick, on the server. */
     public static void tick(LivingEntity entity) {
-        if (!(entity.level() instanceof ServerLevel world) || !entity.isAlive()) {
+        // Every biome below is Middle-earth's, so nowhere else need look.
+        if (!(entity.level() instanceof ServerLevel world) || world.dimension() != LOTRWorldGen.MIDDLE_EARTH
+                || !entity.isAlive()) {
             return;
         }
         LOTRBiome biome = LOTRBiomes.of(world.getBiome(entity.blockPosition()));
@@ -76,10 +79,6 @@ public final class LOTRBiomeEffects {
                 || entity instanceof WaterAnimal || entity instanceof LOTRMarshWraithEntity) {
             return;
         }
-        double expandValue = 10.0;
-        if (!world.getEntitiesOfClass(LOTRMarshWraithEntity.class, entity.getBoundingBox().inflate(expandValue)).isEmpty()) {
-            return;
-        }
         int i2 = Mth.floor(entity.getX());
         int k = Mth.floor(entity.getZ());
         int j2 = LOTRWorldGenUtil.getTopSolidOrLiquidBlock(world, i2, k);
@@ -89,8 +88,11 @@ public final class LOTRBiomeEffects {
             block = world.getBlockState(new BlockPos(i2, j2, k));
         }
         // The original's loop never stops on water (a liquid), so the block it ends on is never water
-        // and no wraith ever rose; kept as it was.
-        if (j2 - entity.getBoundingBox().minY < 2.0 && block.getFluidState().is(FluidTags.WATER)) {
+        // and no wraith ever rose; kept as it was. Its search for a wraith already near is done after
+        // that test here, not before it.
+        double expandValue = 10.0;
+        if (j2 - entity.getBoundingBox().minY < 2.0 && block.getFluidState().is(FluidTags.WATER)
+                && world.getEntitiesOfClass(LOTRMarshWraithEntity.class, entity.getBoundingBox().inflate(expandValue)).isEmpty()) {
             int i1 = i2 + world.getRandom().nextInt(7) - 3;
             int k1 = k + world.getRandom().nextInt(7) - 3;
             int j1 = LOTRWorldGenUtil.getTopSolidOrLiquidBlock(world, i1, k1);
@@ -109,7 +111,8 @@ public final class LOTRBiomeEffects {
     }
 
     public static void spawnHobbitBoundersIfConditionsMet(ServerLevel world, LivingEntity entity, LOTRBiome biome) {
-        if (!world.getGameRules().get(GameRules.SPAWN_MOBS) || !world.isBrightOutside()) {
+        // The original tested the Shire last, after its chance; first here, as it rules out most calls.
+        if (!(biome instanceof LOTRShireBiome) || !world.getGameRules().get(GameRules.SPAWN_MOBS) || !world.isBrightOutside()) {
             return;
         }
         float f = 0.0f;
@@ -135,7 +138,7 @@ public final class LOTRBiomeEffects {
         bounders = Math.min(bounders, 5);
         int i3 = Mth.floor(entity.getX());
         int k3 = Mth.floor(entity.getZ());
-        if (world.getRandom().nextInt(chance) != 0 || !(biome instanceof LOTRShireBiome)
+        if (world.getRandom().nextInt(chance) != 0
                 || !world.getEntitiesOfClass(LOTRHobbitBounderEntity.class, entity.getBoundingBox().inflate(12.0, 6.0, 12.0)).isEmpty()) {
             return;
         }

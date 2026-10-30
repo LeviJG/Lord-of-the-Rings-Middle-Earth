@@ -1,9 +1,9 @@
 package net.blueskiez77.lord_of_the_rings__middle_earth.common.item;
 
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.LOTRParticles;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.LOTREntities;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.LOTRGandalfFireballEntity;
 
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -65,7 +65,7 @@ public class LOTRGandalfStaffWhiteItem extends LOTRModifiableItem {
                 double angle = Math.toRadians(degrees);
                 double dx = 1.5 * Math.sin(angle);
                 double dz = 1.5 * Math.cos(angle);
-                server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, user.getX() + dx, user.getY() + 0.1,
+                server.sendParticles(LOTRParticles.BLUE_FLAME, user.getX() + dx, user.getY() + 0.1,
                         user.getZ() + dz, 0, dx * 0.2, 0.0, dz * 0.2, 1.0);
             }
         }

@@ -32,6 +32,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.InteractionHand;
 
 /**
  * A rope, and the elven rope that shares the class.
@@ -154,7 +155,7 @@ public class LOTRRopeBlock extends LadderBlock {
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-            Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+            Player player, InteractionHand hand, BlockHitResult hit) {
         // Looking level or up extends upward, looking down extends downward --
         // the original's `entityplayer.rotationPitch <= 0` test.
         Direction step = player.getXRot() <= 0.0F ? Direction.UP : Direction.DOWN;

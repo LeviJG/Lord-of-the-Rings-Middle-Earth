@@ -6,6 +6,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -27,6 +28,10 @@ import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.level.BlockGetter;
 
 /**
  * LOTRBlockRhunFireJar, the block the original called "Khamûl's Fire": a sealed
@@ -66,7 +71,7 @@ public class LOTRKhamulsFireJarBlock extends FallingBlock {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level,
+    protected VoxelShape getShape(BlockState state, BlockGetter level,
             BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
@@ -148,7 +153,7 @@ public class LOTRKhamulsFireJarBlock extends FallingBlock {
      */
     @Override
     public void onLand(Level level, BlockPos pos, BlockState state, BlockState replaced,
-            net.minecraft.world.entity.item.FallingBlockEntity falling) {
+            FallingBlockEntity falling) {
         super.onLand(level, pos, state, replaced, falling);
         explode(level, pos);
     }
@@ -191,7 +196,7 @@ public class LOTRKhamulsFireJarBlock extends FallingBlock {
     /** onBlockExploded: a jar caught in a blast adds its own. */
     @Override
     protected void onExplosionHit(BlockState state, ServerLevel level, BlockPos pos, Explosion explosion,
-            java.util.function.BiConsumer<ItemStack, BlockPos> dropConsumer) {
+            BiConsumer<ItemStack, BlockPos> dropConsumer) {
         explode(level, pos);
         super.onExplosionHit(state, level, pos, explosion, dropConsumer);
     }
@@ -223,9 +228,9 @@ public class LOTRKhamulsFireJarBlock extends FallingBlock {
                     Mth.randomBetweenInclusive(random, -range, range),
                     Mth.randomBetweenInclusive(random, -range, range));
             BlockState there = level.getBlockState(target);
-            if (there.is(net.minecraft.tags.BlockTags.FIRE)
+            if (there.is(BlockTags.FIRE)
                     || there.is(LOTRDecorationBlocks.KHAMULS_FIRE)
-                    || there.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) {
+                    || there.getFluidState().is(FluidTags.LAVA)) {
                 explode(level, pos);
                 return;
             }
@@ -234,7 +239,7 @@ public class LOTRKhamulsFireJarBlock extends FallingBlock {
     }
 
     @Override
-    public int getDustColor(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+    public int getDustColor(BlockState state, BlockGetter level, BlockPos pos) {
         return state.getMapColor(level, pos).col;
     }
 }

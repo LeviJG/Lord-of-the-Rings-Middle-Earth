@@ -11,11 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/**
- * LOTREventHandler.onBreakingSpeed: a tool's speed modifier multiplies the
- * finished digging speed, but only on blocks the tool is actually good for.
- * And feast mode.
- */
+/** Feast mode, and the speed modifier's digging speed. */
 @Mixin(Player.class)
 abstract class LOTRPlayerMixin {
     /**
@@ -28,6 +24,10 @@ abstract class LOTRPlayerMixin {
         return canEat || LOTRConfig.isFeastMode(player.level()) && player.getVehicle() == null;
     }
 
+    /**
+     * LOTREventHandler.onBreakingSpeed: a tool's speed modifier multiplies the finished digging
+     * speed, but only on blocks the tool is actually good for.
+     */
     @ModifyReturnValue(method = "getDestroySpeed", at = @At("RETURN"))
     private float lotr$toolSpeed(float speed, @Local(argsOnly = true) BlockState state) {
         ItemStack tool = ((Player) (Object) this).getInventory().getSelectedItem();

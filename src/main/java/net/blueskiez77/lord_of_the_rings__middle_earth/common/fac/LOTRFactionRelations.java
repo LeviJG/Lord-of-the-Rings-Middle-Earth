@@ -5,35 +5,70 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.network.chat.Component;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.LOTRLevelData;
 
+/**
+ * LOTRFactionRelations: the default relation between each pair of factions (set by
+ * LOTRFaction.initAllProperties) and the world's overrides (the /factionRelations command, saved in
+ * LOTRLevelData and sent to every player).
+ */
 public class LOTRFactionRelations {
-    public static final Map<FactionPair, Relation> defaultMap = new HashMap<>();
-    public static final Map<FactionPair, Relation> overrideMap = new HashMap<>();
+    private static final Map<FactionPair, Relation> defaultMap = new HashMap<>();
+    // An immutable snapshot, replaced whole: in singleplayer the client's copy is this same field,
+    // set on the render thread while the server thread reads it.
+    private static volatile Map<FactionPair, Relation> overrideMap = Map.of();
+    // getRelations by ordinals, rebuilt after any change; NPC targeting asks for it constantly.
+    private static volatile Relation @Nullable [][] table;
 
     public static Relation getFromDefaultMap(FactionPair key) {
-        if (defaultMap.containsKey(key)) {
-            return defaultMap.get(key);
-        }
-        return Relation.NEUTRAL;
+        return defaultMap.getOrDefault(key, Relation.NEUTRAL);
     }
 
     public static Relation getRelations(LOTRFaction f1, LOTRFaction f2) {
-        if (f1 == LOTRFaction.UNALIGNED || f2 == LOTRFaction.UNALIGNED) {
-            return Relation.NEUTRAL;
+        Relation[][] t = table;
+        if (t == null) {
+            t = buildTable();
         }
-        if (f1 == LOTRFaction.HOSTILE || f2 == LOTRFaction.HOSTILE) {
-            return Relation.MORTAL_ENEMY;
+        return t[f1.ordinal()][f2.ordinal()];
+    }
+
+    private static Relation[][] buildTable() {
+        LOTRFaction[] factions = LOTRFaction.values();
+        Map<FactionPair, Relation> overrides = overrideMap;
+        Relation[][] t = new Relation[factions.length][factions.length];
+        for (LOTRFaction f1 : factions) {
+            for (LOTRFaction f2 : factions) {
+                Relation rel;
+                if (f1 == LOTRFaction.UNALIGNED || f2 == LOTRFaction.UNALIGNED) {
+                    rel = Relation.NEUTRAL;
+                } else if (f1 == LOTRFaction.HOSTILE || f2 == LOTRFaction.HOSTILE) {
+                    rel = Relation.MORTAL_ENEMY;
+                } else if (f1 == f2) {
+                    rel = Relation.ALLY;
+                } else {
+                    FactionPair key = new FactionPair(f1, f2);
+                    Relation override = overrides.get(key);
+                    rel = override != null ? override : getFromDefaultMap(key);
+                }
+                t[f1.ordinal()][f2.ordinal()] = rel;
+            }
         }
-        if (f1 == f2) {
-            return Relation.ALLY;
-        }
-        FactionPair key = new FactionPair(f1, f2);
-        if (overrideMap.containsKey(key)) {
-            return overrideMap.get(key);
-        }
-        return getFromDefaultMap(key);
+        table = t;
+        return t;
+    }
+
+    /** The world's overrides, as saved and sent. */
+    public static Map<FactionPair, Relation> getOverrides() {
+        return overrideMap;
+    }
+
+    /** Replaces the overrides: on world load, and on the client when the server sends them. */
+    public static void setOverrides(Map<FactionPair, Relation> overrides) {
+        overrideMap = Map.copyOf(overrides);
+        table = null;
     }
 
     /** markDirty: saved with the world (LOTRLevelData) and sent to every player. */
@@ -46,9 +81,8 @@ public class LOTRFactionRelations {
     }
 
     public static void resetAllRelations() {
-        boolean wasEmpty = overrideMap.isEmpty();
-        overrideMap.clear();
-        if (!wasEmpty) {
+        if (!overrideMap.isEmpty()) {
+            setOverrides(Map.of());
             markDirty();
         }
     }
@@ -74,13 +108,15 @@ public class LOTRFactionRelations {
             } else {
                 defaultMap.put(key, relation);
             }
+            table = null;
         } else {
-            Relation defaultRelation = getFromDefaultMap(key);
-            if (relation == defaultRelation) {
-                overrideMap.remove(key);
+            Map<FactionPair, Relation> overrides = new HashMap<>(overrideMap);
+            if (relation == getFromDefaultMap(key)) {
+                overrides.remove(key);
             } else {
-                overrideMap.put(key, relation);
+                overrides.put(key, relation);
             }
+            setOverrides(overrides);
             markDirty();
         }
     }

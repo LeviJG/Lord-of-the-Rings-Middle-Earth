@@ -5,6 +5,7 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRBuilding
 
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 
+import net.minecraft.client.particle.FlameParticle;
 import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -40,6 +41,9 @@ public final class LOTRParticleProviders {
                 LOTRSmokeParticle.chill(level, x, y, z, xd, yd, zd, sprites));
         registry.register(LOTRParticles.UTUMNO_KILL, sprites -> (type, level, x, y, z, xd, yd, zd, random) ->
                 new LOTRUtumnoKillParticle(level, x, y, z, xd, yd, zd, sprites, random));
+        registry.register(LOTRParticles.BLUE_FLAME, FlameParticle.Provider::new);
+        registry.register(LOTRParticles.ELVEN_GLOW, sprites -> (options, level, x, y, z, xd, yd, zd, random) ->
+                new LOTRElvenGlowParticle(level, x, y, z, xd, yd, zd, options, sprites, random));
         registry.register(LOTRParticles.MARSH_FLAME, sprites -> (type, level, x, y, z, xd, yd, zd, random) ->
                 LOTRMarshParticle.flame(level, x, y, z, xd, yd, zd, sprites, random));
         registry.register(LOTRParticles.MARSH_LIGHT, sprites -> (type, level, x, y, z, xd, yd, zd, random) ->

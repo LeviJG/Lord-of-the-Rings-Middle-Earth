@@ -45,7 +45,7 @@ public class LOTROptionsScreen extends LOTRMenuBaseScreen {
         option(LOTRMenuNetworking.HIRED_DEATH_MESSAGES, buttonX, buttonY + 24, "lotr.gui.options.hiredDeathMessages");
         option(LOTRMenuNetworking.SHOW_ALIGNMENT, buttonX, buttonY + 48, "lotr.gui.options.showAlignment");
         option(LOTRMenuNetworking.SHOW_MAP_LOCATION, buttonX, buttonY + 72, "lotr.gui.options.showMapLocation");
-        option(LOTRMenuNetworking.CONQUEST, buttonX, buttonY + 96, "lotr.gui.options.conquest");
+        option(LOTRMenuNetworking.CONQUEST_KILLS, buttonX, buttonY + 96, "lotr.gui.options.conquest");
         option(LOTRMenuNetworking.FEM_RANK, buttonX, buttonY + 120, "lotr.gui.options.femRank");
         updateStates();
     }

@@ -68,7 +68,6 @@ public class LOTRMordorSpiderEntity extends LOTRSpiderBaseEntity {
                 rider.snapTo(getX(), getY(), getZ(), getYRot(), 0.0f);
                 rider.finalizeSpawn(accessor, difficulty, EntitySpawnReason.JOCKEY, null);
                 rider.isNPCPersistent = this.isNPCPersistent;
-                level.addFreshEntity(rider);
                 rider.startRiding(this, true, false);
             }
         }

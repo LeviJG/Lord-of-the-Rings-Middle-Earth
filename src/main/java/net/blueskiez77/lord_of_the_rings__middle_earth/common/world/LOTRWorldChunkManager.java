@@ -119,7 +119,10 @@ public final class LOTRWorldChunkManager {
         return this.structureCacheMap.computeIfAbsent(mapGen, v -> new LOTRVillagePositionCache());
     }
 
-    /** getBiomeVariantAt: the variant at one block, as the chunk there keeps it. */
+    /**
+     * getBiomeVariants at one block, from the layers: for world generation, where the chunk may not
+     * yet hold its variants. A loaded chunk's is far cheaper: LOTRBiomeVariantStorage.getBiomeVariantAt.
+     */
     public LOTRBiomeVariant getBiomeVariantAt(int i, int k) {
         return getBiomeVariants(i, k, 1, 1)[0];
     }

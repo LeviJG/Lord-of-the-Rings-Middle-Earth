@@ -468,6 +468,13 @@
           "y": 9,
           "width": 1,
           "height": 1
+        },
+        {
+          "sprite": "lotr:blue_flame",
+          "x": 0,
+          "y": 3,
+          "width": 1,
+          "height": 1
         }
       ]
     },

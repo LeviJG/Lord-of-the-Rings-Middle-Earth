@@ -1,6 +1,7 @@
 package net.blueskiez77.lord_of_the_rings__middle_earth.common.recipe;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -38,7 +39,7 @@ public final class LOTRBrewingRecipes {
     }
 
     private static Set<Item> of(ItemLike... items) {
-        Set<Item> set = new java.util.HashSet<>();
+        Set<Item> set = new HashSet<>();
         for (ItemLike item : items) {
             set.add(item.asItem());
         }

@@ -2,7 +2,9 @@ package net.blueskiez77.lord_of_the_rings__middle_earth.datagen;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import net.blueskiez77.lord_of_the_rings__middle_earth.LOTRMod;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.ctm.LOTRConnectedBorderType;
@@ -17,6 +19,7 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRFallenLe
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRMechanisedRailBlock;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRPillarBlock;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRUtilityBlocks;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRYamCropBlock;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRDataComponents;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRItems;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRSpawnEggItem;
@@ -164,6 +167,38 @@ public class LOTRModelProvider extends FabricModelProvider {
                 generators.modelOutput);
     }
 
+    /** The bottom face of each LOTRBlock<X>Table (its getIcon side 0). */
+    private static final Map<String, Material> TABLE_BOTTOMS = Map.ofEntries(
+            Map.entry("angmar", new Material(Identifier.fromNamespaceAndPath("lotr", "block/angmar_brick"))),
+            Map.entry("blue_dwarven", new Material(Identifier.fromNamespaceAndPath("lotr", "block/blue_rock_brick"))),
+            Map.entry("bree", new Material(Identifier.fromNamespaceAndPath("lotr", "block/beech_planks"))),
+            Map.entry("dale", new Material(Identifier.withDefaultNamespace("block/spruce_planks"))),
+            Map.entry("dol_amroth", new Material(Identifier.fromNamespaceAndPath("lotr", "block/gondor_rock"))),
+            Map.entry("dol_guldur", new Material(Identifier.fromNamespaceAndPath("lotr", "block/dol_guldur_brick"))),
+            Map.entry("dorwinion", new Material(Identifier.fromNamespaceAndPath("lotr", "block/chalk"))),
+            Map.entry("dunlending", new Material(Identifier.withDefaultNamespace("block/cobblestone"))),
+            Map.entry("dwarven", new Material(Identifier.fromNamespaceAndPath("lotr", "block/dwarven_brick"))),
+            Map.entry("elven", new Material(Identifier.fromNamespaceAndPath("lotr", "block/mallorn_planks"))),
+            Map.entry("gondorian", new Material(Identifier.fromNamespaceAndPath("lotr", "block/gondor_rock"))),
+            Map.entry("gulf", new Material(Identifier.withDefaultNamespace("block/sandstone_bottom"))),
+            Map.entry("gundabad", new Material(Identifier.withDefaultNamespace("block/cobblestone"))),
+            Map.entry("half_troll", new Material(Identifier.withDefaultNamespace("block/cobblestone"))),
+            Map.entry("high_elven", new Material(Identifier.withDefaultNamespace("block/oak_planks"))),
+            Map.entry("hobbit", new Material(Identifier.withDefaultNamespace("block/spruce_planks"))),
+            Map.entry("moredain", new Material(Identifier.withDefaultNamespace("block/terracotta"))),
+            Map.entry("morgul", new Material(Identifier.fromNamespaceAndPath("lotr", "block/mordor_rock"))),
+            Map.entry("near_harad", new Material(Identifier.withDefaultNamespace("block/sandstone_bottom"))),
+            Map.entry("ranger", new Material(Identifier.withDefaultNamespace("block/spruce_planks"))),
+            Map.entry("rhun", new Material(Identifier.fromNamespaceAndPath("lotr", "block/rhun_brick"))),
+            Map.entry("rivendell", new Material(Identifier.withDefaultNamespace("block/oak_planks"))),
+            Map.entry("rohirric", new Material(Identifier.withDefaultNamespace("block/spruce_planks"))),
+            Map.entry("tauredain", new Material(Identifier.fromNamespaceAndPath("lotr", "block/tauredain_brick"))),
+            Map.entry("umbar", new Material(Identifier.withDefaultNamespace("block/sandstone_bottom"))),
+            Map.entry("uruk", new Material(Identifier.fromNamespaceAndPath("lotr", "block/uruk_brick"))),
+            Map.entry("wood_elven", new Material(Identifier.fromNamespaceAndPath("lotr", "block/mirk_oak_planks"))));
+
+    private static final Set<String> TABLES_WITH_SECOND_SIDE = Set.of("bree", "dwarven", "blue_dwarven");
+
     private static boolean isColumnTextured(Block base) {
         return LOTRBlocks.ALL_PILLARS.contains(base)
                 || LOTRBlocks.ALL_LOGS.contains(base)
@@ -236,7 +271,15 @@ public class LOTRModelProvider extends FabricModelProvider {
                 .filter(b -> !LOTRConnectedBorderTypes.has(b))
                 .filter(b -> !LOTRBlocks.CUBES_COLUMN_TEXTURED.contains(b))
                 .filter(b -> b != LOTRBuildingBlocks.WASTE_BLOCK)
+                .filter(b -> b != LOTRBuildingBlocks.GLOWING_ICE_UTUMNO_BRICK)
                 .forEach(b -> trivialCubeWithItem(generators, b));
+
+        // LOTRBlockUtumnoBrick.getIcon: the glowing ice brick's top alone is iceGlowing_top.
+        Identifier glowingIce = ModelTemplates.CUBE_TOP.create(LOTRBuildingBlocks.GLOWING_ICE_UTUMNO_BRICK,
+                TextureMapping.cubeTop(LOTRBuildingBlocks.GLOWING_ICE_UTUMNO_BRICK), generators.modelOutput);
+        generators.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(LOTRBuildingBlocks.GLOWING_ICE_UTUMNO_BRICK,
+                BlockModelGenerators.plainVariant(glowingIce)));
+        generators.registerSimpleItemModel(LOTRBuildingBlocks.GLOWING_ICE_UTUMNO_BRICK, glowingIce);
 
         // LOTRBlockWaste.getIcon picked one of eight textures for EACH FACE from
         // a hash of the position and side. A blockstate can only pick a whole
@@ -441,9 +484,20 @@ public class LOTRModelProvider extends FabricModelProvider {
             generators.registerSimpleItemModel(b, model);
         });
 
+        // LOTRBlock<X>Table.getIcon: the top, its people's stone or planks beneath, and _side0 east
+        // and west; the Bree and both Dwarven tables have a second side, _side1, north and south.
         LOTRBlocks.ALL_CRAFTING_TABLES.forEach(b -> {
-            Identifier model = ModelTemplates.CUBE_TOP.create(
-                    b, TextureMapping.cubeTop(b), generators.modelOutput);
+            String name = LOTRBlocks.keyOf(b).identifier().getPath().replace("_crafting_table", "");
+            Material side = TextureMapping.getBlockTexture(b, "_side");
+            Material front = TABLES_WITH_SECOND_SIDE.contains(name) ? TextureMapping.getBlockTexture(b, "_side1") : side;
+            Identifier model = ModelTemplates.CUBE.create(b, new TextureMapping()
+                    .put(TextureSlot.PARTICLE, side)
+                    .put(TextureSlot.UP, TextureMapping.getBlockTexture(b, "_top"))
+                    .put(TextureSlot.DOWN, TABLE_BOTTOMS.get(name))
+                    .put(TextureSlot.NORTH, front)
+                    .put(TextureSlot.SOUTH, front)
+                    .put(TextureSlot.EAST, side)
+                    .put(TextureSlot.WEST, side), generators.modelOutput);
             generators.blockStateOutput.accept(
                     BlockModelGenerators.createSimpleBlock(b, BlockModelGenerators.plainVariant(model)));
             generators.registerSimpleItemModel(b, model);
@@ -532,9 +586,28 @@ public class LOTRModelProvider extends FabricModelProvider {
                                             TextureMapping.cross(TextureMapping.getBlockTexture(crop, "_stage" + st)),
                                             generators.modelOutput)));
                         })));
+            } else if (crop == LOTRUtilityBlocks.YAM_CROP) {
+                // The wild yam (LOTRBlockYamCrop metadata 8) is drawn ripe whatever its age.
+                java.util.Map<Integer, Identifier> stages = new java.util.HashMap<>();
+                generators.registerSimpleFlatItemModel(crop.asItem());
+                generators.blockStateOutput.accept(MultiVariantGenerator.dispatch(crop)
+                        .with(PropertyDispatch.initial(BlockStateProperties.AGE_7, LOTRYamCropBlock.WILD).generate((age, wild) -> {
+                            int stage = wild ? ageToModel[7] : ageToModel[age];
+                            return BlockModelGenerators.plainVariant(stages.computeIfAbsent(stage, st ->
+                                    ModelTemplates.CROP.createWithSuffix(crop, "_stage" + st,
+                                            TextureMapping.crop(TextureMapping.getBlockTexture(crop, "_stage" + st)),
+                                            generators.modelOutput)));
+                        })));
             } else {
                 generators.createCropBlock(crop, BlockStateProperties.AGE_7, ageToModel);
             }
+        });
+        // The crops' own items (LOTRMod.registerBlock gave every block an ItemBlock; only commands
+        // reach them) show the first stage, as that ItemBlock drew the crop's getIcon(side, 0).
+        LOTRBlocks.ALL_CROPS.forEach(crop -> {
+            Item cropItem = BuiltInRegistries.ITEM.getValue(BuiltInRegistries.BLOCK.getKey(crop));
+            generators.itemModelOutput.accept(cropItem, ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(cropItem,
+                    TextureMapping.layer0(TextureMapping.getBlockTexture(crop, "_stage0")), generators.modelOutput)));
         });
 
         // Berry bushes are full cubes drawn like leaves, not crosses -- 1.7.10

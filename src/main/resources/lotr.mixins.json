@@ -26,6 +26,7 @@
     "LOTROldMinecartBehaviorMixin",
     "LOTRPistonBaseBlockMixin",
     "LOTRPlayerMixin",
+    "LOTRServerLevelExplosionMixin",
     "LOTRPrepareSpawnTaskMixin",
     "LOTRProjectileWeaponItemMixin",
     "LOTRResultSlotMixin",

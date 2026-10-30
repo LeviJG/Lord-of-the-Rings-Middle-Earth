@@ -1071,7 +1071,6 @@ final class LOTRTranscribedRecipes extends RecipeProvider {
         smelting("naurite_from_smelting", "lotr:durnor", "lotr:naurite_ore", 1.0f);
         smelting("quendite_crystal_from_smelting", "lotr:edhelvir", "lotr:quendite_ore", 1.0f);
         smelting("glowstone_dust_from_smelting", "minecraft:glowstone_dust", "lotr:glowstone_ore", 1.0f);
-        smelting("sulfur_from_smelting", "lotr:sulfur", "lotr:sulfur_ore", 1.0f);
         smelting("saltpeter_from_smelting", "lotr:niter", "lotr:saltpeter_ore", 1.0f);
         smelting("salt_from_smelting", "lotr:salt", "lotr:salt_ore", 1.0f);
         smelting("terracotta_from_smelting", "minecraft:terracotta", "lotr:red_clay", 0.35f);

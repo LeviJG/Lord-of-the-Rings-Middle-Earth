@@ -58,6 +58,35 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRPlaceabl
 import net.minecraft.world.level.block.CropBlock;
 
 public class LOTRBlockLootProvider extends FabricBlockLootSubProvider {
+
+    /**
+     * LOTRBlockGrapevine.getVineDrops: 3 + fortune tries at a seed, each landing when
+     * nextInt(15) <= age; once ripe, one bunch plus rand(fortune + 1), and one more a third of
+     * the time. No post: the vine is broken back to it.
+     */
+    private LootTable.Builder vineDrops(Block vine, Item grapes, Item seeds) {
+        HolderLookup.RegistryLookup<Enchantment> enchantments = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        var fortune = enchantments.getOrThrow(Enchantments.FORTUNE);
+        LootPool.Builder seedPool = LootPool.lootPool().setRolls(ConstantValue.exactly(1.0f));
+        for (int age = 0; age <= LOTRGrapevineBlock.MAX_AGE; age++) {
+            seedPool.add(LootItem.lootTableItem(seeds).when(vineAge(vine, age))
+                    .apply(SetItemCountFunction.setCount(ConstantValue.exactly(0.0f)))
+                    .apply(ApplyBonusCount.addBonusBinomialDistributionCount(fortune, (age + 1) / 15.0f, 3)));
+        }
+        LootPool.Builder grapePool = LootPool.lootPool().setRolls(ConstantValue.exactly(1.0f))
+                .when(vineAge(vine, LOTRGrapevineBlock.MAX_AGE))
+                .add(LootItem.lootTableItem(grapes).apply(ApplyBonusCount.addUniformBonusCount(fortune, 1)));
+        LootPool.Builder extraGrapePool = LootPool.lootPool().setRolls(ConstantValue.exactly(1.0f))
+                .when(vineAge(vine, LOTRGrapevineBlock.MAX_AGE))
+                .when(LootItemRandomChanceCondition.randomChance(1.0f / 3.0f))
+                .add(LootItem.lootTableItem(grapes));
+        return applyExplosionDecay(vine, LootTable.lootTable().withPool(seedPool).withPool(grapePool).withPool(extraGrapePool));
+    }
+
+    private static LootItemCondition.Builder vineAge(Block vine, int age) {
+        return LootItemBlockStatePropertyCondition.hasBlockStateProperties(vine)
+                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(LOTRGrapevineBlock.AGE, age));
+    }
     public LOTRBlockLootProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
         super(output, registryLookup);
     }
@@ -356,6 +385,12 @@ public class LOTRBlockLootProvider extends FabricBlockLootSubProvider {
         // vanilla stick drop -- with the mod's own fruit added on top below.
         LOTRBlocks.LEAVES_SAPLING.forEach((leaves, sapling) ->
                 add(leaves, createLeavesDrops(leaves, sapling, NORMAL_LEAVES_SAPLING_CHANCES)));
+        // getSaplingChance: one in 20 like vanilla's, but banana one in 9 (LOTRBlockLeaves2) and
+        // date palm one in 15 (LOTRBlockLeaves3).
+        add(LOTRDecorationBlocks.BANANA_LEAVES, createLeavesDrops(LOTRDecorationBlocks.BANANA_LEAVES,
+                LOTRBlocks.LEAVES_SAPLING.get(LOTRDecorationBlocks.BANANA_LEAVES), leafChances(9)));
+        add(LOTRDecorationBlocks.DATE_PALM_LEAVES, createLeavesDrops(LOTRDecorationBlocks.DATE_PALM_LEAVES,
+                LOTRBlocks.LEAVES_SAPLING.get(LOTRDecorationBlocks.DATE_PALM_LEAVES), leafChances(15)));
         // addSpecialLeafDrops: LOTRBlockFruitLeaves' apples (red or green, one in
         // 16), pears (16), cherries (8) and mangoes (16), and LOTRBlockLeaves'
         // mallorn nut (100).
@@ -505,18 +540,10 @@ public class LOTRBlockLootProvider extends FabricBlockLootSubProvider {
 
         LOTRBlocks.ALL_DOORS.forEach(door -> add(door, createDoorTable(door)));
 
-        // LOTRBlockGrapevine.getVineDrops: seeds all the way up, and the bunch
-        // once it is ripe. Vanilla's crop table is the same shape.
-        add(LOTRDecorationBlocks.RED_GRAPEVINE, createCropDrops(LOTRDecorationBlocks.RED_GRAPEVINE, LOTRFoodItems.RED_GRAPES,
-                LOTRMaterialItems.RED_GRAPE_SEEDS, LootItemBlockStatePropertyCondition
-                        .hasBlockStateProperties(LOTRDecorationBlocks.RED_GRAPEVINE)
-                        .setProperties(StatePropertiesPredicate.Builder.properties()
-                                .hasProperty(LOTRGrapevineBlock.AGE, LOTRGrapevineBlock.MAX_AGE))));
-        add(LOTRDecorationBlocks.GREEN_GRAPEVINE, createCropDrops(LOTRDecorationBlocks.GREEN_GRAPEVINE, LOTRFoodItems.GREEN_GRAPES,
-                LOTRMaterialItems.GREEN_GRAPE_SEEDS, LootItemBlockStatePropertyCondition
-                        .hasBlockStateProperties(LOTRDecorationBlocks.GREEN_GRAPEVINE)
-                        .setProperties(StatePropertiesPredicate.Builder.properties()
-                                .hasProperty(LOTRGrapevineBlock.AGE, LOTRGrapevineBlock.MAX_AGE))));
+        add(LOTRDecorationBlocks.RED_GRAPEVINE, vineDrops(LOTRDecorationBlocks.RED_GRAPEVINE, LOTRFoodItems.RED_GRAPES,
+                LOTRMaterialItems.RED_GRAPE_SEEDS));
+        add(LOTRDecorationBlocks.GREEN_GRAPEVINE, vineDrops(LOTRDecorationBlocks.GREEN_GRAPEVINE, LOTRFoodItems.GREEN_GRAPES,
+                LOTRMaterialItems.GREEN_GRAPE_SEEDS));
 
         // LOTRBlockMudGrass and LOTRBlockQuenditeGrass: mud and plain dirt, or the
         // grass itself under Silk Touch, the way vanilla's grass block works.

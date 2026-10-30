@@ -28,6 +28,11 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 import org.jspecify.annotations.Nullable;
 
@@ -74,7 +79,7 @@ public class LOTRAnimalJarBlock extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
-            net.minecraft.world.phys.shapes.CollisionContext context) {
+            CollisionContext context) {
         return shape;
     }
 
@@ -89,8 +94,8 @@ public class LOTRAnimalJarBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
-        return net.minecraft.world.level.block.RenderShape.MODEL;
+    protected RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
     }
 
     /**
@@ -104,10 +109,10 @@ public class LOTRAnimalJarBlock extends BaseEntityBlock {
 
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level,
-            net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction,
-            BlockPos neighbourPos, BlockState neighbourState, net.minecraft.util.RandomSource random) {
+            ScheduledTickAccess ticks, BlockPos pos, Direction direction,
+            BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
         return canSurvive(state, level, pos) ? state
-                : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+                : Blocks.AIR.defaultBlockState();
     }
 
     /**

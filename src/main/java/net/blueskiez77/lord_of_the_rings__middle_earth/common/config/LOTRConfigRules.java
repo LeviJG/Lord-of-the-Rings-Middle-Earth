@@ -18,11 +18,12 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The vanilla features LOTREventHandler switched off by config: the
- * enchanting table (with vanilla enchanting off, as the server has it), the
- * brewing stand ("Enable Potion Brewing"), villager trading ("Enable Villager
- * trading"), and -- with "Enchanting: Auto-remove vanilla enchants" -- the
- * vanilla enchantments on anything a player carries, stripped every three
- * seconds (not in creative, and never from a fishing rod).
+ * enchanting table (onPlayerInteract, with "Enchanting: Vanilla System" off),
+ * the brewing stand ("Enable Potion Brewing"), villager trading
+ * (onEntityInteract, "Enable Villager trading"), and -- with "Enchanting:
+ * Auto-remove vanilla enchants" -- the vanilla enchantments on anything a
+ * player carries, stripped every three seconds (autoRemoveVanillaEnchantments;
+ * not in creative, and never from a fishing rod).
  *
  * <p>A player is told once why the enchanting table will not open
  * (LOTRGuiMessageTypes.ENCHANTING).
@@ -33,15 +34,18 @@ public final class LOTRConfigRules {
     }
 
     public static void init() {
+        // Refused on the server only: a client-side FAIL would keep the click from reaching
+        // the server at all, and with it the enchanting message.
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (level.isClientSide()) {
+                return InteractionResult.PASS;
+            }
             BlockState state = level.getBlockState(hit.getBlockPos());
             if (state.is(Blocks.ENCHANTING_TABLE) && !LOTRConfig.isEnchantingEnabled(level)) {
-                if (!level.isClientSide()) {
-                    LOTRGuiMessageTypes.sendMessageIfNotReceived(player, LOTRGuiMessageTypes.ENCHANTING);
-                }
+                LOTRGuiMessageTypes.sendMessageIfNotReceived(player, LOTRGuiMessageTypes.ENCHANTING);
                 return InteractionResult.FAIL;
             }
-            if (!level.isClientSide() && state.is(Blocks.BREWING_STAND) && !LOTRConfig.enablePotionBrewing) {
+            if (state.is(Blocks.BREWING_STAND) && !LOTRConfig.enablePotionBrewing) {
                 return InteractionResult.FAIL;
             }
             return InteractionResult.PASS;

@@ -132,7 +132,7 @@ public class LOTRDrinkItem extends Item implements LOTRTooltipItem {
         for (MobEffectInstance effect : effectsFor(strength)) {
             npc.addEffect(effect);
         }
-        if (this.damageAmount > 0 && npc.level() instanceof net.minecraft.server.level.ServerLevel level) {
+        if (this.damageAmount > 0 && npc.level() instanceof ServerLevel level) {
             npc.hurtServer(level, npc.damageSources().magic(), this.damageAmount * strength);
         }
         if (this.curesEffects) {

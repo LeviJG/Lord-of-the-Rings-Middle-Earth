@@ -33,6 +33,10 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.achievement.LOTRAc
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.achievement.LOTRPlayerAchievements;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRFoodItems;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.npc.dorwinion.LOTRDorwinionGuardEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ScheduledTickAccess;
 
 /**
  * LOTRBlockGrapevine with hasGrapes: a vine growing up a post, ripening over
@@ -52,6 +56,16 @@ public class LOTRGrapevineBlock extends Block implements BonemealableBlock {
     /** setBlockBoundsForItemRender's f = 0.125: a four-pixel post. */
     private static final VoxelShape SHAPE = box(6.0, 0.0, 6.0, 10.0, 16.0, 10.0);
 
+    /** setBlockBoundsBasedOnState: a vine's half-width grows from 0.1875 to 0.375 with its age. */
+    private static final VoxelShape[] VINE_SHAPES = new VoxelShape[MAX_AGE + 1];
+
+    static {
+        for (int age = 0; age <= MAX_AGE; age++) {
+            double f = (0.1875 + (0.375 - 0.1875) * age / 7.0) * 16.0;
+            VINE_SHAPES[age] = box(8.0 - f, 0.0, 8.0 - f, 8.0 + f, 16.0, 8.0 + f);
+        }
+    }
+
     public LOTRGrapevineBlock(BlockBehaviour.Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(AGE, 0));
@@ -69,7 +83,7 @@ public class LOTRGrapevineBlock extends Block implements BonemealableBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return this == LOTRDecorationBlocks.GRAPEVINE ? SHAPE : VINE_SHAPES[state.getValue(AGE)];
     }
 
     /** canPlaceBlockAt: soil, a solid top, or another vine to climb. */
@@ -78,16 +92,35 @@ public class LOTRGrapevineBlock extends Block implements BonemealableBlock {
         BlockPos below = pos.below();
         BlockState state2 = level.getBlockState(below);
         return state2.is(this) || state2.is(LOTRDecorationBlocks.GRAPEVINE)
-                || state2.is(net.minecraft.tags.BlockTags.SUPPORTS_VEGETATION)
-                || state2.isFaceSturdy(level, below, net.minecraft.core.Direction.UP);
+                || state2.is(BlockTags.SUPPORTS_VEGETATION)
+                || state2.isFaceSturdy(level, below, Direction.UP);
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, LevelReader level, net.minecraft.world.level.ScheduledTickAccess ticks,
-            BlockPos pos, net.minecraft.core.Direction direction, BlockPos neighbourPos, BlockState neighbourState,
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks,
+            BlockPos pos, Direction direction, BlockPos neighbourPos, BlockState neighbourState,
             RandomSource random) {
-        // checkCanStay: a vine left without support falls back to the bare post.
-        return canSurvive(state, level, pos) ? state : LOTRDecorationBlocks.GRAPEVINE.defaultBlockState();
+        // checkCanStay, a tick later: updateShape cannot drop items.
+        if (!canSurvive(state, level, pos)) {
+            ticks.scheduleTick(pos, this, 1);
+        }
+        return state;
+    }
+
+    /**
+     * checkCanStay: a vine left without support drops its harvest and falls back to the bare post,
+     * whose own check then drops it too and leaves air.
+     */
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (canSurvive(state, level, pos)) {
+            return;
+        }
+        dropResources(state, level, pos);
+        if (this != LOTRDecorationBlocks.GRAPEVINE) {
+            dropResources(LOTRDecorationBlocks.GRAPEVINE.defaultBlockState(), level, pos);
+        }
+        level.removeBlock(pos, false);
     }
 
     /**
@@ -211,7 +244,7 @@ public class LOTRGrapevineBlock extends Block implements BonemealableBlock {
         }
     }
 
-    private net.minecraft.world.item.Item grapeItem() {
+    private Item grapeItem() {
         return this == LOTRDecorationBlocks.RED_GRAPEVINE
                 ? LOTRFoodItems.RED_GRAPES
                 : LOTRFoodItems.GREEN_GRAPES;

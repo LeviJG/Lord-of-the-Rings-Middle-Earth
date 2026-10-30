@@ -87,7 +87,7 @@ public final class LOTRSpawnerChests {
         if (mob instanceof LOTRNPCEntity npc) {
             npc.isNPCPersistent = true;
         }
-        level.addFreshEntity(mob);
+        level.addFreshEntityWithPassengers(mob);
         level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), LOTRSounds.WRAITH_SPAWN, SoundSource.HOSTILE,
                 1.0f, 0.7f + level.getRandom().nextFloat() * 0.6f);
         if (mob instanceof LOTRHaradPyramidWraithEntity) {

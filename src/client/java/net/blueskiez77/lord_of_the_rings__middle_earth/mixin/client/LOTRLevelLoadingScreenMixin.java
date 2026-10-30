@@ -9,6 +9,7 @@ import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,16 +27,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LevelLoadingScreen.class)
 abstract class LOTRLevelLoadingScreenMixin extends Screen {
 
+    /** Utumno's loading text fades to black over this many ticks. */
+    @Unique
+    private static final float UTUMNO_FADE_TICKS = 120.0f;
+
     @Unique
     private final LOTRMapRenderer lotr$mapRenderer = new LOTRMapRenderer();
+
+    /** LOTRGuiDownloadTerrain.tickCounter. */
+    @Unique
+    private int lotr$tickCounter;
 
     private LOTRLevelLoadingScreenMixin(Component title) {
         super(title);
     }
-
-    /** tickCounter. */
-    @Unique
-    private int lotr$tickCounter;
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void lotr$tick(CallbackInfo ci) {
@@ -80,8 +85,8 @@ abstract class LOTRLevelLoadingScreenMixin extends Screen {
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     private void lotr$enteringMiddleEarth(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         if (lotr$inUtumno()) {
-            float brightness = 1.0f - this.lotr$tickCounter / 120.0f;
-            int brightnessI = net.minecraft.util.Mth.clamp((int) (brightness * 255.0f), 0, 255);
+            float brightness = 1.0f - this.lotr$tickCounter / UTUMNO_FADE_TICKS;
+            int brightnessI = Mth.clamp((int) (brightness * 255.0f), 0, 255);
             graphics.centeredText(this.font, Component.translatable("lotr.loading.enterUtumno"), this.width / 2, this.height / 2 - 50,
                     0xFF000000 | brightnessI << 16 | brightnessI << 8 | brightnessI);
             ci.cancel();

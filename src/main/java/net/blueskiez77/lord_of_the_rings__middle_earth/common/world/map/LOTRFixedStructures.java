@@ -29,6 +29,12 @@ public enum LOTRFixedStructures {
         return LOTRConfig.generateMapFeatures && !net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRWorldGen.classic;
     }
 
+    /** Asked for each terrain cell of a river biome: values() would clone these arrays every time. */
+    private static final class Cached {
+        static final LOTRWaypoint[] WAYPOINTS = LOTRWaypoint.values();
+        static final LOTRFixedStructures[] STRUCTURES = values();
+    }
+
     /** _mountainNear_structureNear's mountain half. */
     public static boolean mountainNear(int x, int z) {
         return hasMapFeatures() && LOTRMountains.mountainAt(x, z);
@@ -42,7 +48,7 @@ public enum LOTRFixedStructures {
         if (structureNear(x, z, 256)) {
             return true;
         }
-        for (LOTRWaypoint wp : LOTRWaypoint.values()) {
+        for (LOTRWaypoint wp : Cached.WAYPOINTS) {
             double dx = x - wp.xCoord;
             double dz = z - wp.zCoord;
             if (dx * dx + dz * dz < 256.0 * 256.0) {
@@ -53,7 +59,7 @@ public enum LOTRFixedStructures {
     }
 
     public static boolean structureNear(int x, int z, int range) {
-        for (LOTRFixedStructures str : values()) {
+        for (LOTRFixedStructures str : Cached.STRUCTURES) {
             double dx = x - str.xCoord;
             double dz = z - str.zCoord;
             if (dx * dx + dz * dz < (double) range * range) {

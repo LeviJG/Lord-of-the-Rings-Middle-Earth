@@ -6,6 +6,8 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.achievement.LOTRAchievement;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.achievement.LOTRPlayerAchievements;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.config.LOTRConfig;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.npc.dwarf.LOTRWickedDwarfEntity;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.fac.LOTRAlignmentValues;
@@ -290,7 +292,7 @@ public class LOTRTitle {
     }
 
     /** An achievement's title, named {@code s} or, if null, by the achievement. */
-    public LOTRTitle(@Nullable String s, net.blueskiez77.lord_of_the_rings__middle_earth.common.achievement.LOTRAchievement achievement) {
+    public LOTRTitle(@Nullable String s, LOTRAchievement achievement) {
         this(s == null ? achievement.getCodeName() : s);
         this.titleType = TitleType.ACHIEVEMENT;
         this.titleAchievement = achievement;
@@ -587,7 +589,7 @@ public class LOTRTitle {
                 return false;
             }
             case ACHIEVEMENT -> {
-                return net.blueskiez77.lord_of_the_rings__middle_earth.common.achievement.LOTRPlayerAchievements
+                return LOTRPlayerAchievements
                         .hasAchievement(player, this.titleAchievement);
             }
             case RANK -> {

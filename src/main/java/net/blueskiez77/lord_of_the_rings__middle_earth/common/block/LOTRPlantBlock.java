@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -124,11 +125,13 @@ public class LOTRPlantBlock extends VegetationBlock {
         NONE(0.0F),
         /**
          * LOTRBlockTallGrass: the thistle (meta 3) pricked anything SPRINTING
-         * through it and the nettles (meta 4) pricked players, both for a
-         * quarter heart, and both were ignored if you wore boots AND leggings.
+         * through it and the nettles (meta 4) pricked players, and both were
+         * ignored in boots AND leggings. The original's 0.25 damage did not show;
+         * they hurt like a berry bush instead, players walking through a thistle
+         * too (user, 2026-10-30), but without its slowdown, as in the original.
          */
-        THISTLE(0.25F),
-        NETTLE(0.25F),
+        THISTLE(1.0F),
+        NETTLE(1.0F),
         /**
          * LOTRBlockMordorThorn: 2.0 damage, a full heart, to anything not of
          * the Mordor faction, with no armour exemption at all.
@@ -160,31 +163,24 @@ public class LOTRPlantBlock extends VegetationBlock {
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
             InsideBlockEffectApplier effects, boolean flag) {
-        // hurtServer, not hurt or hurtOrSimulate: both of those are deprecated
-        // now, and the client-side guard below already leaves only a ServerLevel.
-        if (sting == Sting.NONE || !(level instanceof ServerLevel server)) {
-            return;
-        }
-        switch (sting) {
-            case THISTLE -> {
-                if (entity.isSprinting() && !wearsLegArmour(entity)) {
-                    entity.hurtServer(server, LOTRDamageTypes.plantHurt(level), Sting.THISTLE.damage);
-                }
-            }
-            case NETTLE -> {
-                if (entity instanceof Player && !wearsLegArmour(entity)) {
-                    entity.hurtServer(server, LOTRDamageTypes.plantHurt(level), Sting.NETTLE.damage);
-                }
-            }
+        if (sting == Sting.THORN) {
             // LOTRBlockMordorThorn: it spares Mordor's own (getNPCFaction).
-            case THORN -> {
-                if (LOTRNearestAttackableTargetGoal.factionOf(entity) != LOTRFaction.MORDOR) {
-                    entity.hurtServer(server, LOTRDamageTypes.plantHurt(level), Sting.THORN.damage);
-                }
+            if (level instanceof ServerLevel server && LOTRNearestAttackableTargetGoal.factionOf(entity) != LOTRFaction.MORDOR) {
+                entity.hurtServer(server, LOTRDamageTypes.plantHurt(level), Sting.THORN.damage);
             }
-            default -> {
+        } else if (sting != Sting.NONE && (entity instanceof Player || sting == Sting.THISTLE && entity.isSprinting())) {
+            if (level instanceof ServerLevel server && !wearsLegArmour(entity) && isMoving(entity)) {
+                entity.hurtServer(server, LOTRDamageTypes.plantHurt(level), sting.damage);
             }
         }
+    }
+
+    /** SweetBerryBushBlock.entityInside: standing still does not hurt. */
+    private static boolean isMoving(Entity entity) {
+        Vec3 movement = entity.isClientAuthoritative() ? entity.getKnownMovement()
+                : entity.oldPosition().subtract(entity.position());
+        return movement.horizontalDistanceSqr() > 0.0
+                && (Math.abs(movement.x()) >= 0.003 || Math.abs(movement.z()) >= 0.003);
     }
 
     private static boolean wearsLegArmour(Entity entity) {

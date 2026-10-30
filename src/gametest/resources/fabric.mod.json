@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "lotr-gametest",
+  "version": "1.0.0",
+  "name": "LOTR game tests",
+  "description": "The port's game tests (PORT_PLAN, Track E). Run by runGameTest and runClientGameTest only.",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRRegistryGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRConfigGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRMixinGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRBlockGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRBlockEntityGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRItemGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRRecipeGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRModifierGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRPlayerDataGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRFactionGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRTimeGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRNPCGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRAnimalGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTREntityGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRSpawningGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRWorldGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRStructureGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRMapGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRAchievementGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRCommandGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRResourceGameTests",
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.LOTRRangedWeaponGameTests"
+    ],
+    "fabric-client-gametest": [
+      "net.blueskiez77.lord_of_the_rings__middle_earth.gametest.client.LOTRClientGameTests"
+    ]
+  },
+  "depends": {
+    "lord_of_the_rings_-_middle_earth": "*",
+    "fabric-api": "*"
+  }
+}

@@ -3,9 +3,7 @@ package net.blueskiez77.lord_of_the_rings__middle_earth.common.world.spawning;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import net.blueskiez77.lord_of_the_rings__middle_earth.LOTRMod;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.npc.LOTRNPCEntity;
@@ -99,43 +97,46 @@ public class LOTRBiomeSpawnList {
     public LOTRSpawnEntry.@Nullable Instance getRandomSpawnEntry(RandomSource rand, Level level, int i, int j, int k) {
         determineFactions(level);
         LOTRConquestZone zone = LOTRConquestGrid.getZoneByWorldCoords(i, k);
+        // By position in factionContainers: this runs for three groups in each of up to 196 chunks a cycle.
+        int[] facWeights = new int[this.factionContainers.size()];
+        float[] conqStrengths = new float[facWeights.length];
         int totalWeight = 0;
-        Map<FactionContainer, Integer> cachedFacWeights = new HashMap<>();
-        Map<FactionContainer, Float> cachedConqStrengths = new HashMap<>();
+        int index = 0;
         for (FactionContainer cont : this.factionContainers) {
-            if (cont.isEmpty()) {
-                continue;
+            if (!cont.isEmpty()) {
+                float conq = cont.getEffectiveConquestStrength(level, zone);
+                int weight = cont.getFactionWeight(conq);
+                if (weight > 0) {
+                    totalWeight += weight;
+                    facWeights[index] = weight;
+                    conqStrengths[index] = conq;
+                }
             }
-            float conq = cont.getEffectiveConquestStrength(level, zone);
-            int weight = cont.getFactionWeight(conq);
-            if (weight <= 0) {
-                continue;
-            }
-            totalWeight += weight;
-            cachedFacWeights.put(cont, weight);
-            cachedConqStrengths.put(cont, conq);
+            ++index;
         }
         if (totalWeight > 0) {
             FactionContainer chosenFacContainer = null;
+            float chosenConq = 0.0f;
             boolean isConquestSpawn = false;
             int w = rand.nextInt(totalWeight);
+            index = -1;
             for (FactionContainer cont : this.factionContainers) {
-                if (cont.isEmpty() || !cachedFacWeights.containsKey(cont)) {
+                int facWeight = facWeights[++index];
+                if (facWeight <= 0) {
                     continue;
                 }
-                int facWeight = cachedFacWeights.get(cont);
                 if ((w -= facWeight) >= 0) {
                     continue;
                 }
                 chosenFacContainer = cont;
+                chosenConq = conqStrengths[index];
                 if (facWeight > cont.baseWeight) {
                     isConquestSpawn = rand.nextFloat() < (float) (facWeight - cont.baseWeight) / facWeight;
                 }
                 break;
             }
             if (chosenFacContainer != null) {
-                float conq = cachedConqStrengths.get(chosenFacContainer);
-                SpawnListContainer spawnList = chosenFacContainer.getRandomSpawnList(rand, conq);
+                SpawnListContainer spawnList = chosenFacContainer.getRandomSpawnList(rand, chosenConq);
                 if (spawnList == null) {
                     LOTRMod.LOGGER.warn("WARNING NPE in {}, {}", this.biomeIdentifier, chosenFacContainer.theFaction);
                     return null;

@@ -17,6 +17,7 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRWorldChu
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.biome.LOTRBiome;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.biome.LOTRBiomes;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.biome.variant.LOTRBiomeVariant;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.biome.variant.LOTRBiomeVariantStorage;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.feature.LOTRWorldGenUtil;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.LOTRLegacyWorld;
 
@@ -98,7 +99,7 @@ public final class LOTRSpawnerNPCs {
         if (biome == null || chunkManager == null) {
             return null;
         }
-        LOTRBiomeVariant variant = chunkManager.getBiomeVariantAt(i, k);
+        LOTRBiomeVariant variant = LOTRBiomeVariantStorage.getBiomeVariantAt(level, i, k);
         LOTRBiomeSpawnList spawnlist = biome.getNPCSpawnList(level, level.getRandom(), i, j, k, variant);
         return spawnlist == null ? null : spawnlist.getRandomSpawnEntry(level.getRandom(), level, i, j, k);
     }

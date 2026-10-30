@@ -21,6 +21,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
+// LOTRContainerCraftingTable: a faction table's 3x3 grid, crafting only that table's recipes.
 // Mirrors vanilla CraftingMenu. It cannot subclass it: CraftingMenu's constructor hard-calls super(MenuType.CRAFTING, ...), and its recipe lookup is a protected static with RecipeType.CRAFTING baked in. The only real difference is the type passed to getRecipeFor, which is what gates the table.
 public class LOTRCraftingMenu extends AbstractCraftingMenu {
 

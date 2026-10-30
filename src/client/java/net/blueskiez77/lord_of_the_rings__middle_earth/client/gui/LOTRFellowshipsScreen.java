@@ -776,7 +776,7 @@ public class LOTRFellowshipsScreen extends LOTRMenuBaseScreen {
     }
 
     private void setupScrollBars(int mouseX, int mouseY) {
-        boolean isMouseDown = this.minecraft.mouseHandler.isLeftPressed();
+        boolean isMouseDown = isLeftButtonDown();
         if (this.page == Page.LIST) {
             this.displayedFellowshipsLeading = this.allFellowshipsLeading.size();
             this.displayedFellowshipsOther = this.allFellowshipsOther.size();

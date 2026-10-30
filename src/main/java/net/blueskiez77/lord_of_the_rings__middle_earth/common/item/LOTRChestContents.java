@@ -9,6 +9,7 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRBuilding
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRCombatBlocks;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRDecorationBlocks;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRFoodBlocks;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRUtilityBlocks;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.config.LOTRConfig;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.enchant.LOTRModifiers;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.npc.LOTRFoods;
@@ -1552,9 +1553,9 @@ public final class LOTRChestContents {
 
     /** TROLL_HOARD_ETTENMOORS: one in five of the Ettenmoors' troll hoards adds a piece of a troll totem. */
     public static final Pool TROLL_HOARD_ETTENMOORS = new Pool(1, 1, List.of(
-            new Entry(() -> new ItemStack(net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRUtilityBlocks.TROLL_TOTEM_HEAD), 1, 1, 100),
-            new Entry(() -> new ItemStack(net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRUtilityBlocks.TROLL_TOTEM_BODY), 1, 1, 100),
-            new Entry(() -> new ItemStack(net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRUtilityBlocks.TROLL_TOTEM_BASE), 1, 1, 100)), false);
+            new Entry(() -> new ItemStack(LOTRUtilityBlocks.TROLL_TOTEM_HEAD), 1, 1, 100),
+            new Entry(() -> new ItemStack(LOTRUtilityBlocks.TROLL_TOTEM_BODY), 1, 1, 100),
+            new Entry(() -> new ItemStack(LOTRUtilityBlocks.TROLL_TOTEM_BASE), 1, 1, 100)), false);
 
     /** GONDOR_RUINS_BONES: the bones in the Gondor ruins' crypt. */
     public static final Pool GONDOR_RUINS_BONES = new Pool(6, 6, List.of(

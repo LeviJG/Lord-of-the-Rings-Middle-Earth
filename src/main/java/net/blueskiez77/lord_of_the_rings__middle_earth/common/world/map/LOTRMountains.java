@@ -46,6 +46,9 @@ public enum LOTRMountains {
     ERECH(LOTRWaypoint.ERECH.getX(), LOTRWaypoint.ERECH.getY(), 2.5f, 150),
     MOUNT_DOOM(LOTRWaypoint.MOUNT_DOOM.getX() + 1.0, LOTRWaypoint.MOUNT_DOOM.getY() + 2.0, 5.0f, 250, 25);
 
+    /** Asked for each terrain cell: values() would clone this every time. */
+    private static final LOTRMountains[] ALL = values();
+
     public final int xCoord;
     public final int zCoord;
     public final float height;
@@ -66,7 +69,7 @@ public enum LOTRMountains {
 
     /** The height a crater's lava stands at, there, or 0. */
     public static int getLavaHeight(int x, int z) {
-        for (LOTRMountains m : values()) {
+        for (LOTRMountains m : ALL) {
             if (m.lavaRange <= 0) {
                 continue;
             }
@@ -81,7 +84,7 @@ public enum LOTRMountains {
 
     public static float getTotalHeightBoost(int x, int z) {
         float f = 0.0f;
-        for (LOTRMountains m : values()) {
+        for (LOTRMountains m : ALL) {
             f += m.getHeightBoost(x, z);
         }
         return f;
@@ -92,7 +95,7 @@ public enum LOTRMountains {
     }
 
     public static boolean mountainNear(int x, int z, int range) {
-        for (LOTRMountains m : values()) {
+        for (LOTRMountains m : ALL) {
             double dx = x - m.xCoord;
             double dz = z - m.zCoord;
             double mtnRange = range + m.range;

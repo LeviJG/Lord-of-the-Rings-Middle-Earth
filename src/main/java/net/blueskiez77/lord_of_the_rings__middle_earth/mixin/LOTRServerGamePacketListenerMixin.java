@@ -23,8 +23,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * LOTREventHandler.onServerChat: a player's title goes before their name in what they say.
- * LOTRNetHandlerPlayServer: moving -- pressing to walk or jump, or arriving somewhere new on foot --
- * stops a fast travel's countdown.
+ * LOTRNetHandlerPlayServer: moving stops a fast travel's countdown -- steering a mount
+ * (processInput, which 1.7.10 sent only for a ridden entity), or arriving somewhere new on foot
+ * (processPlayer).
  */
 @Mixin(ServerGamePacketListenerImpl.class)
 abstract class LOTRServerGamePacketListenerMixin {
@@ -41,7 +42,7 @@ abstract class LOTRServerGamePacketListenerMixin {
     @Inject(method = "handlePlayerInput", at = @At("TAIL"))
     private void lotr$inputCancelsFastTravel(ServerboundPlayerInputPacket packet, CallbackInfo ci) {
         Input input = packet.input();
-        if (input.forward() || input.backward() || input.left() || input.right() || input.jump()) {
+        if (this.player.isPassenger() && (input.forward() || input.backward() || input.left() || input.right() || input.jump())) {
             LOTRFastTravel.cancelFastTravel(this.player);
         }
     }

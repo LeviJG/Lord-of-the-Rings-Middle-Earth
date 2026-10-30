@@ -26,6 +26,8 @@ import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.Level;
 
+// LOTRRecipes' per-table lists (angmarRecipes, gondorianRecipes, ... and the shared common* lists):
+// a shaped recipe that only its faction table crafts.
 // Mirrors vanilla ShapedRecipe exactly, plus a table field. getType() returns a per-table RecipeType so the faction menu's getRecipeFor lookup finds only that table's recipes -- no post-filtering, which matters because getRecipeFor returns the FIRST match and would otherwise silently drop recipes.
 public class LOTRFactionCraftingRecipe extends NormalCraftingRecipe {
 

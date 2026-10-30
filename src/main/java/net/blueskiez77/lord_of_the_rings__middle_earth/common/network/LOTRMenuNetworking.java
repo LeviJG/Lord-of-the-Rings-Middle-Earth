@@ -1,5 +1,6 @@
 package net.blueskiez77.lord_of_the_rings__middle_earth.common.network;
 
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.LOTRNPCRespawnerEntity;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.LOTRGuiMessageTypes;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.npc.LOTRPlayerNPCOptions;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.fac.LOTRFaction;
@@ -23,12 +24,13 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public final class LOTRMenuNetworking {
 
+    // LOTROptions: the player options' ids, as the Options screen sends them.
     public static final int FRIENDLY_FIRE = 0;
     public static final int HIRED_DEATH_MESSAGES = 1;
     public static final int SHOW_ALIGNMENT = 2;
     public static final int SHOW_MAP_LOCATION = 3;
     public static final int FEM_RANK = 4;
-    public static final int CONQUEST = 5;
+    public static final int CONQUEST_KILLS = 5;
 
     private LOTRMenuNetworking() {
     }
@@ -42,14 +44,13 @@ public final class LOTRMenuNetworking {
         PayloadTypeRegistry.clientboundPlay().register(LOTRMenuPayloads.AlignmentSee.TYPE, LOTRMenuPayloads.AlignmentSee.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(LOTRRespawnerPayloads.Open.TYPE, LOTRRespawnerPayloads.Open.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(LOTRRespawnerPayloads.Edit.TYPE, LOTRRespawnerPayloads.Edit.STREAM_CODEC);
-        // LOTRPacketEditNPCRespawner: the settings only from a creative player; the destroy from anyone at its screen.
+        // LOTRPacketEditNPCRespawner, from creative players only: the screen opens only for them, but the
+        // original took the destroy from anyone, so any client could break any loaded respawner.
         ServerPlayNetworking.registerGlobalReceiver(LOTRRespawnerPayloads.Edit.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
-            if (player.level().getEntity(payload.entityId())
-                    instanceof net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.LOTRNPCRespawnerEntity spawner) {
-                if (player.getAbilities().instabuild) {
-                    spawner.readSpawnerData(payload.data());
-                }
+            if (player.getAbilities().instabuild
+                    && player.level().getEntity(payload.entityId()) instanceof LOTRNPCRespawnerEntity spawner) {
+                spawner.readSpawnerData(payload.data());
                 if (payload.destroy()) {
                     spawner.onBreak();
                 }
@@ -89,7 +90,7 @@ public final class LOTRMenuNetworking {
                 case SHOW_ALIGNMENT -> LOTRPlayerAlignments.setHideAlignment(player, !LOTRPlayerAlignments.getHideAlignment(player));
                 case SHOW_MAP_LOCATION -> LOTRMapPlayerData.setHideMapLocation(player, !LOTRMapPlayerData.getHideMapLocation(player));
                 case FEM_RANK -> LOTRRankOptions.setFemRankOverride(player, !LOTRRankOptions.getFemRankOverride(player));
-                case CONQUEST -> LOTRConquestGrid.setEnableConquestKills(player, !LOTRConquestGrid.getEnableConquestKills(player));
+                case CONQUEST_KILLS -> LOTRConquestGrid.setEnableConquestKills(player, !LOTRConquestGrid.getEnableConquestKills(player));
                 default -> {
                 }
             }

@@ -363,7 +363,7 @@ public class LOTRRedBookScreen extends Screen {
     }
 
     private void setupScrollBar(int mouseX, int mouseY) {
-        boolean isMouseDown = this.minecraft.mouseHandler.isLeftPressed();
+        boolean isMouseDown = LOTRMenuBaseScreen.isLeftButtonDown();
         int i1 = mouseX - this.guiLeft;
         int j1 = mouseY - this.guiTop;
         this.mouseInDiary = this.selectedMiniquest != null && i1 >= DIARY_X && i1 < DIARY_X + DIARY_WIDTH

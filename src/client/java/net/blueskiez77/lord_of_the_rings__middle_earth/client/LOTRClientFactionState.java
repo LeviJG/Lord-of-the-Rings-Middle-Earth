@@ -38,10 +38,7 @@ public final class LOTRClientFactionState {
         ClientPlayNetworking.registerGlobalReceiver(LOTRAlignmentZonesPayload.TYPE,
                 (payload, context) -> context.client().execute(() -> LOTRLevelData.enableAlignmentZones = payload.enabled()));
         ClientPlayNetworking.registerGlobalReceiver(LOTRFactionRelationsPayload.TYPE,
-                (payload, context) -> context.client().execute(() -> {
-                    LOTRFactionRelations.overrideMap.clear();
-                    LOTRFactionRelations.overrideMap.putAll(payload.overrides());
-                }));
+                (payload, context) -> LOTRFactionRelations.setOverrides(payload.overrides()));
     }
 
     public static LOTRBrokenPledgePayload get() {

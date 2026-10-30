@@ -97,7 +97,7 @@ public class LOTRMordorOrcSpiderKeeperEntity extends LOTRMordorOrcEntity impleme
             spider.setSpiderScale(3);
             if (server.noCollision(spider)) {
                 spider.finalizeSpawn(level, difficulty, EntitySpawnReason.JOCKEY, null);
-                server.addFreshEntity(spider);
+                server.addFreshEntityWithPassengers(spider);
                 startRiding(spider, true, false);
             }
         }

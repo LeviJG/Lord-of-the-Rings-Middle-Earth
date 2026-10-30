@@ -3,6 +3,9 @@ package net.blueskiez77.lord_of_the_rings__middle_earth.common.block;
 import java.util.List;
 
 import net.blueskiez77.lord_of_the_rings__middle_earth.LOTRMod;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRCombatItems;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRMaterialItems;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRToolItems;
 
 import net.fabricmc.fabric.api.registry.CompostableRegistry;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
@@ -12,6 +15,7 @@ import net.fabricmc.fabric.api.registry.TillableBlockRegistry;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -134,7 +138,8 @@ public final class LOTRBlockBehaviours {
     }
 
     // Vanilla burn times, in ticks: anything wooden 300, wooden slabs 150,
-    // wooden doors 200, buttons and saplings 100.
+    // wooden doors 200, buttons and saplings 100; then the mod's own
+    // (LOTREventHandler.getBurnTime).
     private static void fuel() {
         FuelValueEvents.BUILD.register((builder, context) -> {
             LOTRBlocks.ALL_PLANKS.forEach(b -> builder.add(b, 300));
@@ -169,6 +174,14 @@ public final class LOTRBlockBehaviours {
                     builder.add(plate, 300);
                 }
             });
+
+            builder.add(LOTRMaterialItems.DURNOR, 600);
+            builder.add(LOTRBuildingBlocks.NAURITE_BLOCK, 6000);
+            builder.add(LOTRMaterialItems.MALLORN_STICK, 100);
+            List.of(LOTRToolItems.MALLORN_SHOVEL, LOTRToolItems.MALLORN_PICKAXE, LOTRToolItems.MALLORN_AXE,
+                    LOTRToolItems.MALLORN_HOE, LOTRCombatItems.MALLORN_SWORD).forEach(item -> builder.add(item, 200));
+            List.of(Items.SUGAR_CANE, LOTRDecorationBlocks.REEDS.asItem(), LOTRDecorationBlocks.DRIED_REEDS.asItem(),
+                    LOTRDecorationBlocks.CORN_STALK.asItem()).forEach(item -> builder.add(item, 100));
         });
     }
 

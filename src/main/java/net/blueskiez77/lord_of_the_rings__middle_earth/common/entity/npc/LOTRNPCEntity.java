@@ -1270,7 +1270,7 @@ public abstract class LOTRNPCEntity extends PathfinderMob implements RangedAttac
             return;
         }
         mount.finalizeSpawn(accessor, accessor.getCurrentDifficultyAt(mount.blockPosition()), EntitySpawnReason.JOCKEY, null);
-        accessor.addFreshEntity(mount);
+        accessor.addFreshEntityWithPassengers(mount);
         startRiding(mount, true, false);
         if (mount instanceof LOTRNPCMount npcMount && !(mount instanceof LOTRNPCEntity)) {
             setRidingHorse(true);

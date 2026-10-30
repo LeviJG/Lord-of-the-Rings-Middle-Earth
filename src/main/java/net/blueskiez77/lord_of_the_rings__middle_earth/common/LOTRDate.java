@@ -158,11 +158,12 @@ public final class LOTRDate {
                 return new Date(this.year, this.month, this.monthDate);
             }
 
+            /** decrement: the day before, back into the last month from its first (the original went on to a day 0). */
             public Date decrement() {
                 int newYear = this.year;
                 Month newMonth = this.month;
                 int newDate = this.monthDate;
-                if (--newDate < 0) {
+                if (--newDate < 1) {
                     int monthID = newMonth.ordinal();
                     if (--monthID < 0) {
                         monthID = Month.values().length - 1;

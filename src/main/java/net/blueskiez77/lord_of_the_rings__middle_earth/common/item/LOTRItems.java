@@ -8,8 +8,17 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.LOTRLionRug
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.LOTRGiraffeRugEntity;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.LOTRRugBaseEntity;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.animal.LOTRBearEntity;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.Level;
+import java.util.Arrays;
+import java.util.Objects;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import net.blueskiez77.lord_of_the_rings__middle_earth.LOTRMod;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRCropBlock;
@@ -228,7 +237,7 @@ public final class LOTRItems {
      * the damage passed plus the material's own, and the speed as given.
      */
     static Item.Properties dagger(ToolMaterial material, float damage) {
-        java.util.Objects.requireNonNull(DAGGER_REACH_ID, "DAGGER_REACH_ID");
+        Objects.requireNonNull(DAGGER_REACH_ID, "DAGGER_REACH_ID");
         float attackDamage = damage + material.attackDamageBonus();
         ItemAttributeModifiers attributes = ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE,
@@ -259,7 +268,7 @@ public final class LOTRItems {
     // nothing. Swing speeds are vanilla's for each kind of tool. Mining speed,
     // tier and durability come from the material.
 
-    static final net.minecraft.tags.TagKey<Block> MATTOCK_MINEABLE =
+    static final TagKey<Block> MATTOCK_MINEABLE =
             LOTRBlockTags.MATTOCK_MINEABLE;
 
     // ---- tabFood, top to bottom. ----
@@ -271,7 +280,7 @@ public final class LOTRItems {
     /** A drink: one to a stack, drunk rather than eaten, in a mug unless moved to another vessel. */
     static Item.Properties drink(boolean brewable) {
         Item.Properties properties = new Item.Properties().stacksTo(1)
-                .component(DataComponents.CONSUMABLE, net.minecraft.world.item.component.Consumables.DEFAULT_DRINK)
+                .component(DataComponents.CONSUMABLE, Consumables.DEFAULT_DRINK)
                 .component(LOTRDataComponents.VESSEL, LOTRVessel.MUG);
         return brewable ? properties.component(LOTRDataComponents.DRINK_STRENGTH, 0) : properties;
     }
@@ -343,7 +352,7 @@ public final class LOTRItems {
      * is this plus one more level.
      */
     static Item.Properties warhammer(ToolMaterial material, float damage) {
-        java.util.Objects.requireNonNull(WARHAMMER_KNOCKBACK_ID, "WARHAMMER_KNOCKBACK_ID");
+        Objects.requireNonNull(WARHAMMER_KNOCKBACK_ID, "WARHAMMER_KNOCKBACK_ID");
         float attackDamage = damage + material.attackDamageBonus();
         float speedModifier = (float) (WARHAMMER_ATTACK_SPEED - 4.0);
         return new Item.Properties()
@@ -399,7 +408,7 @@ public final class LOTRItems {
      * outright if the item declares no repair items at all.
      */
     static Item.Properties bow(ToolMaterial material,
-            net.minecraft.tags.TagKey<Item> repairs) {
+            TagKey<Item> repairs) {
         return new Item.Properties()
                 .durability((int) (material.durability() * 1.5f))
                 .enchantable(1 + material.enchantmentValue() / 5)
@@ -415,29 +424,29 @@ public final class LOTRItems {
      */
     @SafeVarargs
     static Item registerMountArmor(String name, ArmorMaterial material,
-                                   java.util.function.Supplier<net.minecraft.world.entity.EntityType<?>>... mounts) {
-        int defense = material.defense().getOrDefault(net.minecraft.world.item.equipment.ArmorType.CHESTPLATE, 0)
-                + material.defense().getOrDefault(net.minecraft.world.item.equipment.ArmorType.LEGGINGS, 0);
+                                   Supplier<EntityType<?>>... mounts) {
+        int defense = material.defense().getOrDefault(ArmorType.CHESTPLATE, 0)
+                + material.defense().getOrDefault(ArmorType.LEGGINGS, 0);
         Identifier modifierId = Identifier.withDefaultNamespace("armor.body");
-        net.minecraft.world.item.component.ItemAttributeModifiers attributes =
-                net.minecraft.world.item.component.ItemAttributeModifiers.builder()
-                        .add(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR,
-                                new net.minecraft.world.entity.ai.attributes.AttributeModifier(modifierId, defense,
-                                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
-                                net.minecraft.world.entity.EquipmentSlotGroup.BODY)
+        ItemAttributeModifiers attributes =
+                ItemAttributeModifiers.builder()
+                        .add(Attributes.ARMOR,
+                                new AttributeModifier(modifierId, defense,
+                                        AttributeModifier.Operation.ADD_VALUE),
+                                EquipmentSlotGroup.BODY)
                         .build();
         return register(name, LOTRModifiableItem::new, new Item.Properties()
                 .stacksTo(1)
                 .attributes(attributes)
-                .component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
-                        net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.BODY)
-                                .setEquipSound(net.minecraft.sounds.SoundEvents.HORSE_ARMOR)
-                                .setAllowedEntities(java.util.Arrays.stream(mounts)
-                                        .map(java.util.function.Supplier::get)
-                                        .toArray(net.minecraft.world.entity.EntityType<?>[]::new))
+                .component(DataComponents.EQUIPPABLE,
+                        Equippable.builder(EquipmentSlot.BODY)
+                                .setEquipSound(SoundEvents.HORSE_ARMOR)
+                                .setAllowedEntities(Arrays.stream(mounts)
+                                        .map(Supplier::get)
+                                        .toArray(EntityType<?>[]::new))
                                 .setDamageOnHurt(false)
                                 .setCanBeSheared(true)
-                                .setShearingSound(net.minecraft.sounds.SoundEvents.HORSE_ARMOR_UNEQUIP)
+                                .setShearingSound(SoundEvents.HORSE_ARMOR_UNEQUIP)
                                 .build()));
     }
 
@@ -451,14 +460,14 @@ public final class LOTRItems {
     static Item registerHorseArmor(String name, ArmorMaterial material) {
         return register(name, LOTRModifiableItem::new, new Item.Properties()
                 .horseArmor(material)
-                .component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
-                        net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.BODY)
-                                .setEquipSound(net.minecraft.sounds.SoundEvents.HORSE_ARMOR)
+                .component(DataComponents.EQUIPPABLE,
+                        Equippable.builder(EquipmentSlot.BODY)
+                                .setEquipSound(SoundEvents.HORSE_ARMOR)
                                 .setAsset(material.assetId())
                                 .setAllowedEntities(LOTREntities.HORSE)
                                 .setDamageOnHurt(false)
                                 .setCanBeSheared(true)
-                                .setShearingSound(net.minecraft.sounds.SoundEvents.HORSE_ARMOR_UNEQUIP)
+                                .setShearingSound(SoundEvents.HORSE_ARMOR_UNEQUIP)
                                 .build()));
     }
 
@@ -498,8 +507,8 @@ public final class LOTRItems {
 
     static Item.Properties polearm(ToolMaterial material, float damage,
             double attackSpeed, double reach, double knockback, double movement) {
-        java.util.Objects.requireNonNull(POLEARM_REACH_ID, "POLEARM_REACH_ID");
-        java.util.Objects.requireNonNull(POLEARM_KNOCKBACK_ID, "POLEARM_KNOCKBACK_ID");
+        Objects.requireNonNull(POLEARM_REACH_ID, "POLEARM_REACH_ID");
+        Objects.requireNonNull(POLEARM_KNOCKBACK_ID, "POLEARM_KNOCKBACK_ID");
         ItemAttributeModifiers.Builder attributes = ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE,
                         new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, damage - 1.0,
@@ -520,7 +529,7 @@ public final class LOTRItems {
                     EquipmentSlotGroup.MAINHAND);
         }
         if (movement != 0.0) {
-            java.util.Objects.requireNonNull(LANCE_MOVEMENT_ID, "LANCE_MOVEMENT_ID");
+            Objects.requireNonNull(LANCE_MOVEMENT_ID, "LANCE_MOVEMENT_ID");
             attributes.add(Attributes.MOVEMENT_SPEED,
                     new AttributeModifier(LANCE_MOVEMENT_ID, movement,
                             AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),

@@ -4,11 +4,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.blueskiez77.lord_of_the_rings__middle_earth.LOTRMod;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.LOTRAchievementToast;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.LOTRConquestToast;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.LOTRJazzMusic;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.fellowship.LOTRClientFellowships;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRAnvilScreen;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRBarrelScreen;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRBeaconScreen;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRBrandingIronScreen;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRCarvedSignEditScreen;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRChestWithPouchScreen;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRCoinCountDisplay;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRCoinExchangeScreen;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRCraftingScreen;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRDaleCrackerScreen;
@@ -25,8 +31,13 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRHornSelect
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRMainMenuScreen;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRMessageScreen;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRMillstoneScreen;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRNPCHeadRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRNPCMountInventoryScreen;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRNPCRespawnerScreen;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRPouchRestockButton;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRPouchScreen;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRRedBookScreen;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRShieldPreviewRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRSquadronItemScreen;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRTradeInteractScreen;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRTradeScreen;
@@ -35,15 +46,27 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRUnitTradeS
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRUnsmelteryScreen;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.hud.LOTRAlignmentHud;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.hud.LOTRAlignmentTicker;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.hud.LOTRBannerRepossessHud;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.hud.LOTRCompassRenderer;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.hud.LOTRDateHud;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.hud.LOTREnvironmentOverlayHud;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.hud.LOTRExperienceBarHud;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.hud.LOTRInvasionHud;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.hud.LOTRMiniQuestTrackerHud;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.hud.LOTRSpiderClimbHud;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.map.LOTRClientConquest;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.map.LOTRClientCustomWaypoints;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.map.LOTRClientFastTravel;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.map.LOTRClientMap;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.particle.LOTRDeadMarshFaceParticle;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.particle.LOTRParticleProviders;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.quest.LOTRClientMiniQuests;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRAlignmentBonusRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRAnimalJarRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRAnimalJarSpecialRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRArmorRenderers;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRAurochsRenderer;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRBalrogRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRBannerRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRBarrelBoatRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRBearRenderer;
@@ -58,18 +81,21 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRDartRen
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRDeerRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRDikDikRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRElvenBladeItemModel;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRElvenPortalRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTREntJarRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRFallenLeavesPlugin;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRFlamingoRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRGandalfFireballRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRGemsbokRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRHatFeatherTint;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRInvasionSpawnerRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRItemModelProperties;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRIthildinDoorRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRKebabStandRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRLionRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRMarshWraithBallRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRMidgesRenderer;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRMorgulPortalRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRMountRenderers;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRMugRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRNPCRespawnerRenderer;
@@ -79,23 +105,30 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRPlateFa
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRPlateHeadRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRPlateRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRPoisonedArrowRenderer;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRPortalRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRRandomSkins;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRRugRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRScorpionRenderer;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRShieldDesignRenderer;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRShieldLayer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRSmokeRingRenderer;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRMossyMordorRockModel;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRSnowyStoneModel;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRSpiderRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRStoneTrollRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRSwanRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRSwordCommandMarkerRenderer;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRTableOfCommandItemRenderer;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRTableOfCommandRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRTermiteRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRThrowingAxeRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRThrownRockRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRThrownTridentRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRTraderRespawnRenderer;
-import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRInvasionSpawnerRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRTrollTotemRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRUnsmelteryRenderer;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRUtumnoPortalRenderer;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRUtumnoReturnPortalRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRWargRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRWeaponRackRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.ctm.LOTRConnectedBorderPlugin;
@@ -131,6 +164,12 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.npc.LOTRSke
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.npc.LOTRSpeechClient;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.npc.LOTRTauredainRenderer;
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.render.npc.LOTRTrollRenderer;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.sound.LOTRMusic;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.world.LOTRAmbienceClient;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.world.LOTRBiomeColoursClient;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.world.LOTREnvironmentClient;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.world.LOTRPortalsClient;
+import net.blueskiez77.lord_of_the_rings__middle_earth.client.world.LOTRUtumnoClient;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.LOTRGuiMessageTypes;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRBeaconBlock;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRBlocks;
@@ -149,6 +188,8 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRBrandingI
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRCommandHornItem;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRItemOwnership;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRPoisonedDrinks;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRRangedWeapons;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRRedBookItem;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRTooltipItem;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.network.LOTRHiredPayloads;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.network.LOTRMenuPayloads;
@@ -162,6 +203,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -176,11 +218,15 @@ import net.minecraft.client.renderer.entity.FallingBlockRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.TntRenderer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -197,17 +243,36 @@ public class LOTRModClient implements ClientModInitializer {
         // The main menu's buttons are laid out after other mods' (Mod Menu's) changes to the title screen.
         LOTRMainMenuScreen.init(Identifier.fromNamespaceAndPath(LOTRMod.NAMESPACE, "after_other_mods"));
 
+        initModelsAndParticles();
+        registerTooltips();
+        registerBlockColours();
+        registerBlockEntityRenderers();
+        registerEntityRenderers();
+        registerGuiRenderers();
+        registerScreenOpeners();
+        registerHornSelectScreen();
+        initClientSystems();
+        registerMenuScreens();
+        registerPayloadReceivers();
+        registerBeaconScreen();
+    }
+
+    /** Model loading plugins, item model properties and particle providers. */
+    private static void initModelsAndParticles() {
         LOTRConnectedBorderPlugin.init();
         LOTRFallenLeavesPlugin.init();
         LOTRHatFeatherTint.init();
         LOTRParticleProviders.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.particle.LOTRDeadMarshFaceParticle.init();
+        LOTRDeadMarshFaceParticle.init();
         LOTRMallornEntClient.init();
 
         // lotr:sneaking and lotr:swinging, which the pikes' item models pose by.
         LOTRItemModelProperties.init();
         LOTRElvenBladeItemModel.init();
+    }
 
+    /** The tooltip lines the mod adds to items, in the original's order. */
+    private static void registerTooltips() {
         // The mod's items' own tooltip lines (their addInformation), put
         // straight under the name where appendHoverText would have -- that
         // method is deprecated in 26.2. A hidden tooltip stays hidden.
@@ -259,7 +324,10 @@ public class LOTRModClient implements ClientModInitializer {
                 lines.add(Component.translatable("item.lotr.generic.stolenWanted", IPickpocketable.Helper.getWanter(stack)));
             }
         });
+    }
 
+    /** Biome tints for the mod's blocks. */
+    private static void registerBlockColours() {
         // The tall grasses are greyscale sprites tinted by biome, the way
         // LOTRBlockTallGrass.colorMultiplier returned getBiomeGrassColor. Their
         // block models put tintindex 0 on the grass cross only, so the flower,
@@ -270,11 +338,13 @@ public class LOTRModClient implements ClientModInitializer {
         BlockColorRegistry.register(List.of(BlockTintSources.grass()),
                 LOTRPottedPlants.POTTED.get(LOTRDecorationBlocks.CLOVER),
                 LOTRPottedPlants.POTTED.get(LOTRDecorationBlocks.FOUR_LEAF_CLOVER));
+    }
 
-        // Block entity renderers, for the two things that cannot be baked into
-        // a static model. The ithildin engraving's brightness depends on the
-        // player's distance and the time of day; LOTRClientProxy bound it the
-        // same way.
+    /** Block entity renderers, and the armour models with extra geometry. */
+    private static void registerBlockEntityRenderers() {
+        // Block entity renderers, for what cannot be baked into a static model. The
+        // ithildin engraving's brightness depends on the player's distance and the
+        // time of day; LOTRClientProxy bound it the same way.
         BlockEntityRenderers.register(
                 LOTRBlockEntities.DWARVEN_DOOR, LOTRIthildinDoorRenderer::new);
 
@@ -290,18 +360,18 @@ public class LOTRModClient implements ClientModInitializer {
 
         // LOTRRenderCommandTable: the map on the Table of Command's top.
         BlockEntityRenderers.register(
-                LOTRBlockEntities.TABLE_OF_COMMAND, net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRTableOfCommandRenderer::new);
+                LOTRBlockEntities.TABLE_OF_COMMAND, LOTRTableOfCommandRenderer::new);
 
         // The built portals' surfaces: the elven portal's starry depths, the Morgul portal's glow.
         BlockEntityRenderers.register(LOTRBlockEntities.ELVEN_PORTAL,
-                net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRElvenPortalRenderer::new);
+                LOTRElvenPortalRenderer::new);
         BlockEntityRenderers.register(LOTRBlockEntities.MORGUL_PORTAL,
-                net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRMorgulPortalRenderer::new);
+                LOTRMorgulPortalRenderer::new);
         // Utumno's: the darkness at the bottom of the entrance, and the shaft of light out.
         BlockEntityRenderers.register(LOTRBlockEntities.UTUMNO_PORTAL,
-                net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRUtumnoPortalRenderer::new);
+                LOTRUtumnoPortalRenderer::new);
         BlockEntityRenderers.register(LOTRBlockEntities.UTUMNO_RETURN_PORTAL,
-                net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRUtumnoReturnPortalRenderer::new);
+                LOTRUtumnoReturnPortalRenderer::new);
 
         // The unsmeltery's cauldron, which sways while it works.
         BlockEntityRenderers.register(
@@ -334,9 +404,23 @@ public class LOTRModClient implements ClientModInitializer {
         BlockEntityRenderers.register(
                 LOTRBlockEntities.BANNER, LOTRBannerRenderer::new);
 
+        // tabFood's blocks that draw more than a model can: a drink set down in
+        // its vessel, and the food piled on a plate.
+        BlockEntityRenderers.register(LOTRBlockEntities.MUG,
+                LOTRMugRenderer::new);
+        BlockEntityRenderers.register(LOTRBlockEntities.PLATE,
+                LOTRPlateRenderer::new);
+
+        // Carved signs: the lettering in the world.
+        BlockEntityRenderers.register(LOTRBlockEntities.CARVED_SIGN,
+                LOTRCarvedSignRenderer::new);
+    }
+
+    /** Entity renderers and render layers. */
+    private static void registerEntityRenderers() {
         // Boss trophies: the chieftain's skulls and the mallorn ent's trunk.
         EntityRenderers.register(LOTREntities.BOSS_TROPHY, LOTRBossTrophyRenderer::new);
-        EntityRenderers.register(LOTREntities.PORTAL, net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRPortalRenderer::new);
+        EntityRenderers.register(LOTREntities.PORTAL, LOTRPortalRenderer::new);
 
         // The orc bomb rides on vanilla's TNT renderer: it draws the block
         // state the entity carries, which is the bomb block, so the swelling
@@ -402,9 +486,6 @@ public class LOTRModClient implements ClientModInitializer {
         EntityRenderers.register(LOTREntities.TRADER_RESPAWN, LOTRTraderRespawnRenderer::new);
         EntityRenderers.register(LOTREntities.INVASION_SPAWNER, LOTRInvasionSpawnerRenderer::new);
         EntityRenderers.register(LOTREntities.NPC_RESPAWNER, LOTRNPCRespawnerRenderer::new);
-        LOTRBrandingIronItem.openScreen = () -> Minecraft.getInstance().setScreenAndShow(new LOTRBrandingIronScreen());
-        LOTRNPCRespawnerEntity.clientCreative = () -> Minecraft.getInstance().player != null
-                && Minecraft.getInstance().player.isCreative();
         EntityRenderers.register(LOTREntities.HOBBIT, LOTRHobbitRenderer::new);
         EntityRenderers.register(LOTREntities.HOBBIT_BARTENDER, LOTRHobbitRenderer.trader("outfit_bartender"));
         EntityRenderers.register(LOTREntities.HOBBIT_BOUNDER, LOTRHobbitRenderer::new);
@@ -796,8 +877,8 @@ public class LOTRModClient implements ClientModInitializer {
         EntityRenderers.register(LOTREntities.UTUMNO_ICE_WARG, LOTRWargRenderer::new);
         EntityRenderers.register(LOTREntities.UTUMNO_OBSIDIAN_WARG, LOTRWargRenderer::new);
         EntityRenderers.register(LOTREntities.UTUMNO_FIRE_WARG, LOTRWargRenderer::new);
-        EntityRenderers.register(LOTREntities.UTUMNO_ICE_SPIDER, net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRSpiderRenderer::utumnoIce);
-        EntityRenderers.register(LOTREntities.BALROG, net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRBalrogRenderer::new);
+        EntityRenderers.register(LOTREntities.UTUMNO_ICE_SPIDER, LOTRSpiderRenderer::utumnoIce);
+        EntityRenderers.register(LOTREntities.BALROG, LOTRBalrogRenderer::new);
         EntityRenderers.register(LOTREntities.TORMENTED_ELF, LOTRElfRenderer::new);
         EntityRenderers.register(LOTREntities.UTUMNO_TROLL, LOTRTrollRenderer.of(LOTRTrollRenderer.Kind.UTUMNO_TROLL));
         EntityRenderers.register(LOTREntities.UTUMNO_SNOW_TROLL, LOTRTrollRenderer.of(LOTRTrollRenderer.Kind.SNOW_TROLL));
@@ -807,13 +888,48 @@ public class LOTRModClient implements ClientModInitializer {
         EntityRenderers.register(LOTREntities.ANGMAR_WARG_BOMBARDIER, LOTRWargRenderer::new);
         EntityRenderers.register(LOTREntities.URUK_WARG, LOTRWargRenderer::new);
         EntityRenderers.register(LOTREntities.URUK_WARG_BOMBARDIER, LOTRWargRenderer::new);
-        LOTRRandomSkins.init();
-        LOTRSpeechClient.init();
         EntityRenderers.register(LOTREntities.FALLING_TREASURE,
                 FallingBlockRenderer::new);
         EntityRenderers.register(LOTREntities.GANDALF_FIREBALL,
                 LOTRGandalfFireballRenderer::new);
+        // A thrown plate, drawn as the plate itself, spinning.
+        EntityRenderers.register(LOTREntities.PLATE,
+                LOTRPlateEntityRenderer::new);
+        EntityRenderers.register(LOTREntities.ALIGNMENT_BONUS, LOTRAlignmentBonusRenderer::new);
+        EntityRenderers.register(LOTREntities.SWORD_COMMAND_MARKER, LOTRSwordCommandMarkerRenderer::new);
 
+        // LOTRRenderPlayer.preRenderSpecials: a player's chosen shield.
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register(
+                (entityType, renderer, helper, context) -> {
+                    if (entityType == EntityTypes.PLAYER
+                            && renderer instanceof AvatarRenderer<?> avatar) {
+                        helper.register(new LOTRShieldLayer<>(avatar));
+                    }
+                });
+    }
+
+    /** Picture-in-picture renderers for screens: the shield preview, NPC heads, the compass. */
+    private static void registerGuiRenderers() {
+        PictureInPictureRendererRegistry.register(
+                context -> new LOTRShieldPreviewRenderer());
+        PictureInPictureRendererRegistry.register(
+                context -> new LOTRNPCHeadRenderer());
+        PictureInPictureRendererRegistry.register(context -> new LOTRCompassRenderer());
+    }
+
+    /** Screens that common code opens through a hook, so no client class reaches it. */
+    private static void registerScreenOpeners() {
+        LOTRBrandingIronItem.openScreen = () -> Minecraft.getInstance().setScreenAndShow(new LOTRBrandingIronScreen());
+        LOTRNPCRespawnerEntity.clientCreative = () -> Minecraft.getInstance().player != null
+                && Minecraft.getInstance().player.isCreative();
+        LOTRRedBookItem.openScreen = () -> Minecraft.getInstance()
+                .setScreenAndShow(new LOTRRedBookScreen());
+        LOTRRedBookItem.activeQuests = () ->
+                LOTRClientMiniQuests.getActiveMiniQuests().size();
+    }
+
+    /** The Horn of Command's selection screen. */
+    private static void registerHornSelectScreen() {
         // A plain Horn of Command opens its selection screen instead of being
         // blown. Opened client-side, the way the beacon's naming dialog is, so
         // no client class leaks into the common source set; the choice travels
@@ -821,7 +937,7 @@ public class LOTRModClient implements ClientModInitializer {
         UseItemCallback.EVENT.register((player, level, hand) -> {
             ItemStack held = player.getItemInHand(hand);
             // Main hand only: the choice is applied to the main-hand item.
-            if (level.isClientSide() && hand == net.minecraft.world.InteractionHand.MAIN_HAND
+            if (level.isClientSide() && hand == InteractionHand.MAIN_HAND
                     && held.getItem() instanceof LOTRCommandHornItem
                     && LOTRCommandHornItem.getMode(held) == LOTRCommandHornItem.Mode.SELECT) {
                 Minecraft.getInstance().setScreenAndShow(new LOTRHornSelectScreen(held));
@@ -829,80 +945,65 @@ public class LOTRModClient implements ClientModInitializer {
             }
             return InteractionResult.PASS;
         });
+    }
 
-        // tabFood's blocks that draw more than a model can: a drink set down in
-        // its vessel, and the food piled on a plate.
-        BlockEntityRenderers.register(LOTRBlockEntities.MUG,
-                LOTRMugRenderer::new);
-        BlockEntityRenderers.register(LOTRBlockEntities.PLATE,
-                LOTRPlateRenderer::new);
-        // A thrown plate, drawn as the plate itself, spinning.
-        EntityRenderers.register(LOTREntities.PLATE,
-                LOTRPlateEntityRenderer::new);
+    /** Each client system's own setup, in the order their HUD layers and events must go. */
+    private static void initClientSystems() {
+        LOTRRandomSkins.init();
+        LOTRSpeechClient.init();
         // A plate worn in the helmet slot.
         LOTRPlateHeadRenderer.init();
         // LOTRTickHandlerClient: nausea drags the view about.
         LOTRDrunkCamera.init();
         LOTRAnimalJarSpecialRenderer.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRTableOfCommandItemRenderer.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRShieldDesignRenderer.init();
-        net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry.register(
-                context -> new net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRShieldPreviewRenderer());
+        LOTRTableOfCommandItemRenderer.init();
+        LOTRShieldDesignRenderer.init();
         LOTRSnowyStoneModel.init();
+        LOTRMossyMordorRockModel.init();
         LOTRNaturalBlockModel.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.fellowship.LOTRClientFellowships.init();
+        LOTRClientFellowships.init();
         // Mini-quests: the client's record of them, their offers and markers, the red book and the tracker.
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.quest.LOTRClientMiniQuests.init();
-        // Pouches: their window, their window against a chest, and the restock button.
-        MenuScreens.register(net.blueskiez77.lord_of_the_rings__middle_earth.common.inventory.LOTRMenus.POUCH,
-                net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRPouchScreen::new);
-        MenuScreens.register(net.blueskiez77.lord_of_the_rings__middle_earth.common.inventory.LOTRMenus.CHEST_WITH_POUCH,
-                net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRChestWithPouchScreen::new);
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRPouchRestockButton.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.hud.LOTRMiniQuestTrackerHud.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.hud.LOTRDateHud.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.hud.LOTRInvasionHud.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.map.LOTRClientFastTravel.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.map.LOTRClientMap.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.world.LOTREnvironmentClient.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.world.LOTRBiomeColoursClient.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.world.LOTRAmbienceClient.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.map.LOTRClientCustomWaypoints.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.LOTRJazzMusic.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.LOTRAchievementToast.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.LOTRConquestToast.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.map.LOTRClientConquest.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.sound.LOTRMusic.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRCoinCountDisplay.init();
-        net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry.register(
-                context -> new net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRNPCHeadRenderer());
-        net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRRedBookItem.openScreen = () -> Minecraft.getInstance()
-                .setScreenAndShow(new net.blueskiez77.lord_of_the_rings__middle_earth.client.gui.LOTRRedBookScreen());
-        net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRRedBookItem.activeQuests = () ->
-                net.blueskiez77.lord_of_the_rings__middle_earth.client.quest.LOTRClientMiniQuests.getActiveMiniQuests().size();
-        // LOTRRenderPlayer.preRenderSpecials: a player's chosen shield.
-        net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register(
-                (entityType, renderer, helper, context) -> {
-                    if (entityType == net.minecraft.world.entity.EntityTypes.PLAYER
-                            && renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
-                        helper.register(new net.blueskiez77.lord_of_the_rings__middle_earth.client.render.LOTRShieldLayer<>(avatar));
-                    }
-                });
+        LOTRClientMiniQuests.init();
+        // The pouches' restock button.
+        LOTRPouchRestockButton.init();
+        LOTRMiniQuestTrackerHud.init();
+        LOTRDateHud.init();
+        LOTRInvasionHud.init();
+        LOTRClientFastTravel.init();
+        LOTRClientMap.init();
+        LOTREnvironmentClient.init();
+        LOTRBiomeColoursClient.init();
+        LOTRAmbienceClient.init();
+        LOTRClientCustomWaypoints.init();
+        LOTRJazzMusic.init();
+        LOTRAchievementToast.init();
+        LOTRConquestToast.init();
+        LOTRClientConquest.init();
+        LOTRMusic.init();
+        LOTRCoinCountDisplay.init();
         LOTRScrapTraderMisbehaviour.init();
         LOTRClientFactionState.init();
 
-        // Carved signs: the lettering in the world, and the screen a chisel opens.
-        BlockEntityRenderers.register(LOTRBlockEntities.CARVED_SIGN,
-                LOTRCarvedSignRenderer::new);
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(
-                LOTROpenSignEditorPayload.TYPE, (payload, context) ->
-                        context.client().execute(() -> {
-                            Minecraft client = context.client();
-                            if (client.level != null && client.level.getBlockEntity(payload.pos())
-                                    instanceof LOTRCarvedSignBlockEntity sign) {
-                                client.setScreenAndShow(new LOTRCarvedSignEditScreen(sign));
-                            }
-                        }));
+        // The LOTR menu's key.
+        LOTRKeyBindings.register();
+        LOTRAlignmentTicker.init();
+        LOTRAlignmentHud.init();
+        LOTRPlateFallingInfo.init();
+        LOTREnvironmentOverlayHud.init();
+        LOTRPortalsClient.init();
+        LOTRUtumnoClient.init();
+        LOTRSpiderClimbHud.init();
+        LOTRExperienceBarHud.init();
+        LOTRBannerRepossessHud.init();
+    }
+
+    /** The container screens. */
+    private static void registerMenuScreens() {
+        // Pouches: their window, and their window against a chest.
+        MenuScreens.register(LOTRMenus.POUCH,
+                LOTRPouchScreen::new);
+        MenuScreens.register(LOTRMenus.CHEST_WITH_POUCH,
+                LOTRChestWithPouchScreen::new);
 
         MenuScreens.register(LOTRMenus.BARREL,
                 LOTRBarrelScreen::new);
@@ -923,11 +1024,24 @@ public class LOTRModClient implements ClientModInitializer {
         MenuScreens.register(LOTRMenus.NPC_MOUNT_INVENTORY, LOTRNPCMountInventoryScreen::new);
         MenuScreens.register(LOTRMenus.GOLLUM, LOTRGollumScreen::new);
 
-        // The LOTR menu: its key, and the one-time messages (LOTRPacketMessage).
-        LOTRKeyBindings.register();
-        LOTRAlignmentTicker.init();
-        LOTRAlignmentHud.init();
-        LOTRPlateFallingInfo.init();
+        for (LOTRCraftingTable table : LOTRCraftingTable.values()) {
+            MenuScreens.register(LOTRMenus.forTable(table), LOTRCraftingScreen::new);
+        }
+    }
+
+    /** What the client does with the server's payloads. */
+    private static void registerPayloadReceivers() {
+        // Carved signs: the screen a chisel opens.
+        ClientPlayNetworking.registerGlobalReceiver(
+                LOTROpenSignEditorPayload.TYPE, (payload, context) ->
+                        context.client().execute(() -> {
+                            Minecraft client = context.client();
+                            if (client.level != null && client.level.getBlockEntity(payload.pos())
+                                    instanceof LOTRCarvedSignBlockEntity sign) {
+                                client.setScreenAndShow(new LOTRCarvedSignEditScreen(sign));
+                            }
+                        }));
+
         ClientPlayNetworking.registerGlobalReceiver(LOTRRespawnerPayloads.Open.TYPE, (payload, context) ->
                 context.client().execute(() -> {
                     if (context.client().level != null && context.client().level.getEntity(payload.entityId())
@@ -936,25 +1050,24 @@ public class LOTRModClient implements ClientModInitializer {
                         context.client().setScreenAndShow(new LOTRNPCRespawnerScreen(spawner));
                     }
                 }));
-        LOTREnvironmentOverlayHud.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.world.LOTRPortalsClient.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.world.LOTRUtumnoClient.init();
-        LOTRSpiderClimbHud.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.hud.LOTRExperienceBarHud.init();
-        net.blueskiez77.lord_of_the_rings__middle_earth.client.hud.LOTRBannerRepossessHud.init();
-        PictureInPictureRendererRegistry.register(context -> new LOTRCompassRenderer());
-        EntityRenderers.register(LOTREntities.ALIGNMENT_BONUS, LOTRAlignmentBonusRenderer::new);
-        EntityRenderers.register(LOTREntities.SWORD_COMMAND_MARKER, LOTRSwordCommandMarkerRenderer::new);
+
         // LOTRPacketLocationFX SWORD_COMMAND: the marker six blocks above the spot, to fall onto it.
         ClientPlayNetworking.registerGlobalReceiver(LOTRHiredPayloads.SwordCommandFX.TYPE, (payload, context) ->
                 context.client().execute(() -> {
                     var level = context.client().level;
                     if (level != null) {
-                        var marker = LOTREntities.SWORD_COMMAND_MARKER.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+                        var marker = LOTREntities.SWORD_COMMAND_MARKER.create(level, EntitySpawnReason.TRIGGERED);
                         if (marker != null) {
                             marker.setPos(payload.x(), payload.y() + 6.0, payload.z());
                             level.addEntity(marker);
                         }
+                    }
+                }));
+        // LOTRPacketStopItemUse: struck in melee, the player's draw stops here as on the server.
+        ClientPlayNetworking.registerGlobalReceiver(LOTRRangedWeapons.StopItemUsePayload.TYPE, (payload, context) ->
+                context.client().execute(() -> {
+                    if (context.client().player != null) {
+                        context.client().player.stopUsingItem();
                     }
                 }));
         ClientPlayNetworking.registerGlobalReceiver(LOTRMenuPayloads.AlignmentSee.TYPE, (payload, context) ->
@@ -1007,20 +1120,18 @@ public class LOTRModClient implements ClientModInitializer {
                         });
                     }
                 }));
+    }
 
-        for (LOTRCraftingTable table : LOTRCraftingTable.values()) {
-            MenuScreens.register(LOTRMenus.forTable(table), LOTRCraftingScreen::new);
-        }
-
+    /** The beacon's naming screen. */
+    private static void registerBeaconScreen() {
         // The beacon screen has no menu -- it is a naming dialog, like a sign,
         // not a container -- so it cannot go through MenuScreens. Opening it
         // client-side keeps every client class out of the common source set;
         // the name change travels back to the server as LOTRBeaconEditPayload.
         // LOTRBlockBeacon.onBlockActivated: the lighting and quenching cases
-        // return first, and EVERYTHING else falls through to openGui(50). My
-        // first version only opened the screen for an empty hand, so holding a
-        // pickaxe did nothing at all. The two special cases are re-tested here
-        // so the screen does not steal a click that should light or quench.
+        // return first, and whatever else is held falls through to openGui(50).
+        // The two special cases are tested here so the screen does not take a
+        // click that should light or quench.
         UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
             if (!level.isClientSide() || player.isSecondaryUseActive()) {
                 return InteractionResult.PASS;

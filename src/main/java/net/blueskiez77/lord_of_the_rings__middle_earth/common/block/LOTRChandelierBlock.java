@@ -16,6 +16,12 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+/**
+ * LOTRBlockChandelier: hangs under whatever can hold it up -- canBlockStay took fences, walls,
+ * bottom slabs, upright stairs, the orc chain and any face solid underneath, which is what
+ * canSupportCenter answers today -- and falls when that goes. Its four candles burn in the
+ * style's flames (LOTRGlowStyle), light 14.
+ */
 public class LOTRChandelierBlock extends Block {
     public static final MapCodec<LOTRChandelierBlock> CODEC = simpleCodec(
             props -> new LOTRChandelierBlock(LOTRGlowStyle.FLAME, props));

@@ -2,6 +2,7 @@ package net.blueskiez77.lord_of_the_rings__middle_earth.common.inventory;
 
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRPouchItem;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -54,9 +55,9 @@ public class LOTRPouchMenu extends AbstractContainerMenu {
             return;
         }
         if (StringUtils.isBlank(name)) {
-            pouch.remove(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+            pouch.remove(DataComponents.CUSTOM_NAME);
         } else {
-            pouch.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal(name));
+            pouch.set(DataComponents.CUSTOM_NAME, Component.literal(name));
         }
     }
 

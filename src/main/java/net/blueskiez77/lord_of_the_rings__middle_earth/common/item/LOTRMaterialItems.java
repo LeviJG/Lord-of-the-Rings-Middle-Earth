@@ -10,6 +10,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -66,24 +69,24 @@ public final class LOTRMaterialItems {
     public static final Item DURNOR = register("durnor", Item::new, new Item.Properties());
     public static final Item PIPEWEED_LEAF = register("pipeweed_leaf", Item::new, new Item.Properties());
     public static final Item PIPEWEED_SEEDS = register("pipeweed_seeds",
-            props -> new net.minecraft.world.item.BlockItem(LOTRUtilityBlocks.PIPEWEED_CROP, props),
+            props -> new BlockItem(LOTRUtilityBlocks.PIPEWEED_CROP, props),
             new Item.Properties().useItemDescriptionPrefix());
     // LOTRItemDye's six subtypes, one item each. The DYE component is what
     // isItemDye's ore-dictionary test became: sheep, wolf collars and signs take
     // them as vanilla dyes of the same colour, and the c:dyes/<colour> tags let
     // any recipe asking for a dye of that colour accept them.
-    public static final Item YELLOW_DYE = register("yellow_dye", net.minecraft.world.item.DyeItem::new,
-            new Item.Properties().component(DataComponents.DYE, net.minecraft.world.item.DyeColor.YELLOW));
-    public static final Item WHITE_DYE = register("white_dye", net.minecraft.world.item.DyeItem::new,
-            new Item.Properties().component(DataComponents.DYE, net.minecraft.world.item.DyeColor.WHITE));
-    public static final Item BLUEBELL_BLUE = register("bluebell_blue", net.minecraft.world.item.DyeItem::new,
-            new Item.Properties().component(DataComponents.DYE, net.minecraft.world.item.DyeColor.BLUE));
-    public static final Item CLOVER_GREEN = register("clover_green", net.minecraft.world.item.DyeItem::new,
-            new Item.Properties().component(DataComponents.DYE, net.minecraft.world.item.DyeColor.GREEN));
-    public static final Item CHARCOAL_DUST = register("charcoal_dust", net.minecraft.world.item.DyeItem::new,
-            new Item.Properties().component(DataComponents.DYE, net.minecraft.world.item.DyeColor.BLACK));
-    public static final Item BROWN_DYE = register("brown_dye", net.minecraft.world.item.DyeItem::new,
-            new Item.Properties().component(DataComponents.DYE, net.minecraft.world.item.DyeColor.BROWN));
+    public static final Item YELLOW_DYE = register("yellow_dye", DyeItem::new,
+            new Item.Properties().component(DataComponents.DYE, DyeColor.YELLOW));
+    public static final Item WHITE_DYE = register("white_dye", DyeItem::new,
+            new Item.Properties().component(DataComponents.DYE, DyeColor.WHITE));
+    public static final Item BLUEBELL_BLUE = register("bluebell_blue", DyeItem::new,
+            new Item.Properties().component(DataComponents.DYE, DyeColor.BLUE));
+    public static final Item CLOVER_GREEN = register("clover_green", DyeItem::new,
+            new Item.Properties().component(DataComponents.DYE, DyeColor.GREEN));
+    public static final Item CHARCOAL_DUST = register("charcoal_dust", DyeItem::new,
+            new Item.Properties().component(DataComponents.DYE, DyeColor.BLACK));
+    public static final Item BROWN_DYE = register("brown_dye", DyeItem::new,
+            new Item.Properties().component(DataComponents.DYE, DyeColor.BROWN));
     public static final Item MALLORN_STICK = register("mallorn_stick", Item::new, new Item.Properties());
     public static final Item FUR = register("fur", Item::new, new Item.Properties());
     public static final Item EDHELVIR = register("edhelvir", LOTRQuenditeCrystalItem::new, new Item.Properties());
@@ -106,7 +109,7 @@ public final class LOTRMaterialItems {
     public static final Item GEMSBOK_HORN = register("gemsbok_horn", Item::new, new Item.Properties());
     public static final Item BLUE_DWARVEN_STEEL_INGOT = register("blue_dwarven_steel_ingot", Item::new, new Item.Properties());
     public static final Item FLAX_SEEDS = register("flax_seeds",
-            props -> new net.minecraft.world.item.BlockItem(LOTRUtilityBlocks.FLAX_CROP, props),
+            props -> new BlockItem(LOTRUtilityBlocks.FLAX_CROP, props),
             new Item.Properties().useItemDescriptionPrefix());
     public static final Item FLAX = register("flax", Item::new, new Item.Properties());
     public static final Item BLACK_URUK_STEEL_INGOT = register("black_uruk_steel_ingot", Item::new, new Item.Properties());

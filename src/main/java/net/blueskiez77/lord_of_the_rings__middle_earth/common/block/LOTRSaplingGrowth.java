@@ -15,6 +15,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.SaplingBlock;
 
 import org.jspecify.annotations.Nullable;
 
@@ -272,8 +273,8 @@ public final class LOTRSaplingGrowth {
             if (tree.generate(level, random, pos.getX() + match.xOffset(), pos.getY(), pos.getZ() + match.zOffset())) {
                 return true;
             }
-            setSquare(level, pos, match, saplingState.hasProperty(net.minecraft.world.level.block.SaplingBlock.STAGE)
-                    ? saplingState.setValue(net.minecraft.world.level.block.SaplingBlock.STAGE, 0) : saplingState);
+            setSquare(level, pos, match, saplingState.hasProperty(SaplingBlock.STAGE)
+                    ? saplingState.setValue(SaplingBlock.STAGE, 0) : saplingState);
             return false;
         }
         return false;

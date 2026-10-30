@@ -55,6 +55,8 @@ public class LOTRGulfTowerStructure extends LOTRGulfStructure {
         associateBlockAlias("ROOF_STAIR", roofStairBlock);
         associateBlockMetaAlias("FLAG", flagBlock, flagMeta);
         associateBlockMetaAlias("BONE", boneBlock, boneMeta);
+        // The scan uses it, and the original's class never gave it, so its tower threw; the field is there for it.
+        associateBlockAlias("TRAPDOOR", trapdoorBlock);
         generateStrScan(world, random, 0, 0, 0);
         placeChest(world, random, -2, 1, 0, LOTRLegacyBlocks.mod("chestBasket"), 4, LOTRChestContents.GULF_HOUSE);
         placeSkull(world, random, 2, 2, 1);

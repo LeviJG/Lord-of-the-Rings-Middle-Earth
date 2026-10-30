@@ -3,6 +3,8 @@ package net.blueskiez77.lord_of_the_rings__middle_earth.common.item;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.LOTREntities;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.LOTRThrowingAxeEntity;
 
+import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -10,9 +12,11 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.Level;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.enchant.LOTRModifierSpecials;
@@ -33,7 +37,7 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.enchant.LOTRModifi
  * throw; see the note on LOTRThrowingAxeEntity for why, which is the
  * original's behaviour rather than a gap here.
  */
-public class LOTRThrowingAxeItem extends Item implements net.minecraft.world.item.ProjectileItem {
+public class LOTRThrowingAxeItem extends Item implements ProjectileItem {
 
     /**
      * The speed the axe leaves the hand at.
@@ -130,8 +134,8 @@ public class LOTRThrowingAxeItem extends Item implements net.minecraft.world.ite
      * dispenser defaults), one axe per shot.
      */
     @Override
-    public net.minecraft.world.entity.projectile.Projectile asProjectile(Level level,
-            net.minecraft.core.Position pos, ItemStack stack, net.minecraft.core.Direction direction) {
+    public Projectile asProjectile(Level level,
+            Position pos, ItemStack stack, Direction direction) {
         return new LOTRThrowingAxeEntity(LOTREntities.THROWING_AXE, level,
                 pos.x(), pos.y(), pos.z(), stack.copyWithCount(1));
     }

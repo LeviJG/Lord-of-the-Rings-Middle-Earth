@@ -5,6 +5,7 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.LOTRConkerE
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.LOTREntities;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.LOTRThrownTermiteEntity;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.LOTRMysteryWebEntity;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRUtumnoLevel;
 import static net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRCombatItems.*;
 import static net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRFoodItems.*;
 import static net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRItems.*;
@@ -13,7 +14,15 @@ import static net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRSt
 import static net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRToolItems.*;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.equipment.Equippable;
 
 /**
  * The LOTR items of tabMisc: coins, rings, ancient items, horns and other odds and ends.
@@ -71,10 +80,10 @@ public final class LOTRMiscItems {
             new Item.Properties().stacksTo(1));
     // LOTRItemUtumnoKey: setMaxStackSize(1), the two whole keys and their six parts.
     public static final Item KEY_OF_ICE = register("key_of_ice",
-            props -> new LOTRUtumnoKeyItem(net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRUtumnoLevel.ICE, props),
+            props -> new LOTRUtumnoKeyItem(LOTRUtumnoLevel.ICE, props),
             new Item.Properties().stacksTo(1));
     public static final Item KEY_OF_OBSIDIAN = register("key_of_obsidian",
-            props -> new LOTRUtumnoKeyItem(net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRUtumnoLevel.OBSIDIAN, props),
+            props -> new LOTRUtumnoKeyItem(LOTRUtumnoLevel.OBSIDIAN, props),
             new Item.Properties().stacksTo(1));
     public static final Item ICE_KEY_HANDLE = register("ice_key_handle", Item::new, new Item.Properties().stacksTo(1));
     public static final Item ICE_KEY_SHAFT = register("ice_key_shaft", Item::new, new Item.Properties().stacksTo(1));
@@ -103,58 +112,58 @@ public final class LOTRMiscItems {
             new Item.Properties().stacksTo(16));
     public static final Item LEATHER_HAT = register("leather_hat", LOTRLeatherHatItem::new, new Item.Properties()
             .stacksTo(1)
-            .component(DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable
-                    .builder(net.minecraft.world.entity.EquipmentSlot.HEAD)
-                    .setEquipSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER)
+            .component(DataComponents.EQUIPPABLE, Equippable
+                    .builder(EquipmentSlot.HEAD)
+                    .setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER)
                     .setAsset(LOTRToolMaterials.LEATHER_HAT_ASSET)
                     .build()));
     public static final Item PARTY_HAT = register("party_hat", Item::new, new Item.Properties()
             .stacksTo(1)
-            .component(DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable
-                    .builder(net.minecraft.world.entity.EquipmentSlot.HEAD)
-                    .setEquipSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER)
+            .component(DataComponents.EQUIPPABLE, Equippable
+                    .builder(EquipmentSlot.HEAD)
+                    .setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER)
                     .setAsset(LOTRToolMaterials.PARTY_HAT_ASSET)
                     .build()));
     public static final Item HARAD_TURBAN = register("harad_turban", LOTRHaradTurbanItem::new, new Item.Properties()
             .stacksTo(1)
-            .component(DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable
-                    .builder(net.minecraft.world.entity.EquipmentSlot.HEAD)
-                    .setEquipSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER)
+            .component(DataComponents.EQUIPPABLE, Equippable
+                    .builder(EquipmentSlot.HEAD)
+                    .setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER)
                     .setAsset(LOTRToolMaterials.HARAD_TURBAN_ASSET)
                     .build()));
     public static final Item HARAD_ROBE = register("harad_robe", Item::new, new Item.Properties()
             .stacksTo(1)
-            .component(DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable
-                    .builder(net.minecraft.world.entity.EquipmentSlot.CHEST)
-                    .setEquipSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER)
+            .component(DataComponents.EQUIPPABLE, Equippable
+                    .builder(EquipmentSlot.CHEST)
+                    .setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER)
                     .setAsset(LOTRToolMaterials.HARAD_ROBES_ASSET)
                     .build()));
     public static final Item HARAD_ROBE_LEGGINGS = register("harad_robe_leggings", Item::new, new Item.Properties()
             .stacksTo(1)
-            .component(DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable
-                    .builder(net.minecraft.world.entity.EquipmentSlot.LEGS)
-                    .setEquipSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER)
+            .component(DataComponents.EQUIPPABLE, Equippable
+                    .builder(EquipmentSlot.LEGS)
+                    .setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER)
                     .setAsset(LOTRToolMaterials.HARAD_ROBES_ASSET)
                     .build()));
     public static final Item HARAD_ROBE_SHOES = register("harad_robe_shoes", Item::new, new Item.Properties()
             .stacksTo(1)
-            .component(DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable
-                    .builder(net.minecraft.world.entity.EquipmentSlot.FEET)
-                    .setEquipSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER)
+            .component(DataComponents.EQUIPPABLE, Equippable
+                    .builder(EquipmentSlot.FEET)
+                    .setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER)
                     .setAsset(LOTRToolMaterials.HARAD_ROBES_ASSET)
                     .build()));
     public static final Item KAFTAN = register("kaftan", Item::new, new Item.Properties()
             .stacksTo(1)
-            .component(DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable
-                    .builder(net.minecraft.world.entity.EquipmentSlot.CHEST)
-                    .setEquipSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER)
+            .component(DataComponents.EQUIPPABLE, Equippable
+                    .builder(EquipmentSlot.CHEST)
+                    .setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER)
                     .setAsset(LOTRToolMaterials.KAFTAN_ASSET)
                     .build()));
     public static final Item KAFTAN_LEGGINGS = register("kaftan_leggings", Item::new, new Item.Properties()
             .stacksTo(1)
-            .component(DataComponents.EQUIPPABLE, net.minecraft.world.item.equipment.Equippable
-                    .builder(net.minecraft.world.entity.EquipmentSlot.LEGS)
-                    .setEquipSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER)
+            .component(DataComponents.EQUIPPABLE, Equippable
+                    .builder(EquipmentSlot.LEGS)
+                    .setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER)
                     .setAsset(LOTRToolMaterials.KAFTAN_ASSET)
                     .build()));
 
@@ -164,13 +173,13 @@ public final class LOTRMiscItems {
     // LOTRPoisonedDrinks' killing poison for fifteen seconds.
     public static final Item BOTTLE_OF_POISON = register("bottle_of_poison", Item::new, new Item.Properties()
             .stacksTo(1)
-            .craftRemainder(net.minecraft.world.item.Items.GLASS_BOTTLE)
-            .component(DataComponents.CONSUMABLE, net.minecraft.world.item.component.Consumables.defaultDrink()
-                    .onConsume(new net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect(
-                            new net.minecraft.world.effect.MobEffectInstance(
+            .craftRemainder(Items.GLASS_BOTTLE)
+            .component(DataComponents.CONSUMABLE, Consumables.defaultDrink()
+                    .onConsume(new ApplyStatusEffectsConsumeEffect(
+                            new MobEffectInstance(
                                     LOTREffects.DRINK_POISON, 300), 1.0F))
                     .build())
-            .usingConvertsTo(net.minecraft.world.item.Items.GLASS_BOTTLE));
+            .usingConvertsTo(Items.GLASS_BOTTLE));
 
     private LOTRMiscItems() {
     }
@@ -178,7 +187,7 @@ public final class LOTRMiscItems {
     /** LOTRItemPouch: one to a stack; its goods are not listed in the tooltip, which counts slots instead. */
     private static Item registerPouch(String name, int size) {
         return register(name, props -> new LOTRPouchItem(size, props), new Item.Properties().stacksTo(1)
-                .component(DataComponents.TOOLTIP_DISPLAY, net.minecraft.world.item.component.TooltipDisplay.DEFAULT
+                .component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT
                         .withHidden(DataComponents.CONTAINER, true)));
     }
 

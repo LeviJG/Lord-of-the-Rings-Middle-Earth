@@ -29,6 +29,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 import org.jspecify.annotations.Nullable;
 
@@ -212,6 +216,8 @@ public final class LOTRPlayerAlignments {
         LOTRAlignmentBonusMap factionBonusMap = new LOTRAlignmentBonusMap();
         float prevMainAlignment = getAlignment(player, faction);
         float conquestBonus = 0.0f;
+        // Read once: the loop below cannot break the pledge, as the pledged faction's enemies
+        // are capped at zero (checkBonusForPledgeEnemyLimit).
         LOTRFaction pledgeFaction = get(player).pledgeFaction();
 
         if (source.isKill) {
@@ -382,8 +388,7 @@ public final class LOTRPlayerAlignments {
      * revokePledgeFaction: the pledge goes, a cooldown of thirty minutes plus up
      * to 150 more (by how far above the pledge level the player stood) begins,
      * and alignment falls to two ranks down, or half the pledge level if that
-     * is higher. The original placed the penalty's floating number where the
-     * player was looking; the port has no such popup yet.
+     * is higher, the penalty's popup two blocks along the player's sight.
      */
     public static void revokePledgeFaction(ServerPlayer player, boolean intentional) {
         LOTRFaction wasPledge = get(player).pledgeFaction();
@@ -401,15 +406,15 @@ public final class LOTRPlayerAlignments {
         LOTRFactionRank rankBelow2 = wasPledge.getRankBelow(wasPledge.getRankBelow(rank));
         float alignPenalty = Math.max(rankBelow2.alignment, pledgeLvl / 2.0f) - prevAlign;
         if (alignPenalty < 0.0f) {
-            // The popup two blocks along the player's sight, or on the block it meets.
+            // On the block the sight meets, if any.
             double lookRange = 2.0;
-            net.minecraft.world.phys.Vec3 posEye = player.getEyePosition();
-            net.minecraft.world.phys.Vec3 posSight = posEye.add(player.getLookAngle().scale(lookRange));
-            net.minecraft.world.phys.BlockHitResult hit = player.level().clip(new net.minecraft.world.level.ClipContext(posEye,
-                    posSight, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
+            Vec3 posEye = player.getEyePosition();
+            Vec3 posSight = posEye.add(player.getLookAngle().scale(lookRange));
+            BlockHitResult hit = player.level().clip(new ClipContext(posEye,
+                    posSight, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
                     player));
-            net.minecraft.world.phys.Vec3 at = hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
-                    ? net.minecraft.world.phys.Vec3.atCenterOf(hit.getBlockPos()) : posSight;
+            Vec3 at = hit.getType() == HitResult.Type.BLOCK
+                    ? Vec3.atCenterOf(hit.getBlockPos()) : posSight;
             addAlignment(player, LOTRAlignmentValues.createPledgePenalty(alignPenalty), wasPledge, at.x, at.y, at.z);
         }
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
@@ -419,16 +424,16 @@ public final class LOTRPlayerAlignments {
         checkAlignmentAchievements(player, wasPledge);
     }
 
-    /**
-     * setPledgeBreakCooldown: the client hears of it on a big change -- the
-     * cooldown starting, ending, or rising past its recorded start -- or every
-     * fifth tick, and the player is told when it runs out.
-     */
     /** /pledgeCooldown. */
     public static void setPledgeBreakCooldownByCommand(ServerPlayer player, int value) {
         setPledgeBreakCooldown(player, value);
     }
 
+    /**
+     * setPledgeBreakCooldown: the client hears of it on a big change -- the
+     * cooldown starting, ending, or rising past its recorded start -- or every
+     * fifth tick, and the player is told when it runs out.
+     */
     private static void setPledgeBreakCooldown(ServerPlayer player, int value) {
         LOTRPledgeCooldowns cd = cooldowns(player);
         int preCD = cd.breakCooldown;

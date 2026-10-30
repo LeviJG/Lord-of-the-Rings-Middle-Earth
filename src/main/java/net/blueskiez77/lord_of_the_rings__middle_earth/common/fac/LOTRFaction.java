@@ -95,7 +95,7 @@ public enum LOTRFaction {
 
     /** controlZonesEnabled: unless /alignmentZones turned them off, or the world is "M.E. Classic". */
     public static boolean controlZonesEnabled(Level level) {
-        return LOTRLevelData.enableAlignmentZones && !net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRWorldGen.classic;
+        return LOTRLevelData.enableAlignmentZones && !LOTRWorldGen.classic;
     }
 
     public static LOTRFaction forID(int ID) {
@@ -172,15 +172,13 @@ public enum LOTRFaction {
         return names;
     }
 
+    /** Fixed by the constructors, so built once; read-only. */
     public static List<LOTRFaction> getPlayableAlignmentFactions() {
-        List<LOTRFaction> factions = new ArrayList<>();
-        for (LOTRFaction f : values()) {
-            if (!f.isPlayableAlignmentFaction()) {
-                continue;
-            }
-            factions.add(f);
-        }
-        return factions;
+        return PlayableFactions.LIST;
+    }
+
+    private static final class PlayableFactions {
+        static final List<LOTRFaction> LIST = Arrays.stream(values()).filter(LOTRFaction::isPlayableAlignmentFaction).toList();
     }
 
     private static boolean isAprilFools() {

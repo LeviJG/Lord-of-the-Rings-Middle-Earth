@@ -3,7 +3,9 @@ package net.blueskiez77.lord_of_the_rings__middle_earth.common.fac;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -34,9 +36,23 @@ public record LOTRViewingFaction(LOTRFaction viewingFaction, Map<LOTRDimension.D
     private static final Codec<LOTRDimension.DimensionRegion> REGION_CODEC =
             Codec.STRING.xmap(LOTRDimension.DimensionRegion::forName, LOTRDimension.DimensionRegion::codeName);
 
+    private static final Codec<Pair<LOTRDimension.DimensionRegion, LOTRFaction>> REGION_ENTRY_CODEC =
+            RecordCodecBuilder.create(i -> i.group(
+                    REGION_CODEC.fieldOf("Region").forGetter(Pair::getFirst),
+                    LOTRFaction.CODEC.fieldOf("Faction").forGetter(Pair::getSecond)
+            ).apply(i, Pair::of));
+
+    // TODO(release): remove the fallback to the port's earlier saves (PORT_PLAN E32).
+    /** "PrevRegionFactions" as the original's list of Region/Faction entries; the port's earlier map is still read. */
+    private static final Codec<Map<LOTRDimension.DimensionRegion, LOTRFaction>> PREV_REGION_CODEC = Codec.withAlternative(
+            REGION_ENTRY_CODEC.listOf().<Map<LOTRDimension.DimensionRegion, LOTRFaction>>xmap(
+                    list -> list.stream().collect(Collectors.toUnmodifiableMap(Pair::getFirst, Pair::getSecond, (a, b) -> b)),
+                    map -> map.entrySet().stream().map(e -> Pair.of(e.getKey(), e.getValue())).toList()),
+            Codec.unboundedMap(REGION_CODEC, LOTRFaction.CODEC));
+
     public static final Codec<LOTRViewingFaction> CODEC = RecordCodecBuilder.create(i -> i.group(
             LOTRFaction.CODEC.optionalFieldOf("CurrentFaction", LOTRFaction.HOBBIT).forGetter(LOTRViewingFaction::viewingFaction),
-            Codec.unboundedMap(REGION_CODEC, LOTRFaction.CODEC).optionalFieldOf("PrevRegionFactions", Map.of())
+            PREV_REGION_CODEC.optionalFieldOf("PrevRegionFactions", Map.of())
                     .forGetter(LOTRViewingFaction::prevRegionFactions)
     ).apply(i, LOTRViewingFaction::new));
 

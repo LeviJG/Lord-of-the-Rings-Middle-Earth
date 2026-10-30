@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,6 +35,12 @@ public final class LOTRParticles {
     public static final SimpleParticleType CHILL = register("chill");
     /** LOTREntityUtumnoKillFX ("utumnoKill"): a dark flame running into an altar of Utumno. */
     public static final SimpleParticleType UTUMNO_KILL = register("utumno_kill");
+    /** LOTREntityBlueFlameFX ("blueFlame"): an ordinary flame on the mod's sheet, off Gandalf's staff. */
+    public static final SimpleParticleType BLUE_FLAME = register("blue_flame");
+    /** LOTREntityElvenGlowFX ("elvenGlow", "elvenGlow_<hex>"): a tinted glow off elven lights and portals. */
+    public static final ParticleType<ColorParticleOption> ELVEN_GLOW = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+            Identifier.fromNamespaceAndPath(LOTRMod.NAMESPACE, "elven_glow"),
+            FabricParticleTypes.complex(ColorParticleOption::codec, ColorParticleOption::streamCodec));
     /** LOTREntityMarshFlameFX: a long-lived flame, off the marsh lights. */
     public static final SimpleParticleType MARSH_FLAME = register("marsh_flame");
     /** LOTREntityMarshLightFX: a pale grey light, off the marsh lights. */
@@ -78,6 +85,15 @@ public final class LOTRParticles {
     public static final SimpleParticleType ANGRY = register("angry");
 
     private LOTRParticles() {
+    }
+
+    /** The glow's tint, or LOTREntityElvenGlowFX's own turquoise with no colour named. */
+    public static ColorParticleOption elvenGlow() {
+        return ColorParticleOption.create(ELVEN_GLOW, 0.15f, 0.9f, 1.0f);
+    }
+
+    public static ColorParticleOption elvenGlow(int colour) {
+        return ColorParticleOption.create(ELVEN_GLOW, 0xFF000000 | colour);
     }
 
     private static ParticleType<LOTRLeafParticleOptions> registerLeaf(String name) {

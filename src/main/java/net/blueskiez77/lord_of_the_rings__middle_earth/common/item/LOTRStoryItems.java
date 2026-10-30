@@ -1,9 +1,11 @@
 package net.blueskiez77.lord_of_the_rings__middle_earth.common.item;
 
+import java.util.List;
 import java.util.function.Function;
 import net.blueskiez77.lord_of_the_rings__middle_earth.LOTRMod;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRCropBlock;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.LOTRTrophyType;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -18,10 +20,12 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.component.InstrumentComponent;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.LOTREffects;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRBlockTags;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRDecorationBlocks;
@@ -49,18 +53,18 @@ public final class LOTRStoryItems {
     // speed 15 on Ungoliant's web as well as on the vanilla one.
     public static final Item STING = register("sting", LOTRModifiableItem::new,
             dagger(LOTRToolMaterials.LINDON, 1.0f)
-                    .component(DataComponents.TOOL, new net.minecraft.world.item.component.Tool(
-                            java.util.List.of(net.minecraft.world.item.component.Tool.Rule.minesAndDrops(
-                                    net.minecraft.core.HolderSet.direct(
-                                            net.minecraft.core.registries.BuiltInRegistries.BLOCK.wrapAsHolder(net.minecraft.world.level.block.Blocks.COBWEB),
-                                            net.minecraft.core.registries.BuiltInRegistries.BLOCK.wrapAsHolder(LOTRDecorationBlocks.WEB_UNGOLIANT)),
+                    .component(DataComponents.TOOL, new Tool(
+                            List.of(Tool.Rule.minesAndDrops(
+                                    HolderSet.direct(
+                                            BuiltInRegistries.BLOCK.wrapAsHolder(Blocks.COBWEB),
+                                            BuiltInRegistries.BLOCK.wrapAsHolder(LOTRDecorationBlocks.WEB_UNGOLIANT)),
                                     15.0f)),
                             1.0f, 2, false)));
 
     // LOTRItemAnduril: iron, but the Flame of the West all the same -- 9 damage
     // and 1500 uses.
     public static final Item ANDURIL = register("anduril", LOTRModifiableItem::new,
-            new Item.Properties().sword(net.minecraft.world.item.ToolMaterial.IRON, 6.0f, -2.4f).durability(1500));
+            new Item.Properties().sword(ToolMaterial.IRON, 6.0f, -2.4f).durability(1500));
 
     // LOTRItemRingil: Fingolfin's sword, Lindon steel at 9 damage and 1500 uses.
     public static final Item RINGIL = register("ringil", LOTRModifiableItem::new,
@@ -68,7 +72,7 @@ public final class LOTRStoryItems {
 
     // LOTRItemGandalfStaffGrey: a wooden staff, 4 damage, a thousand uses.
     public static final Item GANDALF_STAFF_GREY = register("gandalf_staff_grey", LOTRModifiableItem::new,
-            new Item.Properties().sword(net.minecraft.world.item.ToolMaterial.WOOD, 3.0f, -2.4f).durability(1000));
+            new Item.Properties().sword(ToolMaterial.WOOD, 3.0f, -2.4f).durability(1000));
 
     // LOTRItemGlamdring: a Gondolin sword, with that material's own numbers.
     public static final Item GLAMDRING = register("glamdring", LOTRModifiableItem::new,

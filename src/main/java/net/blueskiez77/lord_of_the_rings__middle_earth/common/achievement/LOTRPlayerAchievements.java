@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -23,6 +24,7 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRCrafting
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.npc.LOTRNPCEntity;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRCrossbowBoltItem;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRPouchItem;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRUtumnoLevel;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRWorldGen;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.biome.LOTRBiome;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.world.biome.LOTRBiomes;
@@ -46,6 +48,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -77,19 +80,24 @@ public final class LOTRPlayerAchievements {
 
     /** The original's list of category and number; one that no longer exists is dropped as it loads. */
     private static final Codec<List<LOTRAchievement>> LIST_CODEC = REF_CODEC.listOf().xmap(
-            refs -> refs.stream().map(Ref::achievement).filter(java.util.Objects::nonNull).toList(),
+            refs -> refs.stream().map(Ref::achievement).filter(Objects::nonNull).toList(),
             list -> list.stream().map(ach -> new Ref(ach.category.name(), ach.ID)).toList());
+
+    // TODO(release): remove the fallback to the port's earlier saves (PORT_PLAN E32).
+    /** LOTRPlayerData's "Achievements"; a bare list is still read, as the port's earlier saves wrote it. */
+    private static final Codec<List<LOTRAchievement>> SAVE_CODEC = Codec.withAlternative(
+            LIST_CODEC.fieldOf("Achievements").codec(), LIST_CODEC);
 
     private static final StreamCodec<RegistryFriendlyByteBuf, Ref> REF_STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8, Ref::category, ByteBufCodecs.VAR_INT, Ref::id, Ref::new);
 
     private static final StreamCodec<RegistryFriendlyByteBuf, List<LOTRAchievement>> LIST_STREAM_CODEC =
-            REF_STREAM_CODEC.apply(ByteBufCodecs.list()).map(refs -> refs.stream().map(Ref::achievement).filter(java.util.Objects::nonNull).toList(),
+            REF_STREAM_CODEC.apply(ByteBufCodecs.list()).map(refs -> refs.stream().map(Ref::achievement).filter(Objects::nonNull).toList(),
                     list -> list.stream().map(ach -> new Ref(ach.category.name(), ach.ID)).toList());
 
     public static final AttachmentType<List<LOTRAchievement>> ACHIEVEMENTS = AttachmentRegistry.create(
             Identifier.fromNamespaceAndPath(LOTRMod.NAMESPACE, "achievements"),
-            builder -> builder.initializer(List::of).persistent(LIST_CODEC).copyOnDeath()
+            builder -> builder.initializer(List::of).persistent(SAVE_CODEC).copyOnDeath()
                     .syncWith(LIST_STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
     private record Ref(String category, int id) {
@@ -324,42 +332,46 @@ public final class LOTRPlayerAchievements {
         }
         if (player.level().dimension() == LOTRWorldGen.UTUMNO) {
             addAchievement(player, LOTRAchievement.ENTER_UTUMNO_ICE);
-            net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRUtumnoLevel level =
-                    net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRUtumnoLevel.forY(net.minecraft.util.Mth.floor(player.getBoundingBox().minY));
-            if (level == net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRUtumnoLevel.OBSIDIAN) {
+            LOTRUtumnoLevel level =
+                    LOTRUtumnoLevel.forY(Mth.floor(player.getBoundingBox().minY));
+            if (level == LOTRUtumnoLevel.OBSIDIAN) {
                 addAchievement(player, LOTRAchievement.ENTER_UTUMNO_OBSIDIAN);
-            } else if (level == net.blueskiez77.lord_of_the_rings__middle_earth.common.world.LOTRUtumnoLevel.FIRE) {
+            } else if (level == LOTRUtumnoLevel.FIRE) {
                 addAchievement(player, LOTRAchievement.ENTER_UTUMNO_FIRE);
             }
         }
         if (biome instanceof LOTRMistyMountainsBiome && player.getY() > 192.0) {
             addAchievement(player, LOTRAchievement.CLIMB_MISTY_MOUNTAINS);
         }
-        Set<Block> tables = new HashSet<>();
-        int crossbowBolts = 0;
-        boolean pouch = false;
-        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
-            if (stack.isEmpty()) {
-                continue;
+        // The whole inventory, each tick, only until all it can earn is earned.
+        if (!hasAchievement(player, LOTRAchievement.GET_POUCH) || !hasAchievement(player, LOTRAchievement.COLLECT_CRAFTING_TABLES)
+                || !hasAchievement(player, LOTRAchievement.COLLECT_CROSSBOW_BOLTS)) {
+            Set<Block> tables = new HashSet<>();
+            int crossbowBolts = 0;
+            boolean pouch = false;
+            for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
+                if (stack.isEmpty()) {
+                    continue;
+                }
+                if (LOTRPouchItem.isPouch(stack)) {
+                    pouch = true;
+                }
+                if (stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof LOTRCraftingTableBlock) {
+                    tables.add(blockItem.getBlock());
+                }
+                if (stack.getItem() instanceof LOTRCrossbowBoltItem) {
+                    crossbowBolts += stack.getCount();
+                }
             }
-            if (LOTRPouchItem.isPouch(stack)) {
-                pouch = true;
+            if (pouch) {
+                addAchievement(player, LOTRAchievement.GET_POUCH);
             }
-            if (stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof LOTRCraftingTableBlock) {
-                tables.add(blockItem.getBlock());
+            if (tables.size() >= 10) {
+                addAchievement(player, LOTRAchievement.COLLECT_CRAFTING_TABLES);
             }
-            if (stack.getItem() instanceof LOTRCrossbowBoltItem) {
-                crossbowBolts += stack.getCount();
+            if (crossbowBolts >= 128) {
+                addAchievement(player, LOTRAchievement.COLLECT_CROSSBOW_BOLTS);
             }
-        }
-        if (pouch) {
-            addAchievement(player, LOTRAchievement.GET_POUCH);
-        }
-        if (tables.size() >= 10) {
-            addAchievement(player, LOTRAchievement.COLLECT_CRAFTING_TABLES);
-        }
-        if (crossbowBolts >= 128) {
-            addAchievement(player, LOTRAchievement.COLLECT_CROSSBOW_BOLTS);
         }
         if (!hasAchievement(player, LOTRAchievement.HUNDREDS) && player.tickCount % 20 == 0) {
             int hiredUnits = player.level().getEntitiesOfClass(LOTRNPCEntity.class, player.getBoundingBox().inflate(64.0),

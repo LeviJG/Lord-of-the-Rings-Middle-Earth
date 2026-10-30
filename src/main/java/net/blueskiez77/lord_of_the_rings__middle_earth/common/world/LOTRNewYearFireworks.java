@@ -11,6 +11,7 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.LOTRMod;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -69,7 +70,7 @@ public final class LOTRNewYearFireworks {
                 int groupRange = 8;
                 int i1 = i - rand.nextInt(groupRange) + rand.nextInt(groupRange);
                 int k1 = k - rand.nextInt(groupRange) + rand.nextInt(groupRange);
-                if (!level.hasChunkAt(i1, k1)) {
+                if (!level.hasChunk(SectionPos.blockToSectionCoord(i1), SectionPos.blockToSectionCoord(k1))) {
                     continue;
                 }
                 int j1 = level.getHeight(Heightmap.Types.MOTION_BLOCKING, i1, k1);

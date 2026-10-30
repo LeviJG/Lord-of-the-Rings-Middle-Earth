@@ -1,5 +1,7 @@
 package net.blueskiez77.lord_of_the_rings__middle_earth.common.block;
 
+import java.util.function.BiConsumer;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -122,7 +124,7 @@ public class LOTROrcBombBlock extends Block {
      */
     @Override
     protected void onExplosionHit(BlockState state, ServerLevel level, BlockPos pos, Explosion explosion,
-            java.util.function.BiConsumer<ItemStack, BlockPos> dropConsumer) {
+            BiConsumer<ItemStack, BlockPos> dropConsumer) {
         LOTROrcBombEntity bomb = new LOTROrcBombEntity(LOTREntities.ORC_BOMB, level,
                 pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5,
                 explosion.getIndirectSourceEntity(), state);

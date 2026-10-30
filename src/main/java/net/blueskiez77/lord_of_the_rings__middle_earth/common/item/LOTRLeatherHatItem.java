@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.DyedItemColor;
 
 /**
  * LOTRItemLeatherHat: a brimmed hat, dyed any colour (DYED_COLOR, the undyed
@@ -26,8 +27,8 @@ public class LOTRLeatherHatItem extends Item implements LOTRTooltipItem {
 
     /** setHatColor: the hat dyed this colour. */
     public static ItemStack setHatColor(ItemStack stack, int color) {
-        stack.set(net.minecraft.core.component.DataComponents.DYED_COLOR,
-                new net.minecraft.world.item.component.DyedItemColor(color));
+        stack.set(DataComponents.DYED_COLOR,
+                new DyedItemColor(color));
         return stack;
     }
 

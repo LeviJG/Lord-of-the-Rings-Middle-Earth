@@ -21,10 +21,14 @@ import org.jspecify.annotations.Nullable;
  */
 public final class LOTRPlayerShields {
 
-    private static final Codec<LOTRShields> CODEC = Codec.STRING.comapFlatMap(name -> {
+    private static final Codec<LOTRShields> NAME_CODEC = Codec.STRING.comapFlatMap(name -> {
         LOTRShields shield = LOTRShields.shieldForName(name);
         return shield != null ? DataResult.success(shield) : DataResult.error(() -> "Unknown LOTR shield: " + name);
     }, LOTRShields::name);
+
+    // TODO(release): remove the fallback to the port's earlier saves (PORT_PLAN E32).
+    /** LOTRPlayerData's "Shield"; a bare name is still read, as the port's earlier saves wrote it. */
+    private static final Codec<LOTRShields> CODEC = Codec.withAlternative(NAME_CODEC.fieldOf("Shield").codec(), NAME_CODEC);
 
     public static final AttachmentType<LOTRShields> SHIELD = AttachmentRegistry.create(
             Identifier.fromNamespaceAndPath(LOTRMod.NAMESPACE, "shield"),

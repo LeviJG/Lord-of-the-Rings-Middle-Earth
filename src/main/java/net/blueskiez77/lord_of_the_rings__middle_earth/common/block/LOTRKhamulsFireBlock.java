@@ -21,6 +21,10 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * LOTRBlockRhunFire: the fire a Khamûl's Fire jar leaves behind.
@@ -230,10 +234,10 @@ public class LOTRKhamulsFireBlock extends BaseFireBlock {
         }
         return state.ignitedByLava()
                 || state.getBlock() instanceof LOTRGateBlock
-                || (state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE) && !isMetal(state.getSoundType()))
-                || state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)
-                || state.is(net.minecraft.tags.BlockTags.STONE_BRICKS)
-                || state.is(net.minecraft.tags.BlockTags.TERRACOTTA)
+                || (state.is(BlockTags.MINEABLE_WITH_PICKAXE) && !isMetal(state.getSoundType()))
+                || state.is(BlockTags.BASE_STONE_OVERWORLD)
+                || state.is(BlockTags.STONE_BRICKS)
+                || state.is(BlockTags.TERRACOTTA)
                 || state.is(Blocks.CLAY)
                 || state.is(Blocks.STONE)
                 || state.is(Blocks.COBBLESTONE);
@@ -247,8 +251,8 @@ public class LOTRKhamulsFireBlock extends BaseFireBlock {
 
     /** BlockFire drops nothing and has no item. */
     @Override
-    protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, BlockGetter level,
-            BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
-        return net.minecraft.world.phys.shapes.Shapes.empty();
+    protected VoxelShape getShape(BlockState state, BlockGetter level,
+            BlockPos pos, CollisionContext context) {
+        return Shapes.empty();
     }
 }

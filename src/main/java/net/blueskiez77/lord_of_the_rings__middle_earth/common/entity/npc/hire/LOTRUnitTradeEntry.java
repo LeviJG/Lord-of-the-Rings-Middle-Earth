@@ -217,9 +217,9 @@ public class LOTRUnitTradeEntry {
             boolean unitExists = level.getEntity(hiredNPC.getId()) == hiredNPC;
             hiredNPC.hiredNPCInfo.hireUnit(player, !unitExists, trader.getFaction(), this, squadron, mount);
             if (!unitExists) {
-                level.addFreshEntity(hiredNPC);
+                level.addFreshEntityWithPassengers(hiredNPC);
                 if (mount != null) {
-                    level.addFreshEntity(mount);
+                    level.addFreshEntityWithPassengers(mount);
                     hiredNPC.startRiding(mount, true, false);
                 }
             }

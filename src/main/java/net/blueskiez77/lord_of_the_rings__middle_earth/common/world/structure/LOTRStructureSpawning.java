@@ -34,9 +34,11 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class LOTRStructureSpawning {
 
+    // TODO(release): remove the fallback to the port's earlier saves (PORT_PLAN E32).
+    // LOTRPlayerData's "StructuresBanned"; a bare value is still read, as the port's earlier saves wrote it.
     public static final AttachmentType<Boolean> STRUCTURES_BANNED = AttachmentRegistry.create(
             Identifier.fromNamespaceAndPath(LOTRMod.NAMESPACE, "structures_banned"),
-            builder -> builder.initializer(() -> false).persistent(Codec.BOOL).copyOnDeath());
+            builder -> builder.initializer(() -> false).persistent(Codec.withAlternative(Codec.BOOL.fieldOf("StructuresBanned").codec(), Codec.BOOL)).copyOnDeath());
 
     private static final SimpleCommandExceptionType ALREADY_BANNED = new SimpleCommandExceptionType(
             Component.translatable("commands.lotr.banStructures.alreadyBanned"));
@@ -54,6 +56,7 @@ public final class LOTRStructureSpawning {
                 --lastStructureSpawnTick;
             }
         });
+        // LOTRMod.onServerStarting registered these on a dedicated server only; here on LAN too (user, 2026-10-30).
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> register(dispatcher));
     }
 

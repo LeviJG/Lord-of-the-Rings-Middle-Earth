@@ -27,9 +27,13 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRSmithsScr
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -255,7 +259,7 @@ public class LOTRAnvilMenu extends AbstractContainerMenu {
         }
         TagKey<Item> repairs = repairTag(stack);
         if (LOTRItemTags.REPAIRS_MORWAITH_WOOD_TOOLS.equals(repairs)) {
-            return material.is(net.minecraft.tags.ItemTags.PLANKS);
+            return material.is(ItemTags.PLANKS);
         }
         if (LOTRItemTags.REPAIRS_MALLORN_TOOLS.equals(repairs)) {
             return material.is(LOTRBuildingBlocks.MALLORN_PLANKS.asItem());
@@ -266,8 +270,8 @@ public class LOTRAnvilMenu extends AbstractContainerMenu {
         // Bone armour: nothing mends it anywhere else (BONE had no crafting
         // item), but this anvil takes any bone.
         if (LOTRItemTags.REPAIRS_BONE_ARMOR.equals(repairs)) {
-            return material.is(TagKey.create(net.minecraft.core.registries.Registries.ITEM,
-                    net.minecraft.resources.Identifier.fromNamespaceAndPath("lotr", "bones")));
+            return material.is(TagKey.create(Registries.ITEM,
+                    Identifier.fromNamespaceAndPath("lotr", "bones")));
         }
         return false;
     }
@@ -538,8 +542,12 @@ public class LOTRAnvilMenu extends AbstractContainerMenu {
             combining = true;
         }
 
+        // Each enchantment costs its place in the list (1, 2, 3, ...) plus its level times
+        // its anvil cost -- the original's ++numEnchants before each sum.
+        int numEnchants = 0;
         for (var entry : EnchantmentHelper.getEnchantmentsForCrafting(inputItem).entrySet()) {
-            baseAnvilCost += 1 + entry.getIntValue() * entry.getKey().value().getAnvilCost();
+            ++numEnchants;
+            baseAnvilCost += numEnchants + entry.getIntValue() * entry.getKey().value().getAnvilCost();
         }
         for (LOTRModifier mod : LOTRModifiers.get(inputItem)) {
             if (mod.isBeneficial()) {
@@ -674,9 +682,9 @@ public class LOTRAnvilMenu extends AbstractContainerMenu {
 
     /** LOTRRecipePoisonWeapon.poisonedToInput: a poisoned dagger's plain one. */
     private static @Nullable Item unpoisoned(Item item) {
-        var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+        var id = BuiltInRegistries.ITEM.getKey(item);
         if (id.getNamespace().equals("lotr") && id.getPath().startsWith("poisoned_") && id.getPath().endsWith("_dagger")) {
-            return net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+            return BuiltInRegistries.ITEM.getValue(
                     id.withPath(id.getPath().substring("poisoned_".length())));
         }
         return null;

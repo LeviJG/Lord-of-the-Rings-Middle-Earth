@@ -18,6 +18,10 @@ public final class LOTRAlignmentValues {
     public static final AlignmentBonus VINEYARD_STEAL_PENALTY = new AlignmentBonus(-1.0f, "lotr.alignment.vineyardSteal");
     public static final AlignmentBonus PICKPOCKET_PENALTY = new AlignmentBonus(-1.0f, "lotr.alignment.pickpocket");
 
+    // DecimalFormat is not thread-safe; one per thread, as the HUD formats alignment every frame.
+    private static final ThreadLocal<DecimalFormat> ALIGN_FORMAT = ThreadLocal.withInitial(() -> new DecimalFormat(",##0.0", symbols()));
+    private static final ThreadLocal<DecimalFormat> CONQ_FORMAT = ThreadLocal.withInitial(() -> new DecimalFormat(",##0.00", symbols()));
+
     private LOTRAlignmentValues() {
     }
 
@@ -28,7 +32,7 @@ public final class LOTRAlignmentValues {
      * server cannot translate.
      */
     public static String formatAlignForDisplay(float alignment) {
-        String s = new DecimalFormat(",##0.0", symbols()).format(alignment);
+        String s = ALIGN_FORMAT.get().format(alignment);
         if (s.isEmpty() || s.charAt(0) != '-') {
             s = "+" + s;
         }
@@ -70,7 +74,7 @@ public final class LOTRAlignmentValues {
 
     /** formatConqForDisplay: as formatAlignForDisplay, to two places, the '+' optional. */
     public static String formatConqForDisplay(float conq, boolean prefixPlus) {
-        String s = new DecimalFormat(",##0.00", symbols()).format(conq);
+        String s = CONQ_FORMAT.get().format(conq);
         if (prefixPlus && (s.isEmpty() || s.charAt(0) != '-')) {
             s = "+" + s;
         }
@@ -83,7 +87,7 @@ public final class LOTRAlignmentValues {
             alignmentText = alignmentText.substring(1);
         }
         try {
-            return new DecimalFormat(",##0.0", symbols()).parse(alignmentText).floatValue();
+            return ALIGN_FORMAT.get().parse(alignmentText).floatValue();
         } catch (java.text.ParseException e) {
             return 0.0f;
         }

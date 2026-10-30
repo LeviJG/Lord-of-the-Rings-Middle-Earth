@@ -7,11 +7,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
-// 1.7.10 played sounds by name -- world.playSoundEffect(.., "lotr:block.gate.open", ..)
-// resolved straight out of sounds.json with nothing registered in code. Sound
-// events are a registry now, so the four names LOTRBlockGate.activateGate used
-// are declared here. The ids are unchanged, and so are the ogg files behind
-// them.
+/**
+ * The mod's sound events. 1.7.10 played sounds by name -- world.playSoundEffect(..,
+ * "lotr:block.gate.open", ..) -- straight out of sounds.json, with nothing registered in code;
+ * sound events are a registry now, so each name the mod plays is declared here. The ogg files
+ * are the original's.
+ */
 public final class LOTRSounds {
     public static final SoundEvent GATE_OPEN = register("block.gate.open");
     public static final SoundEvent GATE_CLOSE = register("block.gate.close");
@@ -21,12 +22,10 @@ public final class LOTRSounds {
     /**
      * The Horn of Command's blow, "lotr:item.horn".
      *
-     * <p>It MUST be here and not only in sounds.json. sounds.json is a client
-     * resource that maps a name to its ogg; the sound_event REGISTRY is what a
-     * datapack can point at, and data/lotr/instrument/command_horn.json points
-     * at this one. Adding the sound to sounds.json alone left the instrument
-     * unable to resolve it, which failed the whole registry load and stopped any
-     * world from opening.
+     * <p>It must be registered here and not only in sounds.json: sounds.json is a
+     * client resource mapping a name to its ogg, while data/lotr/instrument/command_horn.json
+     * points at the sound_event registry, and an instrument whose sound is missing fails
+     * the registry load, so no world opens.
      */
     public static final SoundEvent ITEM_HORN = register("item.horn");
 

@@ -1,5 +1,8 @@
 package net.blueskiez77.lord_of_the_rings__middle_earth.common.blockentity;
 
+import java.util.Arrays;
+import java.util.Comparator;
+
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerPlayer;
@@ -356,10 +359,10 @@ public class LOTRHobbitOvenBlockEntity extends BaseContainerBlockEntity implemen
         }
         if (side == Direction.UP) {
             Integer[] inputs = {0, 1, 2, 3, 4, 5, 6, 7, 8};
-            java.util.Arrays.sort(inputs, java.util.Comparator
+            Arrays.sort(inputs, Comparator
                     .comparingInt((Integer slot) -> items.get(slot).getCount())
                     .thenComparingInt(slot -> slot));
-            return java.util.Arrays.stream(inputs).mapToInt(Integer::intValue).toArray();
+            return Arrays.stream(inputs).mapToInt(Integer::intValue).toArray();
         }
         return SLOTS_SIDE;
     }

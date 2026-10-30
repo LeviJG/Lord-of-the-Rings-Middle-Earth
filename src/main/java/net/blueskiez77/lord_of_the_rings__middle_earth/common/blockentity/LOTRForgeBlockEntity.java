@@ -1,5 +1,9 @@
 package net.blueskiez77.lord_of_the_rings__middle_earth.common.blockentity;
 
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Map;
+
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerPlayer;
@@ -302,19 +306,19 @@ public class LOTRForgeBlockEntity extends BaseContainerBlockEntity implements Wo
                 .orElse(0.0F);
     }
 
-    private static final java.util.Map<Item, Float> LOTR_SMELT_XP = java.util.Map.ofEntries(
-            java.util.Map.entry(LOTRMaterialItems.BRONZE_INGOT, 0.7F),
-            java.util.Map.entry(LOTRItems.MITHRIL, 1.0F),
-            java.util.Map.entry(LOTRMaterialItems.ORC_STEEL_INGOT, 0.7F),
-            java.util.Map.entry(LOTRMaterialItems.DWARVEN_STEEL_INGOT, 0.7F),
-            java.util.Map.entry(LOTRMaterialItems.GALVORN_INGOT, 0.8F),
-            java.util.Map.entry(LOTRMaterialItems.URUK_STEEL_INGOT, 0.7F),
-            java.util.Map.entry(LOTRMaterialItems.MORGUL_STEEL_INGOT, 0.8F),
-            java.util.Map.entry(LOTRMaterialItems.BLUE_DWARVEN_STEEL_INGOT, 0.7F),
-            java.util.Map.entry(LOTRMaterialItems.BLACK_URUK_STEEL_INGOT, 0.7F),
-            java.util.Map.entry(LOTRMaterialItems.ELVEN_STEEL_INGOT, 0.7F),
-            java.util.Map.entry(LOTRMaterialItems.ITHILDIN, 0.8F),
-            java.util.Map.entry(LOTRMaterialItems.GILDED_IRON_INGOT, 0.7F));
+    private static final Map<Item, Float> LOTR_SMELT_XP = Map.ofEntries(
+            Map.entry(LOTRMaterialItems.BRONZE_INGOT, 0.7F),
+            Map.entry(LOTRItems.MITHRIL, 1.0F),
+            Map.entry(LOTRMaterialItems.ORC_STEEL_INGOT, 0.7F),
+            Map.entry(LOTRMaterialItems.DWARVEN_STEEL_INGOT, 0.7F),
+            Map.entry(LOTRMaterialItems.GALVORN_INGOT, 0.8F),
+            Map.entry(LOTRMaterialItems.URUK_STEEL_INGOT, 0.7F),
+            Map.entry(LOTRMaterialItems.MORGUL_STEEL_INGOT, 0.8F),
+            Map.entry(LOTRMaterialItems.BLUE_DWARVEN_STEEL_INGOT, 0.7F),
+            Map.entry(LOTRMaterialItems.BLACK_URUK_STEEL_INGOT, 0.7F),
+            Map.entry(LOTRMaterialItems.ELVEN_STEEL_INGOT, 0.7F),
+            Map.entry(LOTRMaterialItems.ITHILDIN, 0.8F),
+            Map.entry(LOTRMaterialItems.GILDED_IRON_INGOT, 0.7F));
 
     /**
      * SlotFurnace.onCrafting's payout: the whole part of the experience, plus
@@ -559,10 +563,10 @@ public class LOTRForgeBlockEntity extends BaseContainerBlockEntity implements Wo
         }
         if (side == Direction.UP) {
             Integer[] inputs = {INPUT_START, INPUT_START + 1, INPUT_START + 2, INPUT_START + 3};
-            java.util.Arrays.sort(inputs, java.util.Comparator
+            Arrays.sort(inputs, Comparator
                     .comparingInt((Integer slot) -> items.get(slot).getCount())
                     .thenComparingInt(slot -> slot));
-            return java.util.Arrays.stream(inputs).mapToInt(Integer::intValue).toArray();
+            return Arrays.stream(inputs).mapToInt(Integer::intValue).toArray();
         }
         return SLOTS_SIDE;
     }

@@ -18,10 +18,16 @@ import org.jspecify.annotations.Nullable;
  * login packet in the original; {@link LOTRConfigSync} here). The
  * {@code is...Enabled(Level)} accessors answer from whichever applies.
  *
- * <p>The options are all here, but each takes effect only once the system
- * that reads it is ported; PORT_PLAN's tracker lists which are still waiting.
- * The {@code dimension} category (LOTRDimension.configureDimensions) set the
- * dimensions' numeric ids, which 26.2's named dimensions do not have.
+ * <p>Every option of the original is read here, and its system reads the
+ * field, but for {@code checkUpdates} and {@code updateLangFiles}, kept as
+ * options that do nothing, and {@code fixMobSpawning}, which nothing read in
+ * the original either. Dropped and not written (old files keep them): "Melee
+ * attack meter" and "Enable Attack Cooldown?" with the meter, and the 1.7.10
+ * workarounds "Mutton Drops", "Fix render distance", "Fix /msg exploit" and
+ * "Playerdata clearing interval". The {@code dimension} category
+ * (LOTRDimension.configureDimensions) set the dimensions' numeric ids, which
+ * 26.2's named dimensions do not have; LOTRConfigBiomeID's
+ * {@code lotrbiomeids.cfg} likewise set numeric biome ids.
  */
 public final class LOTRConfig {
     public static final String CATEGORY_DIMENSION = "dimension";
@@ -29,8 +35,6 @@ public final class LOTRConfig {
     public static final String CATEGORY_GUI = "gui";
     public static final String CATEGORY_ENVIRONMENT = "environment";
     public static final String CATEGORY_MISC = "misc";
-
-    public static final int MIN_PLAYER_DATA_CLEARING_INTERVAL = 600;
 
     private static @Nullable LOTRConfigFile file;
 
@@ -53,7 +57,6 @@ public final class LOTRConfig {
     public static boolean enchantingAutoRemoveVanilla = false;
     public static boolean enablePotionBrewing = true;
     public static int bannerWarningCooldown = 20;
-    public static boolean dropMutton = true;
     public static boolean drunkMessages = true;
     public static boolean middleEarthRespawning = true;
     public static int MERBedRespawnThreshold = 5000;
@@ -127,13 +130,7 @@ public final class LOTRConfig {
     public static boolean displayMusicTrack = false;
     public static int musicIntervalMenuMin = 10;
     public static int musicIntervalMenuMax = 20;
-    public static boolean fixRenderDistance = true;
-    public static boolean preventMessageExploit = true;
     public static boolean cwpLog = false;
-    public static int playerDataClearingInterval = 600;
-
-    // gameplay
-    public static boolean enableAttackCooldown = false;
 
     /** The server's values for the options the client needs, from {@link LOTRConfigSync}. */
     public static boolean clientside_thisServer_feastMode;
@@ -158,13 +155,13 @@ public final class LOTRConfig {
         load();
     }
 
+    /** load: (re)reads the file; also onConfigChanged's, after the config screen saves. */
     public static void load() {
         LOTRConfigFile file = LOTRConfig.file;
         if (file == null) {
             return;
         }
         file.load();
-enableAttackCooldown = file.getBoolean(CATEGORY_GAMEPLAY, "Enable Attack Cooldown?", false, null);
         allowBannerProtection = file.getBoolean(CATEGORY_GAMEPLAY, "Allow Banner Protection", true, null);
         allowSelfProtectingBanners = file.getBoolean(CATEGORY_GAMEPLAY, "Allow Self-Protecting Banners", true, null);
         allowMiniquests = file.getBoolean(CATEGORY_GAMEPLAY, "NPCs give mini-quests", true, null);
@@ -183,7 +180,6 @@ enableAttackCooldown = file.getBoolean(CATEGORY_GAMEPLAY, "Enable Attack Cooldow
         enchantingAutoRemoveVanilla = file.getBoolean(CATEGORY_GAMEPLAY, "Enchanting: Auto-remove vanilla enchants", false, "Intended for servers. If enabled, enchantments will be automatically removed from items");
         enablePotionBrewing = file.getBoolean(CATEGORY_GAMEPLAY, "Enable Potion Brewing", true, "Mainly intended for servers. Disable the vanilla potion brewing system, as it is not 'lore-friendly'");
         bannerWarningCooldown = file.getInt(CATEGORY_GAMEPLAY, "Protection Warning Cooldown", 20, "Cooldown time (in ticks) between appearances of the warning message for banner-public land");
-        dropMutton = file.getBoolean(CATEGORY_GAMEPLAY, "Mutton Drops", true, "Enable or disable sheep dropping the mod's mutton items");
         drunkMessages = file.getBoolean(CATEGORY_GAMEPLAY, "Enable Drunken Messages", true, null);
         middleEarthRespawning = file.getBoolean(CATEGORY_GAMEPLAY, "Middle-earth Respawning: Enable", true, "If enabled, when a player dies in Middle-earth far from their spawn point, they will respawn somewhere near their death point instead");
         MERBedRespawnThreshold = file.getInt(CATEGORY_GAMEPLAY, "Middle-earth Respawning: Bed Threshold", 5000, "Threshold distance from spawn for applying Middle-earth Respawning when the player's spawn point is a bed");
@@ -243,6 +239,9 @@ enableAttackCooldown = file.getBoolean(CATEGORY_GAMEPLAY, "Enable Attack Cooldow
         checkUpdates = file.getBoolean(CATEGORY_MISC, "Check for updates", true, "Disable this if you will be playing offline");
         strTimelapse = file.getBoolean(CATEGORY_MISC, "Structure Timelapse", false, "Structure spawners generate as a timelapse instead of instantly. WARNING: May be buggy. See also the command /strTimelapse");
         strTimelapseInterval = file.getInt(CATEGORY_MISC, "Structure Timelapse Interval", 5, "Structure timelapse interval (in ms) between each block placement");
+        if (strTimelapseInterval < 0) {
+            setStructureTimelapseInterval(0);
+        }
         protectHobbitKillers = file.getBoolean(CATEGORY_MISC, "Protect Hobbit Killers", false, "For servers: Disable broadcasting of the 'Hobbit Slayer' achievement, to protect new evil players from being persecuted");
         fixMobSpawning = file.getBoolean(CATEGORY_MISC, "Fix mob spawning lag", true, "Fix a major source of server lag caused by the vanilla mob spawning system");
         mobSpawnInterval = file.getInt(CATEGORY_MISC, "Mob spawn interval", 0, "Tick interval between mob spawn cycles (which are then run multiple times to compensate). Higher values may reduce server lag");
@@ -251,13 +250,7 @@ enableAttackCooldown = file.getBoolean(CATEGORY_GAMEPLAY, "Enable Attack Cooldow
         displayMusicTrack = file.getBoolean(CATEGORY_MISC, "Display music track", false, "Display the name of a LOTR music track when it begins playing");
         musicIntervalMenuMin = file.getInt(CATEGORY_MISC, "Menu Music Interval: Min.", 10, "Minimum time (seconds) between LOTR menu music tracks");
         musicIntervalMenuMax = file.getInt(CATEGORY_MISC, "Menu Music Interval: Max.", 20, "Maximum time (seconds) between LOTR menu music tracks");
-        fixRenderDistance = file.getBoolean(CATEGORY_MISC, "Fix render distance", true, "Fix a vanilla crash caused by having render distance > 16 in the options.txt. NOTE: This will not run if Optifine is installed");
-        preventMessageExploit = file.getBoolean(CATEGORY_MISC, "Fix /msg exploit", true, "Disable usage of @a, @r, etc. in the /msg command, to prevent exploiting it as a player locator");
         cwpLog = file.getBoolean(CATEGORY_MISC, "Custom Waypoint logging", false, null);
-        playerDataClearingInterval = file.getInt(CATEGORY_MISC, "Playerdata clearing interval", 600, "Tick interval between clearing offline LOTR-playerdata from the cache. Offline players' data is typically loaded to serve features like fellowships and their shared custom waypoints. Higher values may reduce server lag, as data will have to be reloaded from disk less often, but will result in higher RAM usage to some extent");
-        if (strTimelapseInterval < 0) {
-            setStructureTimelapseInterval(0);
-        }
         if (file.hasChanged()) {
             file.save();
         }

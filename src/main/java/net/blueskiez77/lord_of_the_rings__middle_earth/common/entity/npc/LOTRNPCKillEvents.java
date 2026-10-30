@@ -17,6 +17,7 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.npc.troll.L
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.entity.npc.warg.LOTRWargBombardierEntity;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.fac.LOTRAlignmentValues;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.fac.LOTRFaction;
+import net.blueskiez77.lord_of_the_rings__middle_earth.common.fac.LOTRFactionBounties;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.fac.LOTRFactionData;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.fac.LOTRPlayerAlignments;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRCombatItems;
@@ -177,7 +178,7 @@ public final class LOTRNPCKillEvents {
             // A kill in the faction's own land counts towards a bounty on the killer.
             if (!player.isCreative() && entityFaction.inDefinedControlZone(player,
                     Math.max(entityFaction.getControlZoneReducedRange(), 50))) {
-                net.blueskiez77.lord_of_the_rings__middle_earth.common.fac.LOTRFactionBounties.forFaction(entityFaction)
+                LOTRFactionBounties.forFaction(entityFaction)
                         .forPlayer(player).recordNewKill();
             }
             LOTRFaction pledge = LOTRPlayerAlignments.get(player).pledgeFaction();

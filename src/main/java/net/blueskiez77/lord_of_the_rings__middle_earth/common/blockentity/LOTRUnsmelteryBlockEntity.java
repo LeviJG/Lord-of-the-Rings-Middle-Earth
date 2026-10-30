@@ -1,5 +1,6 @@
 package net.blueskiez77.lord_of_the_rings__middle_earth.common.blockentity;
 
+import java.util.Collections;
 import java.util.Set;
 import java.util.HashSet;
 import net.minecraft.world.item.BlockItem;
@@ -263,7 +264,7 @@ public class LOTRUnsmelteryBlockEntity extends BaseContainerBlockEntity implemen
                     {LOTRCombatItems.UTUMNO_SWORD, orc, 2}, {LOTRCombatItems.UTUMNO_DAGGER, orc, 1},
                     {LOTRCombatItems.UTUMNO_SPEAR, orc, 1}, {LOTRCombatItems.UTUMNO_BATTLEAXE, orc, 5},
                     {LOTRCombatItems.UTUMNO_WARHAMMER, orc, 4}, {LOTRToolItems.UTUMNO_PICKAXE, orc, 3}}) {
-                map.put((Item) entry[0], java.util.Collections.nCopies((Integer) entry[2], (Item) entry[1]));
+                map.put((Item) entry[0], Collections.nCopies((Integer) entry[2], (Item) entry[1]));
             }
             // The Utumno bow was on the list too, but as a bow it was never
             // offered to the unsmeltery in the first place.

@@ -6,8 +6,10 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.common.LOTRSounds;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.banner.LOTRBannerProtection;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -186,8 +188,8 @@ public class LOTRBalrogWhipItem extends LOTRModifiableItem {
             BlockPos here = new BlockPos(pos.getX(), y, pos.getZ());
             BlockPos below = here.below();
             BlockState floor = level.getBlockState(below);
-            boolean holds = floor.isFaceSturdy(level, below, net.minecraft.core.Direction.UP)
-                    || floor.is(net.minecraft.tags.BlockTags.LEAVES);
+            boolean holds = floor.isFaceSturdy(level, below, Direction.UP)
+                    || floor.is(BlockTags.LEAVES);
             if (!holds || !level.getBlockState(here).canBeReplaced()) {
                 continue;
             }

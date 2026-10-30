@@ -2,9 +2,12 @@ package net.blueskiez77.lord_of_the_rings__middle_earth.client.gui;
 
 import net.blueskiez77.lord_of_the_rings__middle_earth.client.LOTRKeyBindings;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
+
+import org.lwjgl.glfw.GLFW;
 
 /**
  * LOTRGuiMenuBase: a screen opened from the LOTR menu -- 200x256 in the
@@ -47,6 +50,14 @@ public abstract class LOTRMenuBaseScreen extends Screen {
     }
 
     /** LOTRGuiScreenBase.keyTyped: the inventory key closes it, as Escape does. */
+    /**
+     * Mouse.isButtonDown(0). Today's MouseHandler.isLeftPressed only follows the button while no
+     * screen is open, so the button is read from the window itself.
+     */
+    static boolean isLeftButtonDown() {
+        return GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+    }
+
     static boolean closeOnInventoryKey(Screen screen, KeyEvent event) {
         if (net.minecraft.client.Minecraft.getInstance().options.keyInventory.matches(event)) {
             screen.onClose();

@@ -73,6 +73,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.blueskiez77.lord_of_the_rings__middle_earth.common.item.LOTRKebabStandItem;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
 
 import static net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRBlocks.*;
 import static net.blueskiez77.lord_of_the_rings__middle_earth.common.block.LOTRBuildingBlocks.*;
@@ -183,7 +184,7 @@ public final class LOTRUtilityBlocks {
     // no facing -- the original registers only a side and a top icon.
     /** The LOTR anvil: vanilla's anvil block, opening LOTRContainerAnvil. */
     public static final Block ANVIL = register("anvil", LOTRAnvilBlock::new,
-            BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.ANVIL),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.ANVIL),
             true);
 
     public static final Block MILLSTONE = register("millstone", LOTRMillstoneBlock::new,
@@ -254,7 +255,7 @@ public final class LOTRUtilityBlocks {
                     .strength(4.0f) // LOTRBlockForgeBase: setHardness(4) only.
                     .sound(SoundType.STONE)
                     .noOcclusion()
-                    .lightLevel(state -> state.getValue(net.minecraft.world.level.block.AbstractFurnaceBlock.LIT) ? 13 : 0),
+                    .lightLevel(state -> state.getValue(AbstractFurnaceBlock.LIT) ? 13 : 0),
             true));
 
     public static final Block TABLE_OF_COMMAND = register("table_of_command", LOTRTableOfCommandBlock::new,
@@ -281,7 +282,7 @@ public final class LOTRUtilityBlocks {
     public static final Block LETTUCE_CROP = registerCrop("lettuce_crop", 4);
     public static final Block PIPEWEED_CROP = registerCrop("pipeweed_crop", 4);
     public static final Block TURNIP_CROP = registerCrop("turnip_crop", 4);
-    public static final Block YAM_CROP = registerCrop("yam_crop", 4);
+    public static final Block YAM_CROP = registerCrop("yam_crop", 4, LOTRYamCropBlock::new);
 
     // LOTRMod: createMetal(false), createMetal(false), createWooden(false).
     // These are gates you open, not decorative bars -- registering them as

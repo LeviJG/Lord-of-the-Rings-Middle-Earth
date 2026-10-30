@@ -50,6 +50,9 @@ Read its "Standing rules" before working. This file adds the user's rules that l
   the LOTR flower pot, the melee attack meter, the gulduril glow (the user's animated texture replaces
   it), exclusive titles and shields. Traders whose original pool had `rabbitStew` sell vanilla
   `Items.RABBIT_STEW`.
+- **Optimize while auditing** (2026-10-29): make hot paths cheaper where behaviour stays the same
+  (Track E step 6). Old saves are no constraint: 1.7.10 worlds never load in the port, so add no
+  migration code or legacy fallbacks that make the code more complicated or slower.
 - **Comments:** while auditing, remove stale or noisy comments (notes to the user, debugging
   narrative, claims a fix disproved); keep ones naming the original class/method mirrored or
   explaining a modern-API constraint.
@@ -60,7 +63,9 @@ Read its "Standing rules" before working. This file adds the user's rules that l
   say what is ready.
 - Every deleted file is also removed from the index (`git rm -f`, or
   `git rm --cached --ignore-unmatch -q -- <path>`); renames use `git mv`.
-- **Never launch Minecraft** (`runClient`, datagen runs, ...). The user tests the built jar in the
+- **Never launch Minecraft to play** (`runClient`, datagen runs, ...). The GameTest suite is the
+  exception (user, 2026-10-29: "You can now start the game"): Claude runs `./gradlew runGameTest`
+  and `runClientGameTest` itself to check its work and reads the report. The user tests the built jar in the
   Prism instance "26.2 test env" (with Sodium and Mod Menu). For in-game bug reports read
   `~/.local/share/PrismLauncher/instances/26.2 test env/minecraft/logs/latest.log` and its
   `crash-reports/` first; the project's `run/logs` is stale.
@@ -99,4 +104,10 @@ and D17b, conquest (`world/map/LOTRConquestGrid`: the zones, kills, spawning, co
 waypoints, `/conquest`, and the Table of Command's conquest map); D17c, the map on the table's top; B17, the structure pass (code and in game); C6, the clean-up
 after it (tools and ledgers removed, stale comments fixed).
 
-No unit is open. The PORT_PLAN tracker lists every remaining item with its unit.
+Next (planned 2026-10-27): **Track E**, the whole-mod audit: every system audited against the
+original, fixed, given GameTests and a `PLAYTEST.md` section, and its
+code made readable with corrected comments. Each unit follows Track E's "unit procedure".
+E0 is done (2026-10-27): the Divergence register and Hub map in PORT_PLAN, the game tests in
+`src/gametest` (one class per system, listed in its `fabric.mod.json`), and `PLAYTEST.md`.
+E1 is done too (2026-10-27), and E2 to E29 (2026-10-30). E30's paths are in `PLAYTEST.md`, waiting on the user's round; E31 needs their spark profiles; E32's checks are done; its `TODO(release)` removal waits for the 1.0.0 release. The PORT_PLAN tracker
+lists every remaining item with its unit.

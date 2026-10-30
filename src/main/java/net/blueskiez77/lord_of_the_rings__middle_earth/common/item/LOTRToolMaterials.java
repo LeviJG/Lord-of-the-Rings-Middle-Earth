@@ -5,6 +5,7 @@ import net.blueskiez77.lord_of_the_rings__middle_earth.LOTRMod;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import java.util.Map;
@@ -22,9 +23,10 @@ import net.minecraft.world.item.equipment.EquipmentAssets;
  * LOTRMaterial, as far as the port needs it.
  *
  * <p>The original's LOTRMaterial carried tool AND armour figures on one object
- * and built a Forge ToolMaterial on demand. 26.2's ToolMaterial is a plain
- * record with no armour side, so only the tool half lives here; the armour
- * figures belong with the armour materials when those are ported.
+ * and built a Forge ToolMaterial on demand. 26.2 splits the two: each material's
+ * tool half is a ToolMaterial here, and its armour half an ArmorMaterial below
+ * (toArmorMaterial: durability round(uses x 0.06), points round(protectionBase x
+ * protection x 25) for helmet, chest, legs and boots).
  *
  * <p>The harvest level maps onto an "incorrect for" block tag: 1.7.10's level 2
  * is iron, so a Mordor blade mines what an iron pickaxe would.
@@ -194,7 +196,7 @@ public final class LOTRToolMaterials {
             33,
             Map.of(ArmorType.BODY, 14),
             10, SoundEvents.ARMOR_EQUIP_DIAMOND, 0.0f, 0.0f,
-            net.minecraft.tags.ItemTags.REPAIRS_DIAMOND_ARMOR, DIAMOND_HORSE_ASSET);
+            ItemTags.REPAIRS_DIAMOND_ARMOR, DIAMOND_HORSE_ASSET);
 
     /** GALADHRIM: 600 uses, 3.0 damage, harvest level 2, speed 7.0, enchantability 15. */
     public static final ToolMaterial GALADHRIM = new ToolMaterial(

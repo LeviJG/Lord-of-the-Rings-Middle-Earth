@@ -194,23 +194,25 @@ public final class LOTRMapPlayerData {
             }
         });
         ServerTickEvents.END_SERVER_TICK.register(LOTRMapPlayerData::serverTick);
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
-                dispatcher.register(Commands.literal("opHideMap")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                        .executes(ctx -> {
-                            ServerPlayer player = ctx.getSource().getPlayerOrException();
-                            if (!isOp(player)) {
-                                ctx.getSource().sendFailure(Component.translatable("commands.lotr.opHideMap.notOp"));
-                                return 0;
-                            }
-                            if (!player.getAbilities().instabuild) {
-                                ctx.getSource().sendFailure(Component.translatable("commands.lotr.opHideMap.notCreative"));
-                                return 0;
-                            }
-                            setAdminHideMap(player, true);
-                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.lotr.opHideMap.hiding"), true);
-                            return 1;
-                        })));
+        // LOTRMod.onServerStarting registered it on a dedicated server only; here on LAN too (user, 2026-10-30).
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+            dispatcher.register(Commands.literal("opHideMap")
+                    .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                    .executes(ctx -> {
+                        ServerPlayer player = ctx.getSource().getPlayerOrException();
+                        if (!isOp(player)) {
+                            ctx.getSource().sendFailure(Component.translatable("commands.lotr.opHideMap.notOp"));
+                            return 0;
+                        }
+                        if (!player.getAbilities().instabuild) {
+                            ctx.getSource().sendFailure(Component.translatable("commands.lotr.opHideMap.notCreative"));
+                            return 0;
+                        }
+                        setAdminHideMap(player, true);
+                        ctx.getSource().sendSuccess(() -> Component.translatable("commands.lotr.opHideMap.hiding"), true);
+                        return 1;
+                    }));
+        });
     }
 
     private static void serverTick(MinecraftServer server) {

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "lotr:plant_hurt",
+    "lotr:poison_drink"
+  ]
+}

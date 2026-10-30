@@ -147,7 +147,7 @@ public class LOTRShieldsScreen extends LOTRMenuBaseScreen {
         this.modelRotationPrev = Mth.wrapDegrees(this.modelRotation);
         this.modelRotation = Mth.wrapDegrees(this.modelRotation);
         boolean mouseWithinModel = Math.abs(this.mouseX - this.modelX) <= 60 && Math.abs(this.mouseY - this.modelY) <= 80;
-        if (this.minecraft.mouseHandler.isLeftPressed()) {
+        if (isLeftButtonDown()) {
             if (this.isMouseDown == 0 || this.isMouseDown == 1) {
                 if (this.isMouseDown == 0) {
                     if (mouseWithinModel) {

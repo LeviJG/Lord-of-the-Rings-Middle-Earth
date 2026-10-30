@@ -1,5 +1,8 @@
 package net.blueskiez77.lord_of_the_rings__middle_earth.common.item;
 
+import java.util.function.Predicate;
+
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.BowItem;
@@ -77,12 +80,12 @@ public class LOTRBowItem extends BowItem {
     }
 
     /** getInvArrowSlot: a plain arrow, or a poisoned one -- which no vanilla bow will take. */
-    private static final java.util.function.Predicate<ItemStack> ARROWS_OR_POISONED =
-            stack -> stack.is(net.minecraft.tags.ItemTags.ARROWS)
+    private static final Predicate<ItemStack> ARROWS_OR_POISONED =
+            stack -> stack.is(ItemTags.ARROWS)
                     || stack.getItem() instanceof LOTRPoisonedArrowItem;
 
     @Override
-    public java.util.function.Predicate<ItemStack> getAllSupportedProjectiles() {
+    public Predicate<ItemStack> getAllSupportedProjectiles() {
         return ARROWS_OR_POISONED;
     }
 }

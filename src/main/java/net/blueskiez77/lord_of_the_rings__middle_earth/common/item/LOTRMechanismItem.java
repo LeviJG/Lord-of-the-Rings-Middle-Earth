@@ -10,6 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PoweredRailBlock;
 import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -34,7 +35,7 @@ public class LOTRMechanismItem extends Item {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         BlockState state = level.getBlockState(pos);
-        if (!state.is(net.minecraft.world.level.block.Blocks.RAIL)) {
+        if (!state.is(Blocks.RAIL)) {
             return InteractionResult.PASS;
         }
         RailShape shape = state.getValue(RailBlock.SHAPE);

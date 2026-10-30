@@ -9,16 +9,22 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.component.InstrumentComponent;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Weapon;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.block.Block;
@@ -67,15 +73,15 @@ public final class LOTRFoodItems {
             props -> new LOTRDrinkItem(true, false, 0.0f, props).setDrinkStats(6, 0.6f),
             drink(false));
     public static final Item MIRUVOR = register("miruvor",
-            props -> new LOTRDrinkItem(false, true, 0.0f, props).setDrinkStats(8, 0.8f).addEffect(net.minecraft.world.effect.MobEffects.STRENGTH, 40).addEffect(net.minecraft.world.effect.MobEffects.SPEED, 40),
+            props -> new LOTRDrinkItem(false, true, 0.0f, props).setDrinkStats(8, 0.8f).addEffect(MobEffects.STRENGTH, 40).addEffect(MobEffects.SPEED, 40),
             drink(true));
     public static final Item ORC_DRAUGHT = register("orc_draught",
-            props -> new LOTRDrinkItem(false, true, 0.0f, props).setDrinkStats(6, 0.6f).addEffect(net.minecraft.world.effect.MobEffects.STRENGTH, 60).addEffect(net.minecraft.world.effect.MobEffects.SPEED, 60).setDamageAmount(2),
+            props -> new LOTRDrinkItem(false, true, 0.0f, props).setDrinkStats(6, 0.6f).addEffect(MobEffects.STRENGTH, 60).addEffect(MobEffects.SPEED, 60).setDamageAmount(2),
             drink(true));
     public static final Item LEMBAS = register("lembas",
             Item::new, new Item.Properties().food(food(20, 2.0f)));
     public static final Item LETTUCE = register("lettuce",
-            props -> new net.minecraft.world.item.BlockItem(LOTRUtilityBlocks.LETTUCE_CROP, props), new Item.Properties().food(food(3, 0.4f)).useItemDescriptionPrefix());
+            props -> new BlockItem(LOTRUtilityBlocks.LETTUCE_CROP, props), new Item.Properties().food(food(3, 0.4f)).useItemDescriptionPrefix());
     public static final Item GAMMON = register("gammon",
             Item::new, new Item.Properties().food(food(8, 0.8f)));
     public static final Item CLAY_PLATE = register("clay_plate", Item::new, new Item.Properties());
@@ -106,14 +112,14 @@ public final class LOTRFoodItems {
             props -> new LOTRDrinkItem(false, true, 1.5f, props).setDrinkStats(3, 0.3f),
             drink(true));
     public static final Item ATHELAS_BREW = register("athelas_brew",
-            props -> new LOTRDrinkItem(false, true, 0.0f, props).setDrinkStats(6, 0.6f).addEffect(net.minecraft.world.effect.MobEffects.STRENGTH, 120).addEffect(net.minecraft.world.effect.MobEffects.REGENERATION, 60).setSpecial(LOTRDrinkItem.Special.CURES_HARMFUL),
+            props -> new LOTRDrinkItem(false, true, 0.0f, props).setDrinkStats(6, 0.6f).addEffect(MobEffects.STRENGTH, 120).addEffect(MobEffects.REGENERATION, 60).setSpecial(LOTRDrinkItem.Special.CURES_HARMFUL),
             drink(true));
     public static final Item DWARVEN_TONIC = register("dwarven_tonic",
-            props -> new LOTRDrinkItem(false, true, 0.2f, props).setDrinkStats(4, 0.4f).addEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 240),
+            props -> new LOTRDrinkItem(false, true, 0.2f, props).setDrinkStats(4, 0.4f).addEffect(MobEffects.NIGHT_VISION, 240),
             drink(true));
     public static final Item ENT_DRAUGHT = register("ent_draught",
             LOTREntDraughtItem::new, new Item.Properties().stacksTo(1)
-                    .component(DataComponents.CONSUMABLE, net.minecraft.world.item.component.Consumables.DEFAULT_DRINK)
+                    .component(DataComponents.CONSUMABLE, Consumables.DEFAULT_DRINK)
                     .component(LOTRDataComponents.ENT_DRAUGHT, 0));
     public static final Item DWARVEN_ALE = register("dwarven_ale",
             props -> new LOTRDrinkItem(false, true, 0.4f, props).setDrinkStats(3, 0.3f),
@@ -129,13 +135,13 @@ public final class LOTRFoodItems {
                     return super.finishUsingItem(stack, level, entity);
                 }
             }, new Item.Properties().food(food(4, 0.5f),
-                    net.minecraft.world.item.component.Consumables.defaultFood().onConsume(
-                            new net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect(
-                                    new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.HUNGER, 400, 0), 0.4f)).build()));
+                    Consumables.defaultFood().onConsume(
+                            new ApplyStatusEffectsConsumeEffect(
+                                    new MobEffectInstance(MobEffects.HUNGER, 400, 0), 0.4f)).build()));
     // rabbitRaw and rabbitCooked are NOT registered: vanilla has had raw and
     // cooked rabbit since 1.8, so its own items stand in for them.
     public static final Item RABBIT_STEW = register("rabbit_stew",
-            Item::new, new Item.Properties().stacksTo(1).food(food(10, 0.8f)).usingConvertsTo(net.minecraft.world.item.Items.BOWL).craftRemainder(net.minecraft.world.item.Items.BOWL));
+            Item::new, new Item.Properties().stacksTo(1).food(food(10, 0.8f)).usingConvertsTo(Items.BOWL).craftRemainder(Items.BOWL));
     public static final Item VODKA = register("vodka",
             props -> new LOTRDrinkItem(false, true, 1.75f, props).setDrinkStats(3, 0.3f),
             drink(true));
@@ -163,7 +169,7 @@ public final class LOTRFoodItems {
     public static final Item COOKED_RHINO = register("cooked_rhino",
             Item::new, new Item.Properties().food(food(7, 0.4f)));
     public static final Item MAPLE_SYRUP = register("maple_syrup",
-            Item::new, new Item.Properties().stacksTo(1).food(food(2, 0.1f)).usingConvertsTo(net.minecraft.world.item.Items.BOWL).craftRemainder(net.minecraft.world.item.Items.BOWL));
+            Item::new, new Item.Properties().stacksTo(1).food(food(2, 0.1f)).usingConvertsTo(Items.BOWL).craftRemainder(Items.BOWL));
     public static final Item HOBBIT_PANCAKE_WITH_MAPLE_SYRUP = register("hobbit_pancake_with_maple_syrup",
             Item::new, new Item.Properties().food(food(5, 0.6f)));
     public static final Item MAPLE_BEER = register("maple_beer",
@@ -199,7 +205,7 @@ public final class LOTRFoodItems {
             props -> new LOTRDrinkItem(false, true, 0.8f, props).setDrinkStats(2, 0.3f),
             drink(true));
     public static final Item TOROG_DRAUGHT = register("torog_draught",
-            props -> new LOTRDrinkItem(false, true, 0.6f, props).setDrinkStats(6, 0.6f).addEffect(net.minecraft.world.effect.MobEffects.STRENGTH, 90),
+            props -> new LOTRDrinkItem(false, true, 0.6f, props).setDrinkStats(6, 0.6f).addEffect(MobEffects.STRENGTH, 90),
             drink(true));
     public static final Item BLUEBERRY_JUICE = register("blueberry_juice",
             props -> new LOTRDrinkItem(true, false, 0.0f, props).setDrinkStats(5, 0.5f),
@@ -217,7 +223,7 @@ public final class LOTRFoodItems {
             props -> new LOTRDrinkItem(true, false, 0.0f, props).setDrinkStats(5, 0.5f),
             drink(false));
     public static final Item TOROG_STEW = register("torog_stew",
-            Item::new, new Item.Properties().stacksTo(1).food(food(8, 0.6f)).usingConvertsTo(net.minecraft.world.item.Items.BOWL).craftRemainder(net.minecraft.world.item.Items.BOWL));
+            Item::new, new Item.Properties().stacksTo(1).food(food(8, 0.6f)).usingConvertsTo(Items.BOWL).craftRemainder(Items.BOWL));
     public static final Item CRAM = register("cram",
             Item::new, new Item.Properties().food(food(8, 1.0f)));
     public static final Item LEMON = register("lemon",
@@ -243,7 +249,7 @@ public final class LOTRFoodItems {
     public static final Item COOKED_MUTTON = register("cooked_mutton",
             Item::new, new Item.Properties().food(food(8, 0.8f)));
     public static final Item TAURETHRIM_COCOA = register("taurethrim_cocoa",
-            props -> new LOTRDrinkItem(false, true, 0.0f, props).setDrinkStats(6, 0.6f).addEffect(net.minecraft.world.effect.MobEffects.STRENGTH, 40).addEffect(net.minecraft.world.effect.MobEffects.SPEED, 40),
+            props -> new LOTRDrinkItem(false, true, 0.0f, props).setDrinkStats(6, 0.6f).addEffect(MobEffects.STRENGTH, 40).addEffect(MobEffects.SPEED, 40),
             drink(true));
     public static final Item JUNGLE_REMEDY = register("jungle_remedy",
             props -> new LOTRDrinkItem(false, false, 0.0f, props).setSpecial(LOTRDrinkItem.Special.CURES_HARMFUL),
@@ -262,11 +268,11 @@ public final class LOTRFoodItems {
     public static final Item SHISH_KEBAB = register("shish_kebab",
             LOTRKebabItem::new, new Item.Properties().food(food(8, 0.8f)));
     public static final Item LEEK = register("leek",
-            props -> new net.minecraft.world.item.BlockItem(LOTRUtilityBlocks.LEEK_CROP, props), new Item.Properties().food(food(2, 0.3f)).useItemDescriptionPrefix());
+            props -> new BlockItem(LOTRUtilityBlocks.LEEK_CROP, props), new Item.Properties().food(food(2, 0.3f)).useItemDescriptionPrefix());
     public static final Item LEEK_SOUP = register("leek_soup",
-            Item::new, new Item.Properties().stacksTo(1).food(food(8, 0.8f)).usingConvertsTo(net.minecraft.world.item.Items.BOWL).craftRemainder(net.minecraft.world.item.Items.BOWL));
+            Item::new, new Item.Properties().stacksTo(1).food(food(8, 0.8f)).usingConvertsTo(Items.BOWL).craftRemainder(Items.BOWL));
     public static final Item TURNIP = register("turnip",
-            props -> new net.minecraft.world.item.BlockItem(LOTRUtilityBlocks.TURNIP_CROP, props), new Item.Properties().food(food(2, 0.3f)).useItemDescriptionPrefix());
+            props -> new BlockItem(LOTRUtilityBlocks.TURNIP_CROP, props), new Item.Properties().food(food(2, 0.3f)).useItemDescriptionPrefix());
     public static final Item RAW_CAMEL = register("raw_camel",
             Item::new, new Item.Properties().food(food(2, 0.2f)));
     public static final Item COOKED_CAMEL = register("cooked_camel",
@@ -294,7 +300,7 @@ public final class LOTRFoodItems {
     public static final Item ROAST_TURNIP = register("roast_turnip",
             Item::new, new Item.Properties().food(food(6, 0.6f)));
     public static final Item MELON_SOUP = register("melon_soup",
-            Item::new, new Item.Properties().stacksTo(1).food(food(5, 0.5f)).usingConvertsTo(net.minecraft.world.item.Items.BOWL).craftRemainder(net.minecraft.world.item.Items.BOWL));
+            Item::new, new Item.Properties().stacksTo(1).food(food(5, 0.5f)).usingConvertsTo(Items.BOWL).craftRemainder(Items.BOWL));
     public static final Item CERAMIC_MUG = register("ceramic_mug",
             props -> new LOTRVesselItem(LOTRVessel.MUG_CLAY, props), new Item.Properties());
     public static final Item ALMOND = register("almond",
@@ -304,7 +310,7 @@ public final class LOTRFoodItems {
     public static final Item PLUM = register("plum",
             Item::new, new Item.Properties().food(food(4, 0.3f)));
     public static final Item MORGUL_DRAUGHT = register("morgul_draught",
-            props -> new LOTRDrinkItem(false, true, 0.0f, props).setDrinkStats(4, 0.4f).setDamageAmount(3).addEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 300).setSpecial(LOTRDrinkItem.Special.MORGUL),
+            props -> new LOTRDrinkItem(false, true, 0.0f, props).setDrinkStats(4, 0.4f).setDamageAmount(3).addEffect(MobEffects.NIGHT_VISION, 300).setSpecial(LOTRDrinkItem.Special.MORGUL),
             drink(true));
     public static final Item PLUM_KVASS = register("plum_kvass",
             props -> new LOTRDrinkItem(false, true, 0.2f, props).setDrinkStats(4, 0.4f),
@@ -335,10 +341,10 @@ public final class LOTRFoodItems {
             props -> new LOTRDrinkItem(false, true, 1.5f, props).setDrinkStats(3, 0.3f).setSpecial(LOTRDrinkItem.Special.TERMITE),
             drink(true));
     public static final Item YAM = register("yam",
-            props -> new net.minecraft.world.item.BlockItem(LOTRUtilityBlocks.YAM_CROP, props), new Item.Properties().food(food(1, 0.4f),
-                    net.minecraft.world.item.component.Consumables.defaultFood().onConsume(
-                            new net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect(
-                                    new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.HUNGER, 300, 0), 0.4f)).build()).useItemDescriptionPrefix());
+            props -> new BlockItem(LOTRUtilityBlocks.YAM_CROP, props), new Item.Properties().food(food(1, 0.4f),
+                    Consumables.defaultFood().onConsume(
+                            new ApplyStatusEffectsConsumeEffect(
+                                    new MobEffectInstance(MobEffects.HUNGER, 300, 0), 0.4f)).build()).useItemDescriptionPrefix());
     public static final Item ROAST_YAM = register("roast_yam",
             Item::new, new Item.Properties().food(food(6, 0.6f)));
     public static final Item SOURED_MILK = register("soured_milk",
