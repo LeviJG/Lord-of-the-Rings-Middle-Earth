@@ -678,6 +678,10 @@ public final class LOTRModifiers {
      * persistsReforge -- the banes -- stays, and only the rest is re-rolled.
      */
     public static void applyRandom(ItemStack stack, RandomSource random, boolean skilful, boolean keepBanes) {
+        if (stack.isEmpty() || !canApplyAny(stack)) {
+            return;
+        }
+
         List<LOTRModifier> chosen = new ArrayList<>();
         if (keepBanes) {
             for (LOTRModifier kept : get(stack)) {
